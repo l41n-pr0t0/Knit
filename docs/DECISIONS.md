@@ -1155,3 +1155,36 @@ Replaces "never downloads or installs" of ADR-064. Knit still looks only when as
 - **Android:** the APK of the latest release goes straight into Android's installer. Knit checks it against the SHA-256 GitHub lists, takes only files from its own releases, and Android accepts only the same signature. It needs `REQUEST_INSTALL_PACKAGES`; Android asks the user once to allow it and before every update. `MY_PACKAGE_REPLACED` starts the service again. Without a checksum or an APK in the release, the button opens the release's page as before.
 - **Linux and Windows:** the button runs `install.sh` or `install.ps1` from `main`, the same as the line in the README, pointed at the release that was found. They check the download, replace the programs and restart the service. On Linux the window closes and the new one opens; on Windows the installer has its own window, as it may need the administrator prompt.
 - **Only where the installer put Knit:** Nix, a build from source elsewhere, and other processors than x86_64 get the page.
+
+## ADR-071: Pairing with a QR code
+
+Replaces "No QR code" of ADR-063: the phone app can read codes now.
+
+- **The computer shows, the phone scans.** The code is a `knit://pair` address with the computer's id, up to six of its addresses (LAN first, then VPN), its port, the SHA-256 of its certificate and a random token (`qr.rs`). No broadcast is needed, so it works where discovery is blocked.
+- **No key to compare.** The phone goes on only if the certificate it meets is the one in the code; the computer accepts only the token it is showing. The token works once, for two minutes, with 30 seconds allowed for clocks that differ, and closing the dialog cancels it.
+- **The relay comes along.** A computer started with `--relay` puts its address, group and key in the code, so a picture of that code gives the relay away. The phone keeps them in `relay.json` in its private storage, uses them at every start, and removes them in Settings (`relay-status`, `relay-clear`).
+- **On the phone** CameraX and ZXing read the picture; nothing leaves the phone. The camera permission is asked for only on **Scan QR code**.
+- **Ordinary requests** that arrive before the window opens are shown when it does, and the tray has an entry for them.
+
+## ADR-072: Clipboard modes, formatted text, large pictures and files
+
+Extends ADR-051.
+
+- **Mode and direction per device** (`clip-prefs`, `clips-prefs.json`): automatic or manual; both ways, or one. A change goes to the other side, which turns the direction round, and the newer one wins. Automatic and both ways is the default, as before.
+- **The phone sends its newest copy when Knit comes to the front,** as Android lets an app read the clipboard only then. The Quick Settings tile opens an invisible screen for the same reason.
+- **Formatted text** is the copy's HTML beside the plain text, 64 KB at most. Wayland offers both formats, Windows takes `HTML Format`.
+- **Pictures over 256 KB are offered, not sent:** the other side gets the size and asks for the picture on **Load** (`clip-fetch`). What someone picks and sends goes at once, whatever its size. Knit 0.3.0 does not know the offer, so it gets no large pictures automatically from a newer Knit.
+- **Copied files** are offered by name and size, 20 at most. The paths stay in the computer's memory and are never sent, so after a restart they can't be fetched. They arrive as ordinary shared files.
+- **Windows tells Knit about a new copy** (`AddClipboardFormatListener`). Reading the count every 300 ms (ADR-055) remains only for when that fails.
+- JPEG and WebP copies become PNG with ImageMagick or FFmpeg, where one is installed.
+
+## ADR-073: The second monitor on Windows
+
+- **Knit shows a display that is there; it does not make one.** That takes a signed driver. It uses the first display that is not the main one: a virtual display driver's, or a real monitor, which is then mirrored. Without one the phone says so.
+- **The picture:** GDI captures that display 30 times a second, `ffmpeg` encodes it with x264, and it travels like the Linux one (ADR-053), so the phone needed no change. FFmpeg is not in Knit's zip; `install.ps1` names the command that installs it.
+- **The finger** moves the real pointer with `SetCursorPos`, which reaches every display.
+- Not tried on a real PC with a phone yet.
+
+## ADR-074: Dark is the default theme
+
+Replaces "AMOLED black stays the default" of ADR-063. Until someone chooses a theme it is Dark, on the phone and the computer, also after an update; Black stays a choice, and Barbie Pink the default accent.

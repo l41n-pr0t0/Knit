@@ -73,8 +73,12 @@ Knit is an open-source alternative to [KDE Connect](https://kdeconnect.kde.org/)
 ### Coming next
 
 - **Texts (SMS)** and **phone notifications** on the computer. They work, but Google Play Protect blocks apps with them when installed from GitHub, so they wait for an app-store release.
-- QR-code pairing.
-- The second monitor on Windows.
+
+Finished, in the next release:
+
+- **QR-code pairing**: scan the computer's code and it is paired.
+- **Clipboard**: formatted text, files copied on the computer, and automatic or manual sync in the direction you choose.
+- **The second monitor on Windows**, with a virtual display driver or a second display.
 
 ## Knit and KDE Connect
 

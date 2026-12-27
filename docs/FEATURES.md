@@ -2,6 +2,8 @@
 
 Every feature, what it does, how to use it, its settings and what it needs. For installing Knit, see the [README](../README.md#set-up).
 
+What is marked **(next release)** is finished on `main` and not in 0.3.0.
+
 **Where things are on the phone:** tap your computer in Knit to open its page. Each feature is a tile there. The ⚙ at the top holds that computer's plugins: turn features on or off, and open a feature's own settings. Every paired computer keeps its own settings.
 
 **On the computer:** open **Knit** from the app menu or the tray, or type `knit` and a command in a terminal (`knit help` lists every command).
@@ -57,14 +59,23 @@ You can also share from any app: tap Share and choose **Knit**. A shared link is
 
 ## Clipboard
 
-Copy on one, paste on the other: text, and pictures up to 32 MB.
+Copy on one, paste on the other: text, and pictures up to 32 MB. From the next release also formatted text, and files copied on the computer.
 
 - **Computer → phone:** automatic. Copy on the computer and paste on the phone.
 - **Phone → computer:** tap the **Clipboard** tile on the computer's page and tap what you want: what is on the phone's clipboard now, a picture from the gallery, or anything copied before. It goes on that computer's clipboard, ready to paste. **Clipboard** in Send opens the same list.
 - **Pick on the computer too:** **Clipboard** in the Knit window, or **Send** beside an entry, puts an older copy on the phone's clipboard.
+- **Opening Knit on the phone** sends its newest copy by itself **(next release)**. Without opening Knit: add the **Send clipboard** tile to Android's Quick Settings and tap it.
+- **Formatted text (next release)** keeps its bold, links and lists where the app you paste into takes them. A Linux computer on X11 pastes it as plain text. Formatting over 64 KB is left out and the plain text goes.
+- **Large pictures (next release):** one over 256 KB shows in the other side's list with its size, and is copied over when you press **Load** there. Smaller ones go by themselves, as before.
+- **Copied files (next release):** copy up to 20 files in the computer's file manager and they show in the phone's list. **Download** fetches them. Folders are left out; use Send for those.
 - Android shows apps only the newest copy, and only while they are open, so the list can't hold what you copied on the phone while Knit was closed, nor the keyboard's own clipboard history.
 
-**Settings:** *Skip passwords and codes* (on by default): what password managers and apps mark as sensitive is not shared.
+**Settings**
+- *Skip passwords and codes* (on by default): what password managers and apps mark as sensitive is not shared.
+- *Sync mode* **(next release)**: **Auto sync** (default), or **Manual**, where nothing goes by itself and you send what you want.
+- *Sync direction* **(next release)**: both ways, or only from one device to the other.
+
+Mode and direction are set per device, on the phone in the computer's **Plugins › Clipboard** or in the Knit window's **Clipboard** tab. A change on one side shows on the other.
 
 **History:** both sides keep the last 50 copies (10 of them pictures) and show the same list: on the phone under **Clipboard**, on the computer in the Knit window. **Copy** puts one back, ✕ deletes it on both, **Clear** empties the list. What is marked as sensitive never gets in.
 
@@ -239,6 +250,8 @@ Place it beside your other screens in the computer's display settings.
 
 **Needs:** Linux on Wayland with a desktop whose portal offers virtual screens (KDE Plasma 6 is tested), and GStreamer with its PipeWire plugin and an H.264 encoder (`install.sh` installs them). Works over the paired connection, no cable.
 
+**On Windows (next release)** Knit cannot make a new screen by itself. It shows the computer's second display on the phone, so there has to be one: a virtual display driver, or a real second monitor, which the phone then mirrors. It also needs FFmpeg (`winget install Gyan.FFmpeg`). Windows does not ask before it starts. Not tested on a real PC with a phone yet.
+
 ## Gamepad
 
 The phone becomes a game controller that Steam and other games see as a real gamepad.
@@ -321,7 +334,7 @@ The phone's battery, charging state and network show on the computer: in the Kni
 **The Knit window** has your devices on the left:
 
 - **Paired** devices with their battery. Click one for its page. **Overview:** send files, a folder, photos, the clipboard or a text; mirror its screen, use its camera, hear its sound, find it, browse its files; recent activity below (click **Recent** to fold it). **Photos**, **Clipboard** and **Folders** have their own tabs, and **⋯** the rest, such as **Unpair**.
-- **Available** devices, found nearby by themselves. Click **Pair** and compare the key on both. The arrows at the top look again. **Add device** has links to the Android app and an address field for a device on another network.
+- **Available** devices, found nearby by themselves. Click **Pair** and compare the key on both, or use **Pair with QR code** (next release, see [Connections](#connections)). A pairing request from a phone shows here, and from the next release in the tray too. The arrows at the top look again. **Add device** has links to the Android app and an address field for a device on another network.
 - **Settings** at the bottom has this computer's: its name, the folder for received files, the appearance (AMOLED black, Dark, Light or the system's, and any accent colour), the commands paired phones can run, Unlock from phone on Windows, links to the project, and **Check for updates**.
 
 **The tray** (Linux and Windows): one line like "Galaxy S24 · Connected · USB · 80%", plus **Open Knit**, other devices and **Quit**.
@@ -336,15 +349,16 @@ The phone's battery, charging state and network show on the computer: in the Kni
 - **Hotspot:** they also find each other when the computer is on the phone's hotspot.
 - **USB cable:** for mirroring, and to set up Wi-Fi mirroring.
 - **Bluetooth:** a fallback when there is no network.
+- **QR code (next release):** in the Knit window click **Pair with QR code**, then on the phone **Scan QR code**, in Settings, or on the home screen while nothing is paired. It pairs in one step, without comparing keys, also where the network blocks discovery, as long as the phone can reach the computer: the same Wi-Fi, a VPN or a relay. A code works once and for two minutes; **Refresh** makes a new one. The phone asks for the camera the first time.
 - **Add device by IP:** Settings › Connections, for networks that block discovery. Saved addresses can be removed with a swipe, with Undo.
-- **Relay:** when the phone and computer are not on the same network, connect through your own relay server. See [No shared Wi-Fi](../README.md#set-up) in the README.
+- **Relay:** when the phone and computer are not on the same network, connect through your own relay server. See [No shared Wi-Fi](../README.md#set-up) in the README. From the next release, the QR code of a computer that uses a relay sets it up on the phone too, key included, so don't share a picture of it. **Settings › Relay** on the phone shows it and removes it.
 
-**Security:** only paired devices connect. Pairing shows the same six-digit key on both sides. A request that reaches the phone while Knit is not open comes as a notification with the key, **Accept** and **Reject**; Accept works only once the phone is unlocked. Everything is encrypted with TLS. No account and no cloud.
+**Security:** only paired devices connect. Pairing shows the same six-digit key on both sides; with a QR code, the phone checks the computer's certificate against the code instead. A request that reaches the phone while Knit is not open comes as a notification with the key, **Accept** and **Reject**; Accept works only once the phone is unlocked. Everything is encrypted with TLS. No account and no cloud.
 
 ## Your look
 
 In the phone's **Settings**:
-- **Theme:** System, Light, Dark or Black (true black for OLED screens).
+- **Theme:** System, Light, Dark or Black (true black for OLED screens). Until you choose one it is Black in 0.3.0, and Dark from the next release.
 - **App icon:** nine icons, in pink, green, red, blue and purple. Knit restarts to change it.
 - **Accent colour:** five presets, or **Any colour** (hue, saturation, brightness or a hex code).
 - **Name:** how this phone shows on your computers.
@@ -362,6 +376,6 @@ Each computer also gets its own icon on the phone.
 
 ## Windows
 
-The Windows version is new in 0.3.0. It has pairing, clipboard, sending files, the computer's files, notifications, calls, find my phone, Run command, Unlock (tested on Windows Server lock screens only, not yet on a Windows 10 or 11 PC), remote input, the TV remote, presentation with the laser dot, drawing, media (titles, cover art, seeking), volume, sound both ways, mirroring, Bluetooth and the tray icon. Two features need a program of their own: the phone as a gamepad (`winget install ViGEm.ViGEmBus`, then restart Knit) and the phone's files as a drive (`winget install SSHFS-Win.SSHFS-Win`). The second monitor is Linux only. The phone hides what the computer can't do.
+The Windows version is new in 0.3.0. It has pairing, clipboard, sending files, the computer's files, notifications, calls, find my phone, Run command, Unlock (tested on Windows Server lock screens only, not yet on a Windows 10 or 11 PC), remote input, the TV remote, presentation with the laser dot, drawing, media (titles, cover art, seeking), volume, sound both ways, mirroring, Bluetooth and the tray icon. Two features need a program of their own: the phone as a gamepad (`winget install ViGEm.ViGEmBus`, then restart Knit) and the phone's files as a drive (`winget install SSHFS-Win.SSHFS-Win`). The second monitor is Linux only in 0.3.0; the next release has it on Windows, with [its own needs](#second-monitor). The phone hides what the computer can't do.
 
 Tested on one Windows 11 PC. With a Galaxy S24 Ultra: pairing, typing, drawing, the presentation remote, Ping and Lock, media, Ring computer, sound both ways, mirroring and the camera. Between two copies of Knit on that PC: clipboard, files and folder sync. Not tested there yet: calls, Bluetooth, the gamepad and the phone's files as a drive.
