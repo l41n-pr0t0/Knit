@@ -29,6 +29,11 @@ if (Test-Path "$env:ProgramFiles\Knit\knit_unlock.dll") {
     Start-Process "$Dir\klink.exe" -ArgumentList 'unlock', 'off' -Wait -WindowStyle Hidden
     if (Test-Path "$env:ProgramFiles\Knit\knit_unlock.dll") { throw 'Unlock from phone is still on: run this again and accept the prompt.' }
 }
+# The same for the extra screen's driver (Second monitor).
+if (Test-Path "$env:ProgramFiles\Knit\display") {
+    Start-Process "$Dir\klink.exe" -ArgumentList 'display', 'off' -Wait -WindowStyle Hidden
+    if (Test-Path "$env:ProgramFiles\Knit\display") { throw 'The Second monitor driver is still on: run this again and accept the prompt.' }
+}
 Remove-Item "$([Environment]::GetFolderPath('Programs'))\Knit.lnk", "$([Environment]::GetFolderPath('Startup'))\Knit.lnk" -Force -ErrorAction SilentlyContinue
 Remove-Item "HKCU:\Software\Classes\AppUserModelId\io.github.l41n_pr0t0.klink" -Recurse -Force -ErrorAction SilentlyContinue
 $UserPath = (Get-Item HKCU:\Environment).GetValue('Path', '', 'DoNotExpandEnvironmentNames')

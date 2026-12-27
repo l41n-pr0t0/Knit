@@ -26,7 +26,8 @@ const USAGE: &str = "usage: klink [--config DIR] [--name NAME] [--downloads DIR]
 [--scrcpy PATH] [--scrcpy-arg ARG]... [--control PATH]
        klink ctl [--control PATH] <command...>
        klink session lock|unlock
-       klink unlock on|off|status   (Windows: unlocking from the phone)";
+       klink unlock on|off|status   (Windows: unlocking from the phone)
+       klink display on|off|status  (Windows: the extra screen for a phone as second monitor)";
 
 /// Where received files go: the user's Downloads folder, which Windows lets them move.
 fn downloads(home: &std::path::Path) -> PathBuf {
@@ -121,16 +122,19 @@ async fn main() {
         }
         return;
     }
+    // What Windows asks an administrator for: each asks, and runs this same line again with the rights.
     #[cfg(windows)]
-    if argv.get(1).map(String::as_str) == Some("unlock") {
+    if let Some(what @ ("unlock" | "display")) = argv.get(1).map(String::as_str) {
+        use klink_win::{display, unlock};
+        let lock_screen = what == "unlock";
         let result = match argv.get(2).map(String::as_str) {
             Some("status") => {
-                println!("{}", if klink_win::unlock::on() { "on" } else { "off" });
+                let on = if lock_screen { unlock::on() } else { display::on() };
+                println!("{}", if on { "on" } else { "off" });
                 return;
             }
-            // Asks for administrator rights and runs this same line again with them.
-            Some("on") => klink_win::unlock::set(true, "unlock on"),
-            Some("off") => klink_win::unlock::set(false, "unlock off"),
+            Some(to @ ("on" | "off")) if lock_screen => unlock::set(to == "on", &format!("{what} {to}")),
+            Some(to @ ("on" | "off")) => display::set(to == "on", &format!("{what} {to}")),
             _ => Err(USAGE.into()),
         };
         if let Err(e) = result {

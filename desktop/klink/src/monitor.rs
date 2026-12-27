@@ -421,15 +421,14 @@ mod linux {
 
 #[cfg(windows)]
 mod win {
-    use std::io::Write;
-    use std::os::windows::process::CommandExt;
-    use std::process::{Child, Command, Stdio};
-    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
 
     use enigo::{Axis, Button, Direction, Enigo, Mouse, Settings};
-    use klink_win::screen::{MonitorInfo, RegionCapture, move_cursor, secondary_monitor};
+    use klink_win::display;
+    use klink_win::screen::{MonitorInfo, RegionCapture, move_cursor};
+    use klink_win::video::Encoder;
     use tokio::io::AsyncWriteExt;
     use tokio::net::windows::named_pipe::ServerOptions;
     use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -437,8 +436,9 @@ mod win {
     use super::*;
     use crate::more::{Local, LocalMsg, Out, Plugin, Target};
 
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    const FRAME_EVERY: Duration = Duration::from_millis(33);
+    const FPS: u32 = 30;
+    /// A phone that takes nothing for this long is gone.
+    const STALLED: Duration = Duration::from_secs(5);
 
     struct Running {
         id: u64,
@@ -454,7 +454,9 @@ mod win {
         local: Option<Local>,
     }
 
+    /// From the thread that shows the screen.
     enum Said {
+        Showing { id: u64, width: u32, height: u32, pipe: PathBuf },
         Ended { id: u64, error: Option<String> },
     }
 
@@ -463,6 +465,7 @@ mod win {
     }
 
     impl Monitor {
+        /// The thread notices, and takes the screen away.
         fn stop(&mut self) -> Option<String> {
             self.running.take().map(|r| {
                 r.stop.store(true, Ordering::Relaxed);
@@ -470,174 +473,92 @@ mod win {
             })
         }
 
-        fn start_stream(&mut self, device: &str, local: Local) -> Result<(Out, Running), String> {
-            let mon = secondary_monitor().ok_or_else(|| {
-                "No second display found. Attach a monitor or install a Virtual Display Driver.".to_string()
-            })?;
-            let (w, h) = (mon.width & !1, mon.height & !1);
-            if w < 2 || h < 2 {
-                return Err("Second display size is too small.".into());
-            }
-            let size_arg = format!("{w}x{h}");
-            let mut child = Command::new("ffmpeg")
-                .args([
-                    "-loglevel",
-                    "error",
-                    "-f",
-                    "rawvideo",
-                    "-pix_fmt",
-                    "bgra",
-                    "-s",
-                    &size_arg,
-                    "-r",
-                    "30",
-                    "-i",
-                    "pipe:0",
-                    "-c:v",
-                    "libx264",
-                    "-tune",
-                    "zerolatency",
-                    "-preset",
-                    "ultrafast",
-                    "-pix_fmt",
-                    "yuv420p",
-                    "-g",
-                    "60",
-                    "-bf",
-                    "0",
-                    "-f",
-                    "h264",
-                    "pipe:1",
-                ])
-                .stdin(Stdio::piped())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .creation_flags(CREATE_NO_WINDOW)
-                .spawn()
-                .map_err(|_| "ffmpeg not found (install with: winget install Gyan.FFmpeg)".to_string())?;
-            let mut stdin = child.stdin.take().ok_or("ffmpeg: no stdin")?;
-            let stdout = child.stdout.take().ok_or("ffmpeg: no stdout")?;
-            let pipe_path: PathBuf = format!(r"\\.\pipe\knit-monitor-{}", uuid::Uuid::new_v4().simple()).into();
-            let mut server = ServerOptions::new()
-                .first_pipe_instance(true)
-                .max_instances(1)
-                .access_outbound(true)
-                .create(&pipe_path)
-                .map_err(|e| format!("pipe: {e}"))?;
-
+        fn begin(&mut self, device: &str, local: Local) {
             self.count += 1;
-            let id = self.count;
-            let stop = Arc::new(AtomicBool::new(false));
+            let (id, stop) = (self.count, Arc::new(AtomicBool::new(false)));
             let (touches, rx) = unbounded_channel();
-            let (h264_tx, mut h264_rx) = tokio::sync::mpsc::channel::<Vec<u8>>(32);
-
-            // Capture thread: grabs BGRA from the secondary display at ~30 fps and feeds ffmpeg.
-            let cap_stop = stop.clone();
-            let _ = std::thread::Builder::new().name("monitor-capture".into()).spawn(move || {
-                if let Ok(mut cap) = RegionCapture::new(mon.x, mon.y, w, h) {
-                    while !cap_stop.load(Ordering::Relaxed) {
-                        let started = Instant::now();
-                        match cap.grab() {
-                            Ok(bgra) => {
-                                if stdin.write_all(bgra).is_err() {
-                                    break;
-                                }
-                            }
-                            Err(_) => break,
-                        }
-                        if let Some(wait) = FRAME_EVERY.checked_sub(started.elapsed()) {
-                            std::thread::sleep(wait);
-                        }
-                    }
-                }
-                cap_stop.store(true, Ordering::Relaxed);
+            self.running = Some(Running { id, device: device.into(), stop: stop.clone(), touches });
+            let runtime = tokio::runtime::Handle::current();
+            std::thread::spawn(move || {
+                let error = show(id, &stop, rx, &local, &runtime).err();
+                local.send(Said::Ended { id, error });
             });
-
-            // Encoder stdout reader thread.
-            let out_stop = stop.clone();
-            let _ = std::thread::Builder::new().name("monitor-encode".into()).spawn(move || {
-                use std::io::Read;
-                let mut reader = stdout;
-                let mut buf = vec![0u8; 32 * 1024];
-                while !out_stop.load(Ordering::Relaxed) {
-                    match reader.read(&mut buf) {
-                        Ok(0) | Err(_) => break,
-                        Ok(n) => {
-                            if h264_tx.blocking_send(buf[..n].to_vec()).is_err() {
-                                break;
-                            }
-                        }
-                    }
-                }
-                out_stop.store(true, Ordering::Relaxed);
-                let _ = kill_child(&mut child);
-            });
-
-            // Pointer injection thread mapped onto the captured monitor.
-            let _ = std::thread::Builder::new().name("monitor-input".into()).spawn(move || {
-                inject_pointer(mon, rx);
-            });
-
-            // Named pipe pump task (ends cleanly if the phone closes or disconnects).
-            let pump_stop = stop.clone();
-            tokio::spawn(async move {
-                let open = tokio::time::timeout(Duration::from_secs(10), server.connect()).await;
-                if matches!(open, Ok(Ok(()))) {
-                    while let Some(chunk) = h264_rx.recv().await {
-                        if server.write_all(&chunk).await.is_err() {
-                            break;
-                        }
-                    }
-                }
-                pump_stop.store(true, Ordering::Relaxed);
-                local.send(Said::Ended { id, error: None });
-            });
-
-            let mut np = state(true, None);
-            np.set_int("width", i32::try_from(w).unwrap_or(1920));
-            np.set_int("height", i32::try_from(h).unwrap_or(1080));
-            let out = Out {
-                files: vec![(np, pipe_path)],
-                events: vec![format!("monitor-started {device}")],
-                ..Out::default()
-            };
-            Ok((out, Running { id, device: device.into(), stop, touches }))
         }
     }
 
-    fn kill_child(child: &mut Child) -> std::io::Result<()> {
-        let _ = child.kill();
-        child.wait().map(drop)
+    /// Puts the screen on the desktop and streams it until the phone or `stop` ends it.
+    fn show(
+        id: u64,
+        stop: &AtomicBool,
+        touches: UnboundedReceiver<Pointer>,
+        local: &Local,
+        runtime: &tokio::runtime::Handle,
+    ) -> Result<(), String> {
+        let screen = display::open()?;
+        if stop.load(Ordering::Relaxed) {
+            return Ok(());
+        }
+        let at = screen.at;
+        let mut capture = RegionCapture::new(at.x, at.y, at.width, at.height)?;
+        let (width, height) = capture.size();
+        let mut encoder = Encoder::new(width, height, FPS)?;
+        let pipe = PathBuf::from(format!(r"\\.\pipe\knit-monitor-{}", uuid::Uuid::new_v4().simple()));
+        let mut server = {
+            let _in = runtime.enter();
+            ServerOptions::new()
+                .first_pipe_instance(true)
+                .max_instances(1)
+                .access_inbound(false)
+                .create(&pipe)
+                .map_err(|e| format!("pipe: {e}"))?
+        };
+        local.send(Said::Showing { id, width, height, pipe });
+        let within = |most, work: std::pin::Pin<&mut (dyn Future<Output = std::io::Result<()>> + Send)>| {
+            runtime.block_on(async { tokio::time::timeout(most, work).await.is_ok_and(|r| r.is_ok()) })
+        };
+        if !within(Duration::from_secs(10), std::pin::pin!(server.connect())) {
+            return Err("The phone did not take the picture.".into());
+        }
+        std::thread::spawn(move || point(at, touches));
+        while !stop.load(Ordering::Relaxed) {
+            let started = Instant::now();
+            // Written before the next picture is taken, so a slow network lowers the rate, not the delay.
+            let picture = encoder.encode(capture.grab())?;
+            if !within(STALLED, std::pin::pin!(server.write_all(&picture))) {
+                break;
+            }
+            std::thread::sleep((Duration::from_secs(1) / FPS).saturating_sub(started.elapsed()));
+        }
+        Ok(())
     }
 
-    fn inject_pointer(mon: MonitorInfo, mut rx: UnboundedReceiver<Pointer>) {
+    /// Moves this computer's mouse as the finger says, until the stream ends.
+    fn point(at: MonitorInfo, mut touches: UnboundedReceiver<Pointer>) {
         let Ok(mut enigo) = Enigo::new(&Settings::default()) else { return };
-        let mut last_x = mon.x;
-        let mut last_y = mon.y;
-        while let Some(ev) = rx.blocking_recv() {
-            match ev {
+        let mut held = false;
+        while let Some(p) = touches.blocking_recv() {
+            match p {
                 Pointer::At { x, y, button } => {
-                    let tx = mon.x + (x * f64::from(mon.width)) as i32;
-                    let ty = mon.y + (y * f64::from(mon.height)) as i32;
-                    last_x = tx;
-                    last_y = ty;
-                    move_cursor(tx, ty);
+                    let along = |part: f64, size: u32| (part * f64::from(size.saturating_sub(1))) as i32;
+                    move_cursor(at.x + along(x, at.width), at.y + along(y, at.height));
                     if let Some(down) = button {
+                        held = down;
                         let _ = enigo.button(Button::Left, if down { Direction::Press } else { Direction::Release });
                     }
                 }
                 Pointer::Scroll { x, y } => {
-                    move_cursor(last_x, last_y);
-                    let dy = (y * 12.0).round() as i32;
-                    let dx = (x * 12.0).round() as i32;
-                    if dy != 0 {
-                        let _ = enigo.scroll(-dy, Axis::Vertical);
-                    }
-                    if dx != 0 {
-                        let _ = enigo.scroll(dx, Axis::Horizontal);
+                    for (part, axis) in [(-y, Axis::Vertical), (x, Axis::Horizontal)] {
+                        let steps = (part * 12.0).round() as i32;
+                        if steps != 0 {
+                            let _ = enigo.scroll(steps, axis);
+                        }
                     }
                 }
             }
+        }
+        // The phone went away in the middle of a drag.
+        if held {
+            let _ = enigo.button(Button::Left, Direction::Release);
         }
     }
 
@@ -650,6 +571,7 @@ mod win {
         }
         fn start(&mut self, local: Local) {
             self.local = Some(local);
+            std::thread::spawn(display::tidy);
         }
         fn unloaded(&mut self, device: &str) {
             if self.running.as_ref().is_some_and(|r| r.device == device) {
@@ -661,46 +583,47 @@ mod win {
             match np.get_string("action", "").as_str() {
                 "start" => {
                     let Some(local) = self.local.clone() else { return Out::default() };
-                    let mut prev = Out::default();
+                    let mut out = Out::default();
                     if let Some(old) = self.stop().filter(|d| d != device) {
-                        prev.to.push((old, state(false, None)));
+                        out.to.push((old, state(false, None)));
                     }
-                    match self.start_stream(device, local) {
-                        Ok((mut out, run)) => {
-                            out.to.extend(prev.to);
-                            self.running = Some(run);
-                            out
-                        }
-                        Err(e) => {
-                            prev.send.push(state(false, Some(&e)));
-                            prev.events.push(format!("monitor-failed {device} {}", crate::more::json(&e)));
-                            prev
-                        }
-                    }
+                    self.begin(device, local);
+                    out
                 }
                 "stop" if mine.is_some() => {
                     self.stop();
                     Out::event(format!("monitor-ended {device}"))
                 }
                 _ => {
-                    if let (Some(r), Some(t)) = (mine, pointer(np)) {
-                        let _ = r.touches.send(t);
+                    if let (Some(r), Some(p)) = (mine, pointer(np)) {
+                        let _ = r.touches.send(p);
                     }
                     Out::default()
                 }
             }
         }
         fn local(&mut self, msg: LocalMsg) -> Out {
-            let Ok(Said::Ended { id, error }) = msg.downcast::<Said>().map(|m| *m) else {
+            let Ok(said) = msg.downcast::<Said>() else { return Out::default() };
+            let (Said::Showing { id, .. } | Said::Ended { id, .. }) = &*said;
+            // One that was stopped has nothing more to say.
+            let Some(device) = self.running.as_ref().filter(|r| r.id == *id).map(|r| r.device.clone()) else {
                 return Out::default();
             };
-            let Some(device) = self.running.as_ref().filter(|r| r.id == id).map(|r| r.device.clone()) else {
-                return Out::default();
-            };
-            self.stop();
-            let mut events = vec![format!("monitor-ended {device}")];
-            events.extend(error.iter().map(|e| format!("monitor-failed {device} {}", crate::more::json(e))));
-            Out { events, to: vec![(device, state(false, error.as_deref()))], ..Out::default() }
+            match *said {
+                Said::Showing { width, height, pipe, .. } => {
+                    let mut np = state(true, None);
+                    np.set_int("width", width.cast_signed());
+                    np.set_int("height", height.cast_signed());
+                    let events = vec![format!("monitor-started {device}")];
+                    Out { files: vec![(np, pipe)], events, device: Some(device), ..Out::default() }
+                }
+                Said::Ended { error, .. } => {
+                    self.running = None;
+                    let mut events = vec![format!("monitor-ended {device}")];
+                    events.extend(error.iter().map(|e| format!("monitor-failed {device} {}", crate::more::json(e))));
+                    Out { events, to: vec![(device, state(false, error.as_deref()))], ..Out::default() }
+                }
+            }
         }
         fn command(&mut self, w: &str, _rest: &str) -> Option<Result<(Target, Out), String>> {
             (w == "monitor-stop").then(|| match self.stop() {

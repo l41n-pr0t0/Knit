@@ -78,7 +78,7 @@ Finished, in the next release:
 
 - **QR-code pairing**: scan the computer's code and it is paired.
 - **Clipboard**: formatted text, files copied on the computer, and automatic or manual sync in the direction you choose.
-- **The second monitor on Windows**, with a virtual display driver or a second display.
+- **The second monitor on Windows**: the phone as an extra screen, turned on once in Knit's settings.
 
 ## Knit and KDE Connect
 

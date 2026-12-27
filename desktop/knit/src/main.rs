@@ -14,9 +14,9 @@ mod ring;
 mod state;
 #[cfg(target_os = "linux")]
 mod tray;
-#[cfg(windows)]
-mod unlock;
 mod update;
+#[cfg(windows)]
+mod winswitch;
 #[cfg(windows)]
 mod wintray;
 
@@ -194,7 +194,7 @@ struct App {
     thumbs: HashMap<String, Option<egui::TextureHandle>>,
     photos: photos::Photos,
     #[cfg(windows)]
-    unlock: unlock::Switch,
+    switches: [winswitch::Switch; 2],
 }
 
 /// What the window shows beside the devices.
@@ -306,7 +306,7 @@ impl App {
             thumbs: HashMap::new(),
             photos: Default::default(),
             #[cfg(windows)]
-            unlock: unlock::Switch::new(ctx),
+            switches: [winswitch::Switch::unlock(ctx), winswitch::Switch::display(ctx)],
         }
     }
 
@@ -999,7 +999,7 @@ impl App {
             });
             self.received(ui);
             #[cfg(windows)]
-            self.unlock.show(ui);
+            self.switches.iter().for_each(|s| s.show(ui));
         });
         self.appearance(ui);
         self.commands(ui);

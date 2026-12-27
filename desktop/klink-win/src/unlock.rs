@@ -30,7 +30,7 @@ use windows::Win32::System::Threading::{GetCurrentProcessId, INFINITE, WaitForSi
 use windows::Win32::UI::Shell::{
     FOLDERID_ProgramFiles, IsUserAnAdmin, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
 };
-use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
+use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNORMAL};
 use windows::core::{GUID, HSTRING, PCWSTR, PWSTR, w};
 
 /// The add-on's class id.
@@ -223,7 +223,7 @@ pub fn on() -> bool {
     read(PROVIDER_KEY) && read(&format!(r"{CLASS_KEY}\InprocServer32"))
 }
 
-fn set_value(key: &str, name: PCWSTR, value: &str) -> Result<(), String> {
+pub(crate) fn set_value(key: &str, name: PCWSTR, value: &str) -> Result<(), String> {
     let (key, mut h) = (HSTRING::from(key), HKEY::default());
     let data: Vec<u8> = value.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect();
     // SAFETY: the strings outlive the calls; the key is closed once.
@@ -284,11 +284,23 @@ fn turn_off() -> Result<(), String> {
 /// Turns the add-on on or off, asking for administrator rights when this process has none: this
 /// program then runs again with `args`, which must lead back here.
 pub fn set(on: bool, args: &str) -> Result<(), String> {
-    let me = std::env::current_exe().map_err(|e| e.to_string())?;
-    // SAFETY: no arguments.
-    if unsafe { IsUserAnAdmin() }.as_bool() {
+    if is_admin() {
+        let me = std::env::current_exe().map_err(|e| e.to_string())?;
         return if on { turn_on(me.parent().unwrap_or(Path::new("."))) } else { turn_off() };
     }
+    run_as_admin(args, false)?;
+    if self::on() == on { Ok(()) } else { Err("Windows did not take the change".into()) }
+}
+
+pub(crate) fn is_admin() -> bool {
+    // SAFETY: no arguments.
+    unsafe { IsUserAnAdmin() }.as_bool()
+}
+
+/// Runs this program again with these arguments as an administrator, after Windows has asked, and
+/// waits for it.
+pub(crate) fn run_as_admin(args: &str, shown: bool) -> Result<(), String> {
+    let me = std::env::current_exe().map_err(|e| e.to_string())?;
     let (file, args) = (HSTRING::from(me.as_os_str()), HSTRING::from(args));
     let mut run = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
@@ -296,7 +308,7 @@ pub fn set(on: bool, args: &str) -> Result<(), String> {
         lpVerb: w!("runas"),
         lpFile: PCWSTR(file.as_ptr()),
         lpParameters: PCWSTR(args.as_ptr()),
-        nShow: SW_HIDE.0,
+        nShow: if shown { SW_SHOWNORMAL.0 } else { SW_HIDE.0 },
         ..Default::default()
     };
     // SAFETY: the strings outlive the call; the process handle is closed once, after the wait.
@@ -305,7 +317,7 @@ pub fn set(on: bool, args: &str) -> Result<(), String> {
         let process = Handle(run.hProcess);
         WaitForSingleObject(process.0, INFINITE);
     }
-    if self::on() == on { Ok(()) } else { Err("Windows did not take the change".into()) }
+    Ok(())
 }
 
 #[cfg(test)]

@@ -250,7 +250,10 @@ Place it beside your other screens in the computer's display settings.
 
 **Needs:** Linux on Wayland with a desktop whose portal offers virtual screens (KDE Plasma 6 is tested), and GStreamer with its PipeWire plugin and an H.264 encoder (`install.sh` installs them). Works over the paired connection, no cable.
 
-**On Windows (next release)** Knit cannot make a new screen by itself. It shows the computer's second display on the phone, so there has to be one: a virtual display driver, or a real second monitor, which the phone then mirrors. It also needs FFmpeg (`winget install Gyan.FFmpeg`). Windows does not ask before it starts. Not tested on a real PC with a phone yet.
+**On Windows (next release):** turn on **Second monitor** in the Knit window's settings once. It adds a display driver, the open-source [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), which comes with Knit; Windows asks for permission and may ask whether you trust its publisher. The extra screen is there only while a phone shows it, 1920 × 1080, to the right of the others. Turning the switch off removes the driver. Without it, the phone shows the computer's real second display, if there is one. If you already have this driver from another program, Knit leaves it alone and shows its screen. Not tested on a real PC with a phone yet.
+
+If a display ever stays black after this: start Windows in Safe Mode and remove **Virtual Display Driver** in Device Manager, under Display adapters.
+
 
 ## Gamepad
 

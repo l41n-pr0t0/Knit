@@ -1180,6 +1180,8 @@ Extends ADR-051.
 
 ## ADR-073: The second monitor on Windows
 
+The screen and the encoder changed in ADR-075.
+
 - **Knit shows a display that is there; it does not make one.** That takes a signed driver. It uses the first display that is not the main one: a virtual display driver's, or a real monitor, which is then mirrored. Without one the phone says so.
 - **The picture:** GDI captures that display 30 times a second, `ffmpeg` encodes it with x264, and it travels like the Linux one (ADR-053), so the phone needed no change. FFmpeg is not in Knit's zip; `install.ps1` names the command that installs it.
 - **The finger** moves the real pointer with `SetCursorPos`, which reaches every display.
@@ -1188,3 +1190,15 @@ Extends ADR-051.
 ## ADR-074: Dark is the default theme
 
 Replaces "AMOLED black stays the default" of ADR-063. Until someone chooses a theme it is Dark, on the phone and the computer, also after an update; Black stays a choice, and Barbie Pink the default accent.
+
+## ADR-075: Knit's own extra screen on Windows
+
+Replaces "it does not make one" and FFmpeg of ADR-073.
+
+- **The driver is someone else's, signed:** the Virtual Display Driver (MIT), about 190 KB, in the download under `display\`. `build-windows.sh` takes one version by its SHA-256. A driver of our own would need a signing certificate, and Windows' test mode is not something to ask of users.
+- **Off until turned on** (the window's **Second monitor**, or `klink display on`), as Unlock is: administrator rights, a copy in `Program Files\Knit\display`, and `off` takes out the device, the driver and the files. Knit does not add the publisher to Windows' trusted ones, as that would also trust everything else it signs; Windows asks instead, so that step is not hidden.
+- **On the desktop only while a phone shows it.** The driver knows no "zero screens", so its one screen is taken off the desktop and put back with `ChangeDisplaySettingsEx`, which needs no rights. One left there by a klink that ended suddenly goes when klink starts.
+- **A driver that was there before** belongs to another program: Knit does not install over it, change it or remove it.
+- **Known weakness, the driver's:** its command pipe is open to every program on the computer, which could change its settings or its number of screens. Its settings file is in a folder only administrators can change.
+- **Windows' own encoder** (Media Foundation) instead of FFmpeg: nothing to install, except the Media Feature Pack on N editions. Pictures are taken, encoded and sent one after the other, so a slow network lowers the rate and not the delay. The mouse pointer is drawn in, as Windows leaves it out.
+- **Tests:** under Wine, the encoder's stream. `.github/workflows/windows-display.yml` puts the driver in twice, shows and captures the screen, and takes it out again on Windows Server; it runs with the first push and has not run yet (2026-12-27). Not covered: a phone, a graphics card, and Windows' question about the publisher.

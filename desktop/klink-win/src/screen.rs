@@ -15,7 +15,8 @@ use windows::core::BOOL;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetSystemMetrics, HWND_TOPMOST, MSG,
+    CURSOR_SHOWING, CURSORINFO, CreateWindowExW, DI_NORMAL, DefWindowProcW, DestroyWindow, DispatchMessageW, DrawIconEx, GetCursorInfo,
+    GetIconInfo, GetSystemMetrics, HICON, HWND_TOPMOST, ICONINFO, MSG,
     PM_REMOVE, PeekMessageW, RegisterClassW, SM_CXSCREEN, SM_CYSCREEN, SW_HIDE, SW_SHOWNOACTIVATE,
     SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetCursorPos, SetWindowPos, ShowWindow, ULW_ALPHA,
     UPDATELAYEREDWINDOWINFO, UpdateLayeredWindowIndirect, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
@@ -24,7 +25,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{Error, w};
 
 /// Real pixels, not ones scaled for this thread, whatever the display's zoom.
-fn real_pixels() {
+pub(crate) fn real_pixels() {
     // SAFETY: changes only this thread's DPI awareness; fails harmlessly before Windows 10 1703.
     unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
 }
@@ -182,12 +183,13 @@ impl RegionCapture {
         (self.w, self.h)
     }
 
-    /// Captures the monitor into the internal BGRA buffer and returns it.
-    pub fn grab(&mut self) -> Result<&[u8], String> {
+    /// The monitor and the pointer on it, as BGRA. While Windows shows a screen of its own (a
+    /// permission prompt, the lock screen) it is the last picture.
+    pub fn grab(&mut self) -> &[u8] {
         // SAFETY: screen DC is released immediately; `bmp` is sized `w x h`.
         unsafe {
             let screen = GetDC(None);
-            let r = BitBlt(
+            let copied = BitBlt(
                 self.bmp.dc,
                 0,
                 0,
@@ -199,9 +201,27 @@ impl RegionCapture {
                 SRCCOPY | CAPTUREBLT,
             );
             ReleaseDC(None, screen);
-            r.map_err(|e| format!("screenshot: {e}"))?;
+            if copied.is_ok() {
+                self.pointer();
+            }
         }
-        Ok(self.bmp.bytes())
+        self.bmp.bytes()
+    }
+
+    /// Draws the mouse pointer, which Windows leaves out of a copy.
+    fn pointer(&mut self) {
+        let mut c = CURSORINFO { cbSize: size_of::<CURSORINFO>() as u32, ..Default::default() };
+        let mut icon = ICONINFO::default();
+        // SAFETY: the structs outlive the calls; the two bitmaps GetIconInfo makes are freed here.
+        unsafe {
+            if GetCursorInfo(&mut c).is_err() || c.flags != CURSOR_SHOWING || GetIconInfo(HICON(c.hCursor.0), &mut icon).is_err() {
+                return;
+            }
+            let (x, y) = (c.ptScreenPos.x - self.x - icon.xHotspot as i32, c.ptScreenPos.y - self.y - icon.yHotspot as i32);
+            let _ = DrawIconEx(self.bmp.dc, x, y, HICON(c.hCursor.0), 0, 0, 0, None, DI_NORMAL);
+            let _ = DeleteObject(icon.hbmMask.into());
+            let _ = DeleteObject(icon.hbmColor.into());
+        }
     }
 }
 

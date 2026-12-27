@@ -346,6 +346,12 @@ try {
         Start-Process "$Dir\klink.exe" -ArgumentList 'unlock', 'on' -Wait -WindowStyle Hidden
     }
 
+    # The same for the extra screen's driver (Second monitor).
+    $Driver = Join-Path $env:ProgramFiles 'Knit\display\MttVDD.cat'
+    if ((Test-Path $Driver) -and (Get-Sha256 $Driver) -ne (Get-Sha256 "$Dir\display\MttVDD.cat")) {
+        Start-Process "$Dir\klink.exe" -ArgumentList 'display', 'on' -Wait # shown, as Windows may ask about the driver
+    }
+
     if (-not (Test-Path "$Dir\scrcpy\scrcpy.exe") -or -not (Select-String -Quiet -SimpleMatch $ScrcpyVersion "$Dir\scrcpy\VERSION" -ErrorAction SilentlyContinue)) {
         $Found = Find-Scrcpy
         if ($Found) {
@@ -413,6 +419,5 @@ try {
 $Notes | ForEach-Object { Write-Warning $_ }
 if (-not (Test-Path "$env:ProgramFiles\SSHFS-Win\bin\sshfs.exe")) { Write-Host 'To open the phone''s files as a drive: winget install SSHFS-Win.SSHFS-Win' }
 if (-not (Get-Service ViGEmBus -ErrorAction SilentlyContinue)) { Write-Host 'To use the phone as a gamepad: winget install ViGEm.ViGEmBus, then restart Knit' }
-if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Write-Host 'To use the phone as a second monitor (with a secondary or virtual display): winget install Gyan.FFmpeg' }
 Write-Host "Knit $(Get-Content "$Dir\VERSION") is installed. Open Knit on your phone and tap this computer to pair."
 if (Test-Path "$Dir\bin\knit.exe") { Write-Host 'In a terminal: knit devices, or knit help for every command.' }

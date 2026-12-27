@@ -1,0 +1,61 @@
+# The second monitor's driver (ADR-075), put in, used and taken out on GitHub's throwaway Windows machines.
+name: windows-display
+
+on:
+  push:
+    paths:
+      - desktop/klink-win/src/display.rs
+      - desktop/klink-win/src/video.rs
+      - desktop/klink/e2e/display.ps1
+      - scripts/build-windows.sh
+      - .github/workflows/windows-display.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop/*/target
+          key: windows-display-${{ hashFiles('desktop/*/Cargo.lock') }}
+      - name: Build
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mingw-w64 zip >/dev/null
+          rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
+          rustup default stable
+          sh scripts/build-windows.sh
+          cd desktop/klink-win
+          cargo test --no-run --target x86_64-pc-windows-gnu --message-format=json |
+            jq -r 'select(.executable != null) | .executable' | head -1 |
+            xargs -I{} cp {} ../../dist/knit-x86_64-windows/klink-win-tests.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: knit-display-test
+          path: dist/knit-x86_64-windows
+          retention-days: 3
+
+  display:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: knit-display-test
+          path: out
+      - name: Put in, use, take out
+        shell: pwsh
+        run: desktop/klink/e2e/display.ps1 -Dir (Resolve-Path out)

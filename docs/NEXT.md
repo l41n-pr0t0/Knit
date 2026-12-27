@@ -6,14 +6,14 @@ No release date yet. GitHub issues are left out of this version (decided 2026-12
 
 ## Done on `main` since v0.3.0
 
-QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pictures and copied files (ADR-072), the second monitor on Windows (ADR-073), Dark as the default (ADR-074), pairing requests in the window and tray, Arabic review, the website, the AUR files, and Rust tests on every push and pull request.
+QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pictures and copied files (ADR-072), the second monitor on Windows (ADR-073, ADR-075), Dark as the default (ADR-074), pairing requests in the window and tray, Arabic review, the website, the AUR files, and Rust tests on every push and pull request.
 
 ## To try on real hardware
 
 **New since v0.3.0**
 - QR pairing: same Wi-Fi, a network that blocks discovery, a VPN, and a relay; an expired code; removing the relay.
 - Clipboard, with a phone and Linux, and with a phone and Windows: Auto and Manual, each direction, formatted text, a picture over 256 KB, copied files, the Quick Settings tile. Also against a Knit 0.3.0.
-- The second monitor on Windows, with a virtual display driver and with a real second monitor.
+- The second monitor on Windows (ADR-075): turning it on, with Windows' two questions; the screen coming and going; the delay; dragging and scrolling; a restart of Knit in the middle; a real second monitor without the driver; turning it off and uninstalling. Make a restore point first, as it is a display driver.
 
 **Windows PC**
 - Calls, Bluetooth, ViGEmBus, SSHFS-Win, the **Update** button (ADR-070), and Both with the phone's own sound (ADR-056).
@@ -75,5 +75,5 @@ The plan: paid features on Play, everything free on GitHub and F-Droid. Checked 
 ## Later
 
 - **Ideas from Phone Link** (the user's, not now): making and taking calls on the computer (the sound would have to go over Bluetooth hands-free, as Android gives apps no call sound); messages, which wait for Play Protect.
-- macOS (free to build on GitHub's macOS runners) and Flathub. A virtual display of Knit's own on Windows needs a signed driver.
+- macOS (free to build on GitHub's macOS runners) and Flathub.
 - Open issues, such as **#15** received files on Android 8 and 9, and **#17** volume shows on the phone at once.
