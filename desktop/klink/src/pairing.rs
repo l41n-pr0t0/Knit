@@ -181,11 +181,12 @@ impl PairingHandler {
             }
             self.pairing_timestamp = ts;
         }
-        if self.state == PairState::Paired {
-            return true;
-        }
+        // Also when already paired: the phone may have forgotten this computer while it was away.
         host.cancel_timer();
-        if host.send(pair_packet(true)) {
+        // The token goes back, so the phone knows this computer showed the code.
+        let mut answer = pair_packet(true);
+        answer.set_string("qrToken", &np.get_string("qrToken", ""));
+        if host.send(answer) {
             self.pairing_done(host);
             true
         } else {

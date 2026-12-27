@@ -11,7 +11,7 @@ use crate::config::{self, Config};
 use crate::core::{Command, Core};
 use crate::discovery::{self, Mdns, Peer};
 use crate::lan::{LanLinkProvider, RemotePolicy};
-use crate::relay::RelayClient;
+use crate::relay::Relays;
 use crate::sftp::Storage;
 
 /// What `klink` runs with: the desktop's command-line options, or the phone app's settings.
@@ -83,18 +83,10 @@ pub async fn serve(o: Options, read_stdin: bool) -> Result<(), String> {
         }
         _ => None,
     };
-    let relay = match &relay_info {
-        Some(info) => match RelayClient::new(&info.address, &info.group, info.key.clone()) {
-            Ok(r) => {
-                tokio::spawn(r.clone().run(provider.clone()));
-                Some(r)
-            }
-            Err(e) => {
-                return Err(format!("--relay: {e}"));
-            }
-        },
-        None => None,
-    };
+    let relays = Relays::new(provider.clone());
+    if let Some(info) = &relay_info {
+        relays.set(Some(info.client().map_err(|e| format!("--relay: {e}"))?));
+    }
     #[cfg(all(feature = "bluetooth", any(target_os = "linux", windows)))]
     let bluetooth = if o.bluetooth {
         crate::bluetooth::BluetoothLinkProvider::start(config.clone(), link_tx.clone()).await
@@ -146,13 +138,11 @@ pub async fn serve(o: Options, read_stdin: bool) -> Result<(), String> {
         }
     };
     let refresh = {
-        let relay = relay.clone();
+        let relays = relays.clone();
         #[cfg(all(feature = "bluetooth", any(target_os = "linux", windows)))]
         let bluetooth = bluetooth.clone();
         move || {
-            if let Some(r) = &relay {
-                r.refresh();
-            }
+            relays.refresh();
             #[cfg(all(feature = "bluetooth", any(target_os = "linux", windows)))]
             if let Some(b) = &bluetooth {
                 b.refresh();
@@ -160,13 +150,8 @@ pub async fn serve(o: Options, read_stdin: bool) -> Result<(), String> {
         }
     };
     tokio::spawn(discovery::maintain(provider.clone(), o.peers.clone(), refresh.clone()));
-    let relay_provider = provider.clone();
     let mut core = Core::new(config, provider, o.downloads, sftp_storage);
-    core.set_relay(relay_info, move |info| {
-        let client = RelayClient::new(&info.address, &info.group, info.key.clone())?;
-        tokio::spawn(client.run(relay_provider.clone()));
-        Ok(())
-    });
+    core.set_relay(relay_info, relays);
     core.add_refresher(refresh);
     core.run(link_rx, cmd_rx).await;
     crate::mirror::shutdown();

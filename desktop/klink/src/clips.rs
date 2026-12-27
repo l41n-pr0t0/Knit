@@ -1084,13 +1084,12 @@ mod watch {
                     return local.send(Msg::Files(paths));
                 }
                 // Not local regular files (e.g. an http URL): fall back to text if available.
-                if super::has_plain_text(&type_list) {
-                    if let Ok(t) = String::from_utf8(read(if wayland { "text" } else { "UTF8_STRING" }))
-                        && !t.trim().is_empty()
-                        && t.len() <= 1024 * 1024
-                    {
-                        return local.send(Msg::Text(t, None));
-                    }
+                if super::has_plain_text(&type_list)
+                    && let Ok(t) = String::from_utf8(read(if wayland { "text" } else { "UTF8_STRING" }))
+                    && !t.trim().is_empty()
+                    && t.len() <= 1024 * 1024
+                {
+                    return local.send(Msg::Text(t, None));
                 }
                 true
             }

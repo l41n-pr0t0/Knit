@@ -6,6 +6,7 @@
 #   2. connect <host:port>: a direct link by address, as to a device on another network
 #   3. a paired device found again at its remembered address after a restart
 #   4. mDNS discovery
+#   5. a QR code's relay: kept only once its computer has paired, and left on relay-clear
 # Needs the release build (cargo build --release).
 set -euo pipefail
 DIR=$(cd "$(dirname "$0")/.." && pwd)
@@ -25,10 +26,11 @@ trap cleanup EXIT
 # start <fd> <name> <args...>: runs a client reading commands from fd 3 or 4.
 start() {
   local fd=$1 name=$2; shift 2
+  : > "$WORK/$name.out"
   rm -f "$WORK/$name.in"; mkfifo "$WORK/$name.in"
   eval "exec $fd<>\"$WORK/$name.in\""
   "$BIN" --config "$WORK/$name.cfg" --name "$name" --downloads "$WORK/$name.dl" --no-bluetooth "$@" \
-    <&$fd >"$WORK/$name.out" 2>"$WORK/$name.err" &
+    <&$fd >>"$WORK/$name.out" 2>"$WORK/$name.err" &
   PIDS+=($!)
   for _ in $(seq 50); do grep -q '^ready' "$WORK/$name.out" 2>/dev/null && break; sleep 0.1; done
 }
@@ -93,4 +95,54 @@ start 4 d
 C=$(id_of c); D=$(id_of d)
 expect c "^connected $D " 20
 expect d "^connected $C " 20
+stop 3 c
+stop 4 d
+
+echo "--- 5. the relay in a QR code"
+"$RELAY" --listen 127.0.0.1:17801 >"$WORK/evil.out" 2>&1 & PIDS+=($!)
+start 3 e --no-mdns --relay 127.0.0.1:17800 --relay-group "qr phrase" --relay-key e2e
+start 4 f --no-mdns
+E=$(id_of e); F=$(id_of f)
+# Without its addresses, so that only the relay can carry it.
+qr() { send 3 pair-qr; grep '^pair-qr knit' "$WORK/e.out" | tail -1 | awk '{print $2}' | sed 's/&ips=[^&]*/\&ips=/'; }
+none() { # none <what>
+  : > "$WORK/f.out"; send 4 relay-status; expect f "^relay-state none"
+  [ ! -e "$WORK/f.cfg/relay.json" ] || { echo "FAIL: relay saved: $1"; exit 1; }
+  echo "ok: no relay kept: $1"
+}
+CODE=$(qr)
+# The right computer and relay, but not a token it shows: a request a person must answer.
+send 4 pair-qr-scan "$(sed 's/&tok=[^&]*/\&tok=00000000000000000000000000000000/' <<<"$CODE")"
+expect e "^pair-request $F key="
+none "nobody has accepted"
+send 3 accept "$F"
+expect f "^paired $E"
+none "the computer did not show this token"
+# A paired computer's id with another relay.
+send 4 pair-qr-scan "$(sed 's/&relay=[^&]*/\&relay=127.0.0.1:17801/' <<<"$CODE")"
+sleep 1
+none "the computer is paired already"
+send 4 unpair "$E"
+# A relay that has no such computer.
+send 4 pair-qr-scan "$(sed 's/&relay=[^&]*/\&relay=127.0.0.1:17801/' <<<"$CODE")"
+expect f "^relay connected 127.0.0.1:17801"
+none "its computer was never met"
+# The code itself.
+: > "$WORK/f.out"
+send 4 pair-qr-scan "$(qr)"
+expect f "^paired $E"
+send 4 relay-status
+expect f "^relay-state 127.0.0.1:17800"
+[ -e "$WORK/f.cfg/relay.json" ] && echo "ok: the relay is kept"
+send 4 ping "$E" "after the code"
+expect e "^ping $F \"after the code\""
+: > "$WORK/e.out"
+send 4 relay-clear
+expect f "^disconnected $E"
+expect e "^disconnected $F"
+none "relay-clear"
+send 3 refresh
+sleep 2
+grep -q "^connected $F" "$WORK/e.out" && { echo "FAIL: still on the relay after relay-clear"; exit 1; }
+echo "ok: relay-clear leaves the relay at once"
 echo "all remote connectivity checks passed"

@@ -482,22 +482,6 @@ impl Plugin for ReceiveNotifications {
     }
 }
 
-#[cfg(test)]
-mod popup_tests {
-    use super::*;
-
-    #[test]
-    fn popup_keeps_app_title_and_body_apart() {
-        let mut np = NetworkPacket::new(phone::PACKET_TYPE_NOTIFICATION);
-        np.set_string("title", "Ana");
-        np.set_string("text", "hi");
-        let a = popup_args(&np, "WhatsApp", "Ana: hi", Some(7));
-        assert_eq!(a, ["-a", "WhatsApp", "-i", "smartphone", "-p", "-r", "7", "--", "Ana", "hi"]);
-        let bare = NetworkPacket::new(phone::PACKET_TYPE_NOTIFICATION);
-        assert_eq!(popup_args(&bare, "App", "tick", None)[5..], ["--", "App", "tick"]);
-    }
-}
-
 #[derive(Default)]
 struct TelephonyPlugin {
     telephony: Telephony,
@@ -630,5 +614,21 @@ impl Plugin for ConnectivityReport {
     }
     fn usage(&self) -> &'static [&'static str] {
         &["signal <subscription> <network type|off> [strength 0-4] [carrier name]"]
+    }
+}
+
+#[cfg(test)]
+mod popup_tests {
+    use super::*;
+
+    #[test]
+    fn popup_keeps_app_title_and_body_apart() {
+        let mut np = NetworkPacket::new(phone::PACKET_TYPE_NOTIFICATION);
+        np.set_string("title", "Ana");
+        np.set_string("text", "hi");
+        let a = popup_args(&np, "WhatsApp", "Ana: hi", Some(7));
+        assert_eq!(a, ["-a", "WhatsApp", "-i", "smartphone", "-p", "-r", "7", "--", "Ana", "hi"]);
+        let bare = NetworkPacket::new(phone::PACKET_TYPE_NOTIFICATION);
+        assert_eq!(popup_args(&bare, "App", "tick", None)[5..], ["--", "App", "tick"]);
     }
 }

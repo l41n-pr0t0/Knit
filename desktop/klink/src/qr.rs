@@ -5,11 +5,14 @@
 use std::io;
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::Path;
+use std::sync::Arc;
 
 use klink_protocol::identity::valid_device_id;
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+
+use crate::relay::RelayClient;
 
 /// How long a generated QR pairing token stays valid (2 minutes).
 pub const TOKEN_TTL_MS: i64 = 120_000;
@@ -24,6 +27,12 @@ pub struct RelayInfo {
     pub group: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
+}
+
+impl RelayInfo {
+    pub fn client(&self) -> Result<Arc<RelayClient>, String> {
+        RelayClient::new(&self.address, &self.group, self.key.clone())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

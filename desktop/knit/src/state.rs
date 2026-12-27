@@ -643,7 +643,7 @@ impl State {
                 self.clip_prefs.insert(arg, ClipPrefs { mode, direction });
             }
             "clipboard-not-watched" => {
-                self.clip_not_watched = Some(unquote(&line.split_once(' ').map_or("", |x| x.1)));
+                self.clip_not_watched = Some(unquote(line.split_once(' ').map_or("", |x| x.1)));
             }
             "photos" => {
                 let v: serde_json::Value = line.splitn(3, ' ').nth(2).and_then(|j| serde_json::from_str(j).ok()).unwrap_or_default();

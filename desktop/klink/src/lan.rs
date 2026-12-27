@@ -221,6 +221,14 @@ impl Route {
             Route::Relay(_) => Transport::Relay,
         }
     }
+
+    /// Returns when the relay is left; never for a direct link.
+    async fn closed(&self) {
+        match self {
+            Route::Direct(_) => std::future::pending().await,
+            Route::Relay(relay) => relay.stopped().await,
+        }
+    }
 }
 
 enum PayloadSource {
@@ -904,6 +912,7 @@ impl LanLinkProvider {
             let is_trusted = self.config.trusted(&device_id).is_some();
             let max_size = if is_trusted { MAX_PACKET_SIZE } else { MAX_UNPAIRED_PACKET_SIZE };
             tokio::select! {
+                _ = route.closed() => break,
                 line = read_line_bounded(&mut reader, &mut buf, max_size) => match line {
                     Ok(line) => match NetworkPacket::unserialize(&line) {
                         Ok(np) => {

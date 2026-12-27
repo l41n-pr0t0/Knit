@@ -27,13 +27,14 @@
 use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::lan::{LanLinkProvider, Route};
 
@@ -103,6 +104,9 @@ pub struct RelayClient {
     group: String,
     key: Option<String>,
     control: Mutex<Option<mpsc::UnboundedSender<String>>>,
+    /// Set once by `stop`: the control connection and every link through this relay end.
+    stopped: watch::Sender<bool>,
+    running: AtomicBool,
 }
 
 impl RelayClient {
@@ -113,7 +117,7 @@ impl RelayClient {
         {
             return Err("the relay key may hold only letters, digits, - and _".into());
         }
-        Ok(Arc::new(RelayClient { host, port, group: group_id(phrase), key, control: Mutex::new(None) }))
+        Ok(Arc::new(RelayClient { host, port, group: group_id(phrase), key, control: Mutex::new(None), stopped: watch::Sender::new(false), running: AtomicBool::new(false) }))
     }
 
     pub fn address(&self) -> String {
@@ -169,9 +173,34 @@ impl RelayClient {
         }
     }
 
+    /// Joins the group and stays in it until `stop`. Starting it again does nothing.
+    pub fn start(self: &Arc<Self>, provider: Arc<LanLinkProvider>) {
+        if self.running.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        let this = self.clone();
+        tokio::spawn(async move {
+            tokio::select! {
+                _ = this.stopped() => {}
+                _ = this.clone().run(provider) => {}
+            }
+            *this.control.lock().unwrap() = None; // ends the writer, which closes the connection
+        });
+    }
+
+    /// Leaves the relay for good.
+    pub fn stop(&self) {
+        self.stopped.send_replace(true);
+    }
+
+    /// Returns once `stop` was called.
+    pub async fn stopped(&self) {
+        let _ = self.stopped.subscribe().wait_for(|s| *s).await;
+    }
+
     /// Keeps the control connection up, reconnecting with back-off, and makes links with
     /// the group's devices.
-    pub async fn run(self: Arc<Self>, provider: Arc<LanLinkProvider>) {
+    async fn run(self: Arc<Self>, provider: Arc<LanLinkProvider>) {
         let mut backoff = Duration::from_secs(2);
         loop {
             match self.clone().session(&provider).await {
@@ -258,6 +287,48 @@ impl RelayClient {
         };
         writer.abort();
         result
+    }
+}
+
+/// The relay this device uses, which a QR code or the settings can change while it runs.
+pub struct Relays {
+    provider: Arc<LanLinkProvider>,
+    current: Mutex<Option<Arc<RelayClient>>>,
+}
+
+impl Relays {
+    pub fn new(provider: Arc<LanLinkProvider>) -> Arc<Self> {
+        Arc::new(Relays { provider, current: Mutex::new(None) })
+    }
+
+    /// Makes this the relay, or none; the one before it is left.
+    pub fn set(&self, client: Option<Arc<RelayClient>>) {
+        if let Some(c) = &client {
+            c.start(self.provider.clone());
+        }
+        if let Some(old) = std::mem::replace(&mut *self.current.lock().unwrap(), client) {
+            old.stop();
+        }
+    }
+
+    /// Joins a scanned relay beside the current one, only if `device` is not met without it
+    /// within `wait`. It is left again after `limit` unless `set` made it the relay by then.
+    pub async fn try_out(&self, client: Arc<RelayClient>, device: &str, wait: Duration, limit: Duration) {
+        tokio::time::sleep(wait).await;
+        if !self.provider.has_device(device) {
+            client.start(self.provider.clone());
+        }
+        tokio::time::sleep(limit).await;
+        let current = self.current.lock().unwrap();
+        if !current.as_ref().is_some_and(|c| Arc::ptr_eq(c, &client)) {
+            client.stop();
+        }
+    }
+
+    pub fn refresh(&self) {
+        if let Some(c) = &*self.current.lock().unwrap() {
+            c.refresh();
+        }
     }
 }
 

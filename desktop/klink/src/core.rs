@@ -17,9 +17,13 @@ use crate::more::{self, Clip, Out, Target};
 use crate::pairing::{PairState, PairingHandler, PairingHost};
 use crate::plugins::{self, BatteryInfo, Clipboard, PluginEvent};
 use crate::queue::{Queue, What};
+use crate::relay::{RelayClient, Relays};
 use crate::sftp::{self as sftpd, SftpServer, Storage};
 use crate::share::{self, Received};
 use klink_protocol::sftp;
+
+/// How long a scanned computer gets to answer at its addresses before its relay is tried.
+const QR_DIRECT_FIRST: Duration = Duration::from_secs(5);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
@@ -245,8 +249,9 @@ pub struct Core {
     qr_pending: BTreeMap<String, (String, String, i64)>,
     /// Configured relay settings (included in QR codes when set on desktop).
     relay_info: Option<crate::qr::RelayInfo>,
-    /// Starts a relay client dynamically when a scanned QR carries relay settings.
-    relay_starter: Option<Box<dyn Fn(crate::qr::RelayInfo) -> Result<(), String> + Send>>,
+    relays: Option<Arc<Relays>>,
+    /// The relay of the last scanned code, with that code's token: kept once its computer has paired.
+    qr_relay: Option<(String, crate::qr::RelayInfo, Arc<RelayClient>)>,
     devices: BTreeMap<String, Device>,
     /// Each device's last battery report (charge, charging), shown by `devices` for the panel.
     batteries: BTreeMap<String, (i32, bool)>,
@@ -377,7 +382,8 @@ impl Core {
             qr_token: None,
             qr_pending: BTreeMap::new(),
             relay_info: None,
-            relay_starter: None,
+            relays: None,
+            qr_relay: None,
             local_tx,
             local_rx,
         };
@@ -414,9 +420,28 @@ impl Core {
         self.refreshers.push(Box::new(f));
     }
 
-    pub fn set_relay(&mut self, info: Option<crate::qr::RelayInfo>, starter: impl Fn(crate::qr::RelayInfo) -> Result<(), String> + Send + 'static) {
+    pub fn set_relay(&mut self, info: Option<crate::qr::RelayInfo>, relays: Arc<Relays>) {
         self.relay_info = info;
-        self.relay_starter = Some(Box::new(starter));
+        self.relays = Some(relays);
+    }
+
+    /// Forgets the relay of a scanned code whose computer has not paired.
+    fn drop_qr_relay(&mut self) {
+        if let Some((_, _, client)) = self.qr_relay.take() {
+            client.stop();
+        }
+    }
+
+    /// The scanned computer accepted the code's token: its relay replaces the one before.
+    fn keep_qr_relay(&mut self) {
+        let Some((_, info, client)) = self.qr_relay.take() else { return };
+        if let Err(e) = crate::qr::save_relay(self.config.dir(), &info) {
+            emit(format!("error pair-qr relay save: {e}"));
+        }
+        if let Some(relays) = &self.relays {
+            relays.set(Some(client));
+        }
+        self.relay_info = Some(info);
     }
 
     /// Runs until `quit` or until the command channel closes.
@@ -577,6 +602,7 @@ impl Core {
                         if let Some(bad) = self.devices.get_mut(&connected_id).and_then(|d| d.link.take()) {
                             bad.disconnect();
                         }
+                        self.drop_qr_relay();
                         emit(format!("error pair-qr cert-mismatch {connected_id}"));
                     } else if connected_state != PairState::Paired {
                         self.with_pairing(&connected_id, |p, host| p.request_pairing_with_token(&tok, host));
@@ -662,11 +688,19 @@ impl Core {
                 return;
             }
             self.with_pairing(id, |p, host| p.packet_received(&np, host));
+            if self.qr_relay.as_ref().is_some_and(|(token, ..)| crate::qr::constant_time_eq(&qr_tok, token))
+                && self.devices.get(id).is_some_and(|d| d.pairing.state == PairState::Paired)
+            {
+                self.keep_qr_relay();
+            }
             return;
         }
         let Some(device) = self.devices.get(id) else {
             return;
         };
+        if device.pairing.state == PairState::Requested {
+            return; // it still thinks it is paired; the request on its way settles that
+        }
         if device.pairing.state != PairState::Paired {
             // A packet from a device that thinks it is paired: unpair it.
             self.with_pairing(id, |p, host| p.unpair(host));
@@ -1219,16 +1253,24 @@ impl Core {
                     emit("error pair-qr cannot pair with self".into());
                     return;
                 }
-                if let Some(relay) = payload.relay.clone() {
-                    if let Err(e) = crate::qr::save_relay(self.config.dir(), &relay) {
-                        emit(format!("error pair-qr relay save: {e}"));
+                self.drop_qr_relay();
+                // A code for a computer that is already paired proves nothing, so its relay is not taken.
+                let paired = self.config.trusted(&payload.device_id).is_some();
+                let new_relay = payload.relay.clone().filter(|r| !paired && self.relay_info.as_ref() != Some(r));
+                let relayed = payload.relay.is_some() && !paired;
+                if let Some(info) = new_relay {
+                    match info.client() {
+                        Ok(client) => {
+                            if let Some(relays) = self.relays.clone() {
+                                let (client, id) = (client.clone(), payload.device_id.clone());
+                                let wait = if payload.ips.is_empty() { Duration::ZERO } else { QR_DIRECT_FIRST };
+                                let limit = Duration::from_millis((crate::qr::TOKEN_TTL_MS + crate::qr::CLOCK_SKEW_MS) as u64);
+                                tokio::spawn(async move { relays.try_out(client, &id, wait, limit).await });
+                            }
+                            self.qr_relay = Some((payload.token.clone(), info, client));
+                        }
+                        Err(e) => emit(format!("error pair-qr relay: {e}")),
                     }
-                    if let Some(start) = &self.relay_starter
-                        && let Err(e) = start(relay.clone())
-                    {
-                        emit(format!("error pair-qr relay: {e}"));
-                    }
-                    self.relay_info = Some(relay);
                 }
                 // Already reachable with matching cert: trigger token pairing immediately.
                 let already = self.devices.get(&payload.device_id).and_then(|d| {
@@ -1246,6 +1288,7 @@ impl Core {
                         emit(format!("pair-qr-connecting {}", payload.device_id));
                         return;
                     }
+                    self.drop_qr_relay();
                     emit(format!("error pair-qr cert-mismatch {}", payload.device_id));
                     return;
                 }
@@ -1264,7 +1307,7 @@ impl Core {
                             any = true;
                         }
                     }
-                    if any || payload.relay.is_some() {
+                    if any || relayed {
                         emit(format!("pair-qr-connecting {target_id}"));
                     } else {
                         emit(format!("error pair-qr could not reach {target_id}"));
@@ -1278,6 +1321,10 @@ impl Core {
             Command::RelayClear => {
                 crate::qr::clear_relay(self.config.dir());
                 self.relay_info = None;
+                self.drop_qr_relay();
+                if let Some(relays) = &self.relays {
+                    relays.set(None);
+                }
                 emit("relay-state none".into());
             }
             Command::Accept(q) => {
