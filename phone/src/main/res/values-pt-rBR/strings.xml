@@ -29,7 +29,7 @@
     <!-- Home and pairing -->
     <string name="nearby_heading">POR PERTO</string>
     <string name="pair">Parear</string>
-    <string name="same_wifi">Mantenha os dois na mesma rede Wi-Fi</string>
+    <string name="same_wifi">Mantenha os dois dispositivos na mesma rede Wi-Fi</string>
     <string name="unpair">Desparear</string>
     <string name="groups">Grupos</string>
     <string name="new_group">Novo grupo</string>
@@ -38,12 +38,12 @@
     <string name="group_hint">Em “%1$s”, toque e segure um dispositivo e arraste-o até um grupo.</string>
     <string name="plain">Sem cor</string>
     <string name="connected">Conectado</string>
-    <string name="not_reachable">Fora de alcance</string>
+    <string name="not_reachable">Inacessível</string>
     <string name="searching">Procurando</string>
     <string name="reject">Recusar</string>
     <string name="accept">Aceitar</string>
-    <string name="wants_to_pair">%1$s quer parear</string>
-    <string name="compare_key">Aceite somente se o outro dispositivo mostrar a mesma chave.</string>
+    <string name="wants_to_pair">%1$s quer parear com você</string>
+    <string name="compare_key">Aceite apenas se o outro dispositivo mostrar a mesma chave.</string>
     <string name="device_computer">Computador</string>
     <string name="device_laptop">Notebook</string>
     <string name="device_tablet">Tablet</string>
@@ -80,9 +80,9 @@
     <string name="sound_both">Ambos</string>
     <string name="sound_on_phone">No celular</string>
     <string name="off">Desativado</string>
-    <string name="ring_computer">Tocar o computador</string>
+    <string name="ring_computer">Fazer o computador tocar</string>
     <string name="nothing_playing">Nada tocando</string>
-    <string name="needs_android_10">Requer Android 10</string>
+    <string name="needs_android_10">Precisa do Android 10</string>
     <string name="all_devices">Todos os dispositivos</string>
     <string name="send_files">Enviar arquivos</string>
     <string name="all">Todos</string>
@@ -100,7 +100,7 @@
     <string name="clear_selection">Limpar seleção</string>
     <string name="nearby">Por perto</string>
     <string name="look_again">Procurar de novo</string>
-    <string name="pair_first">Pareie um computador primeiro</string>
+    <string name="pair_first">Primeiro, pareie com um computador</string>
     <string name="sending_to">Enviando para %1$s</string>
 
     <!-- Run command -->
@@ -115,7 +115,7 @@
     <string name="keyboard">Teclado</string>
     <string name="type_and_send">Digitar e enviar</string>
     <string name="send_to_computer">Enviar ao computador</string>
-    <string name="enter_after_sending">Pressionar Enter após enviar</string>
+    <string name="enter_after_sending">Pressionar Enter depois de enviar</string>
     <string name="pause">Pausar</string>
     <string name="start">Iniciar</string>
     <string name="resume">Retomar</string>
@@ -146,21 +146,21 @@
     <string name="size">Tamanho</string>
 
     <!-- Drawing -->
-    <string name="drawing_saved">Salvo em Imagens/Knit no computador</string>
-    <string name="drawing_failed">Falha no desenho: %1$s</string>
+    <string name="drawing_saved">Salvo em Pictures/Knit no computador</string>
+    <string name="drawing_failed">Falha ao desenhar: %1$s</string>
     <string name="fades">Some</string>
     <string name="stays">Fica</string>
     <string name="hidden">Oculta</string>
     <string name="shape_free">Livre</string>
     <string name="shape_line">Linha</string>
-    <string name="shape_box">Caixa</string>
+    <string name="shape_box">Retângulo</string>
     <string name="shape_circle">Círculo</string>
     <string name="shape_arrow">Seta</string>
     <string name="background_screen">Tela</string>
     <string name="background_white">Branco</string>
     <string name="background_black">Preto</string>
     <string name="background_grid">Grade</string>
-    <string name="background_snapshot">Captura</string>
+    <string name="background_snapshot">Captura de tela</string>
     <string name="eraser">Borracha</string>
     <string name="colour_and_size">Cor e tamanho</string>
     <string name="shapes">Formas</string>
@@ -169,7 +169,7 @@
     <string name="tap_for_text">Toque onde o texto deve ficar</string>
     <string name="tap_for_colour">Toque em uma cor na tela do computador</string>
     <string name="hint_pen">A caneta desenha · os dedos movem o ponteiro</string>
-    <string name="hint_finger">Um dedo desenha · dois dedos dão zoom</string>
+    <string name="hint_finger">Um dedo desenha · dois dedos ampliam</string>
     <string name="size_heading">TAMANHO</string>
     <string name="from_computer_screen">Da tela do computador</string>
     <string name="clear">Limpar</string>
@@ -179,12 +179,12 @@
     <string name="background_heading">FUNDO</string>
     <string name="page_heading">PÁGINA %1$d DE %2$d</string>
     <string name="new_page">Nova página</string>
-    <string name="delete_page">Excluir</string>
+    <string name="delete_page">Excluir página</string>
     <string name="draw_with_heading">DESENHAR COM</string>
     <string name="ink_heading">TINTA NESTE CELULAR</string>
     <string name="fades_after_heading">SOME APÓS</string>
     <string name="pen_fingers_heading">DEDOS NO MODO CANETA</string>
-    <string name="move_pointer">Mover ponteiro</string>
+    <string name="move_pointer">Mover o ponteiro</string>
     <string name="ignored">Ignorados</string>
     <string name="place">Inserir</string>
 
@@ -207,17 +207,17 @@
     <string name="theme_dark">Escuro</string>
     <string name="theme_black">Preto</string>
     <string name="colour_pink">Rosa Barbie</string>
-    <string name="colour_moss">Musgo</string>
+    <string name="colour_moss">Verde-musgo</string>
     <string name="colour_rose">Rosé</string>
     <string name="colour_blue">Azul</string>
     <string name="colour_lavender">Lavanda</string>
     <string name="icon_k_pink">K · Rosa Barbie</string>
-    <string name="icon_k_moss">K · Musgo</string>
+    <string name="icon_k_moss">K · Verde-musgo</string>
     <string name="icon_k_rose">K · Rosé</string>
     <string name="icon_k_blue">K · Azul</string>
     <string name="icon_k_lavender">K · Lavanda</string>
     <string name="icon_c_grey">C aberto · Cinza</string>
-    <string name="icon_c_moss">C aberto · Musgo</string>
+    <string name="icon_c_moss">C aberto · Verde-musgo</string>
     <string name="icon_c_rose">C aberto · Rosé</string>
     <string name="icon_c_blue">C aberto · Azul</string>
 
@@ -230,7 +230,7 @@
     <string name="no_lyrics">Letra não encontrada</string>
     <string name="shuffle">Aleatório</string>
     <string name="play">Reproduzir</string>
-    <string name="repeat_off">Repetir: não</string>
+    <string name="repeat_off">Repetir: desligado</string>
     <string name="repeat_track">Repetir: faixa</string>
     <string name="repeat_playlist">Repetir: playlist</string>
     <string name="position">Posição</string>
@@ -239,22 +239,22 @@
 
     <!-- Plugin settings -->
     <string name="about_remote_input">Seu celular vira o touchpad e o teclado do computador.</string>
-    <string name="how_remote_input">Um dedo move o ponteiro, um toque clica, dois dedos rolam. Teclado digita na hora; Digitar e enviar manda um texto inteiro.</string>
+    <string name="how_remote_input">Um dedo move o ponteiro, um toque clica e dois dedos rolam. O Teclado digita na hora; Digitar e enviar manda um texto inteiro.</string>
     <string name="about_presentation">Troque os slides e aponte na tela.</string>
-    <string name="how_presentation">Abra os slides no computador e depois Apresentação aqui. Toque em Próximo ou use as teclas de volume; segure o botão do ponteiro e incline o celular para mirar.</string>
+    <string name="how_presentation">Abra os slides no computador e depois Apresentação aqui. Toque em Próximo slide ou use as teclas de volume; segure o botão do ponteiro e incline o celular para mirar.</string>
     <string name="about_drawing">Desenhe na tela do computador com o dedo ou uma caneta.</string>
-    <string name="how_drawing">Formas, texto e cores ficam na barra de ferramentas. Dois dedos dão zoom. ⋮ mostra a tela do computador aqui, muda o fundo e salva o desenho em Imagens › Knit.</string>
+    <string name="how_drawing">Formas, texto e cores ficam na barra de ferramentas. Dois dedos ampliam. ⋮ mostra a tela do computador aqui, muda o fundo e salva o desenho em Pictures › Knit.</string>
     <string name="about_clipboard">Copie em um, cole no outro.</string>
-    <string name="how_clipboard">O que você copia no computador fica pronto para colar aqui. O Android só deixa o Knit ler a área de transferência do celular quando ele está aberto: toque em Área de transferência na página do computador para enviá-la.</string>
-    <string name="about_find">Faz este celular tocar pelo computador, mesmo no silencioso.</string>
-    <string name="how_find">Clique em Ring na janela do Knit no computador; toque em Encontrei para parar. Tocar o computador, na página do dispositivo, faz o computador tocar.</string>
+    <string name="how_clipboard">O que você copia no computador fica pronto para colar aqui. O Android só deixa o Knit ler a área de transferência do celular quando ele está aberto: toque em “Área de transferência” na página do computador para enviar o conteúdo.</string>
+    <string name="about_find">Faz este celular tocar pelo computador, mesmo no modo silencioso.</string>
+    <string name="how_find">Clique em “Ring” na janela do Knit no computador; toque em Encontrei para parar. Fazer o computador tocar, na página do dispositivo, faz o computador tocar.</string>
     <string name="touchpad_heading">TOUCHPAD</string>
     <string name="speed">Velocidade</string>
     <string name="reverse_scrolling">Inverter rolagem</string>
     <string name="scroll_speed">Velocidade da rolagem</string>
     <string name="mouse_buttons">Botões do mouse</string>
     <string name="drag_and_drop">Arrastar e soltar</string>
-    <string name="drag_detail">Segure parado para agarrar e depois mova</string>
+    <string name="drag_detail">Mantenha o dedo parado para agarrar e depois mova</string>
     <string name="volume_changes_slides">Teclas de volume trocam os slides</string>
     <string name="pointer_speed">Velocidade do ponteiro</string>
     <string name="draw_with">Desenhar com</string>
@@ -282,7 +282,7 @@
     <string name="connections_heading">CONEXÕES</string>
     <string name="add_by_ip">Adicionar dispositivo por IP</string>
     <string name="plugins_heading">PLUGINS</string>
-    <string name="plugins_on">%1$d ativados</string>
+    <string name="plugins_on">Ativos: %1$d</string>
     <string name="help_heading">AJUDA</string>
     <string name="export_logs">Exportar logs</string>
     <string name="check_updates">Buscar atualizações</string>
@@ -292,7 +292,7 @@
     <string name="update_failed">Não foi possível verificar</string>
     <string name="about">Sobre</string>
     <string name="use_icon">Usar %1$s?</string>
-    <string name="icon_restart">O Knit fecha para trocar o ícone. Abra de novo pelo novo.</string>
+    <string name="icon_restart">O Knit fecha para trocar o ícone. Abra-o de novo pelo novo ícone.</string>
     <string name="close_now">Fechar agora</string>
     <string name="hue">Matiz</string>
     <string name="saturation">Saturação</string>
@@ -300,12 +300,12 @@
     <string name="hex_colour">Cor hexadecimal</string>
     <string name="use">Usar</string>
     <string name="shown_on_computer">Exibido no seu computador</string>
-    <string name="deleted">%1$s excluído</string>
+    <string name="deleted">Excluído: %1$s</string>
     <string name="ip_hint">Endereço IP ou nome do host</string>
     <string name="add">Adicionar</string>
     <string name="saved_heading">SALVOS</string>
     <string name="credits_heading">CRÉDITOS</string>
-    <string name="maintainer">Manutenção e desenvolvimento</string>
+    <string name="maintainer">Mantenedor e desenvolvedor</string>
     <string name="app_logo">Logo do app</string>
     <string name="project_heading">PROJETO</string>
     <string name="source_code">Código-fonte</string>
@@ -315,13 +315,13 @@
     <string name="pairing_failed">Não foi possível parear. %1$s</string>
     <string name="send_failed">Não foi possível enviar %1$s</string>
     <string name="receive_failed">Não foi possível receber %1$s</string>
-    <string name="connect_failed">Não foi possível conectar a %1$s</string>
-    <string name="core_failed">O Knit não pôde iniciar: %1$s</string>
+    <string name="connect_failed">Não foi possível alcançar %1$s</string>
+    <string name="core_failed">Não foi possível iniciar o Knit: %1$s</string>
     <string name="failure_clocks_differ">Os relógios dos dois dispositivos não coincidem.</string>
     <string name="failure_timed_out">Não houve resposta a tempo.</string>
     <string name="failure_canceled_by_peer">O outro dispositivo cancelou.</string>
     <string name="failure_canceled">Cancelado.</string>
-    <string name="failure_not_reachable">O dispositivo está fora de alcance.</string>
+    <string name="failure_not_reachable">O dispositivo está inacessível.</string>
     <string name="failure_connection_lost">A conexão foi perdida.</string>
     <string name="failure_unreadable">Não foi possível ler o arquivo.</string>
     <string name="failure_incomplete">Só uma parte chegou.</string>
@@ -352,7 +352,7 @@
 
     <!-- Clipboard history and folder sync -->
     <string name="clipboard_history">Histórico da área de transferência</string>
-    <string name="clip_pick">Toque no que vai para a área de transferência de %1$s</string>
+    <string name="clip_pick">Toque no que deve ir para a área de transferência de %1$s</string>
     <string name="clip_now">Agora na área de transferência deste celular</string>
     <string name="clip_picture">Escolher uma imagem</string>
     <string name="clip_copy_here">Copiar neste celular</string>
@@ -360,11 +360,11 @@
     <string name="clip_mode_auto">Automática</string>
     <string name="clip_mode_manual">Manual</string>
     <string name="clip_sync_direction">Direção da sincronização</string>
-    <string name="clip_dir_both">Ambos os lados</string>
+    <string name="clip_dir_both">Nos dois sentidos</string>
     <string name="clip_dir_from_to">Sincronizar de %1$s para %2$s</string>
     <string name="clip_rich_text">Texto formatado</string>
     <string name="clip_tile_label">Enviar área de transferência</string>
-    <string name="clip_tile_hint">O Android só permite ler a área de transferência quando o app está aberto. Na sincronização automática, abrir o Knit envia sua última cópia automaticamente. Você também pode adicionar o bloco Enviar área de transferência às Configurações rápidas.</string>
+    <string name="clip_tile_hint">O Android só permite ler a área de transferência quando o app está aberto. Na sincronização automática, abrir o Knit envia o último item copiado automaticamente. Você também pode adicionar o bloco “Enviar área de transferência” às Configurações rápidas.</string>
     <string name="clip_sent_to">Área de transferência enviada para %1$s</string>
     <string name="clip_no_target">Nenhum dispositivo acessível permite sincronizar daqui</string>
     <string name="clip_load">Carregar</string>
@@ -373,7 +373,7 @@
     <string name="nothing_copied">Nada copiado ainda</string>
     <string name="image">Imagem</string>
     <string name="folder_sync">Sincronizar pastas</string>
-    <string name="sync_about">Mantenha uma pasta igual neste celular e em %1$s</string>
+    <string name="sync_about">Mantenha a mesma pasta neste celular e em %1$s</string>
     <string name="add_folder">Adicionar pasta</string>
     <string name="syncing">Sincronizando</string>
     <string name="stop_syncing">Parar de sincronizar %1$s?</string>
@@ -381,10 +381,10 @@
     <string name="stop">Parar</string>
     <string name="sync_pick_other">Esta pasta não pode ser sincronizada. Escolha outra.</string>
     <string name="second_monitor">Segundo monitor</string>
-    <string name="allow_on_computer">Permita no computador</string>
+    <string name="allow_on_computer">Permita isso no computador</string>
     <string name="sync_both">Nos dois sentidos</string>
     <string name="sync_send">Somente enviar</string>
-    <string name="sync_backup">Backup, não apaga nada</string>
+    <string name="sync_backup">Backup: não apaga nada</string>
     <string name="change_folder">Trocar pasta</string>
 
     <!-- Unlocking a Windows computer -->
@@ -395,11 +395,11 @@
     <string name="unlock_next">Como desbloquear da próxima vez</string>
     <string name="unlock_type">Digitar a senha</string>
     <string name="unlock_biometric">Impressão digital ou rosto</string>
-    <string name="unlock_biometric_detail">A senha fica criptografada neste telefone. Ninguém pode vê-la, nem você.</string>
+    <string name="unlock_biometric_detail">A senha fica criptografada neste celular. Ninguém pode vê-la, nem você.</string>
     <string name="unlock_wrong">Senha incorreta</string>
     <string name="unlock_changed">A senha salva não pode mais ser usada. Digite-a de novo.</string>
     <string name="unlock_not_locked">Ele não está bloqueado.</string>
-    <string name="unlock_not_ready">Primeiro ative Unlock from phone no Knit no computador.</string>
+    <string name="unlock_not_ready">Primeiro ative “Unlock from phone” no Knit no computador.</string>
     <string name="unlock_wait">Muitas senhas incorretas. Tente de novo em 15 minutos.</string>
     <string name="unlock_locked_out">O Windows bloqueou a conta por um tempo. Tente mais tarde.</string>
     <string name="unlock_failed">O Windows não foi desbloqueado. Tente de novo ou desbloqueie no computador.</string>
@@ -407,12 +407,12 @@
     <string name="about_photos">Mostra as fotos, os vídeos e o papel de parede deste celular na janela do Knit no computador.</string>
     <string name="how_photos">O Android só deixa o Knit lê-los com acesso a todos os arquivos. Uma foto é copiada para o computador quando você a salva lá.</string>
     <string name="wallpaper">Papel de parede no computador</string>
-    <string name="wallpaper_own">Do celular</string>
+    <string name="wallpaper_own">Deste celular</string>
     <string name="wallpaper_picked">Uma imagem</string>
     <string name="computer_files">Arquivos do computador</string>
     <string name="folder_empty">Esta pasta está vazia.</string>
     <string name="copying_file">Copiando %1$s</string>
-    <string name="folder_more">Só os primeiros %1$d são mostrados.</string>
+    <string name="folder_more">Só são mostrados os primeiros %1$d.</string>
     <string name="received_files">Arquivos recebidos</string>
     <string name="use_folder">Usar %1$s</string>
     <string name="folder_missing">Não foi possível abrir %1$s. Salvo em %2$s.</string>
@@ -420,7 +420,7 @@
     <string name="update_not_installed">Não foi possível instalar a atualização</string>
     <string name="scan_qr">Ler código QR</string>
     <string name="scan_qr_hint">Aponte a câmera para o código QR exibido no Knit no computador.</string>
-    <string name="qr_camera_needed">A permissão de câmera é necessária para ler o código QR.</string>
+    <string name="qr_camera_needed">A permissão de câmera é necessária para ler o código QR de pareamento.</string>
     <string name="qr_invalid">Este não é um código QR de pareamento do Knit.</string>
     <string name="qr_connecting">Conectando…</string>
     <string name="relay_label">Retransmissor</string>
