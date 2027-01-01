@@ -144,7 +144,10 @@ pub fn all() -> Vec<Box<dyn Plugin>> {
     list.extend(crate::unlock::plugins());
     list.extend(crate::photos::plugins());
     list.extend(crate::files::plugins());
-    list.extend(crate::insert::plugins());
+    // Not on the 0.4 phone app, which has no camera permission yet.
+    if !cfg!(target_os = "android") {
+        list.extend(crate::insert::plugins());
+    }
     // What this computer cannot do is left out: not announced, the phone hides it (features::missing).
     #[cfg(unix)]
     {
