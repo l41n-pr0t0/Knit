@@ -2,7 +2,7 @@
 
 Every feature, what it does, how to use it, its settings and what it needs. For installing Knit, see the [README](../README.md#set-up).
 
-What is marked **(next release)** is finished on `main` and not in 0.3.0.
+What is marked **(later)** is finished on `main` and not in 0.4.0; [RELEASES.md](RELEASES.md) says when it comes. Windows is at 0.3.0, without what is new in 0.4.0.
 
 **Where things are on the phone:** tap your computer in Knit to open its page. Each feature is a tile there. The ⚙ at the top holds that computer's plugins: turn features on or off, and open a feature's own settings. Every paired computer keeps its own settings.
 
@@ -48,11 +48,11 @@ Send files, whole folders, photos and videos, or the clipboard, either way.
 2. Pick **File**, **Folder**, **Media** or **Clipboard**. You can pick several things before you send.
 3. Tap the computer under **Nearby**.
 
-You can also share from any app: tap Share and choose **Knit**, or **(next release)** the computer by its name.
+You can also share from any app: tap Share and choose **Knit**, or the computer by its name.
 
-**Links (next release):** a page you share from the phone's browser opens in the computer's default browser. If the computer is off, it opens when the two are connected again. A link sent to the phone comes as a notification; tap it to open the page.
+**Links:** a page you share from the phone's browser opens in the computer's default browser. If the computer is off, it opens when the two are connected again. A link sent to the phone comes as a notification; tap it to open the page.
 
-**The browser button (next release):** sends the page you are on to the phone.
+**The browser button (later):** sends the page you are on to the phone.
 1. Run `knit browser on` in a terminal, once.
 2. Chrome, Edge, Brave, Vivaldi: open the extensions page, turn on Developer mode, press **Load unpacked** and pick `desktop/browser-extension` from Knit's source. Firefox: `about:debugging` › This Firefox › **Load Temporary Add-on**; it stays until Firefox closes, as Mozilla has not signed it yet.
 3. Click the Knit button on a page. With several devices paired, pick one.
@@ -69,21 +69,21 @@ Browsers installed with Flatpak or Snap can't reach Knit.
 
 ## Clipboard
 
-Copy on one, paste on the other: text, and pictures up to 32 MB. From the next release also formatted text, and files copied on the computer.
+Copy on one, paste on the other: text, and pictures up to 32 MB, formatted text, and files copied on the computer.
 
 - **Computer → phone:** automatic. Copy on the computer and paste on the phone.
 - **Phone → computer:** tap the **Clipboard** tile on the computer's page and tap what you want: what is on the phone's clipboard now, a picture from the gallery, or anything copied before. It goes on that computer's clipboard, ready to paste. **Clipboard** in Send opens the same list.
 - **Pick on the computer too:** **Clipboard** in the Knit window, or **Send** beside an entry, puts an older copy on the phone's clipboard.
-- **Opening Knit on the phone** sends its newest copy by itself **(next release)**. Without opening Knit: add the **Send clipboard** tile to Android's Quick Settings and tap it.
-- **Formatted text (next release)** keeps its bold, links and lists where the app you paste into takes them. A Linux computer on X11 pastes it as plain text. Formatting over 64 KB is left out and the plain text goes.
-- **Large pictures (next release):** one over 256 KB shows in the other side's list with its size, and is copied over when you press **Load** there. Smaller ones go by themselves, as before.
-- **Copied files (next release):** copy up to 20 files in the computer's file manager and they show in the phone's list. **Download** fetches them. Folders are left out; use Send for those.
+- **Opening Knit on the phone** sends its newest copy by itself. Without opening Knit: add the **Send clipboard** tile to Android's Quick Settings and tap it.
+- **Formatted text** keeps its bold, links and lists where the app you paste into takes them. A Linux computer on X11 pastes it as plain text. Formatting over 64 KB is left out and the plain text goes.
+- **Large pictures:** one over 256 KB shows in the other side's list with its size, and is copied over when you press **Load** there. Smaller ones go by themselves, as before.
+- **Copied files:** copy up to 20 files in the computer's file manager and they show in the phone's list. **Download** fetches them. Folders are left out; use Send for those.
 - Android shows apps only the newest copy, and only while they are open, so the list can't hold what you copied on the phone while Knit was closed, nor the keyboard's own clipboard history.
 
 **Settings**
 - *Skip passwords and codes* (on by default): what password managers and apps mark as sensitive is not shared.
-- *Sync mode* **(next release)**: **Auto sync** (default), or **Manual**, where nothing goes by itself and you send what you want.
-- *Sync direction* **(next release)**: both ways, or only from one device to the other.
+- *Sync mode*: **Auto sync** (default), or **Manual**, where nothing goes by itself and you send what you want.
+- *Sync direction*: both ways, or only from one device to the other.
 
 Mode and direction are set per device, on the phone in the computer's **Plugins › Clipboard** or in the Knit window's **Clipboard** tab. A change on one side shows on the other.
 
@@ -91,7 +91,7 @@ Mode and direction are set per device, on the phone in the computer's **Plugins 
 
 ## Take a photo
 
-**(next release)** In the Knit window, press **Open** beside **Take a photo** and tap the notification on the phone: its camera opens. The photo goes to Downloads on the computer, and on its clipboard, ready to paste.
+**(later)** In the Knit window, press **Open** beside **Take a photo** and tap the notification on the phone: its camera opens. The photo goes to Downloads on the computer, and on its clipboard, ready to paste.
 
 ## Photos and wallpaper
 
@@ -264,7 +264,7 @@ Place it beside your other screens in the computer's display settings.
 
 **Needs:** Linux on Wayland with a desktop whose portal offers virtual screens (KDE Plasma 6 is tested), and GStreamer with its PipeWire plugin and an H.264 encoder (`install.sh` installs them). Works over the paired connection, no cable.
 
-**On Windows (next release):** turn on **Second monitor** in the Knit window's settings once. It adds a display driver, the open-source [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), which comes with Knit; Windows asks for permission and may ask whether you trust its publisher. The extra screen is there only while a phone shows it, 1920 × 1080, to the right of the others. Turning the switch off removes the driver. Without it, the phone shows the computer's real second display, if there is one. If you already have this driver from another program, Knit leaves it alone and shows its screen. Not tested on a real PC with a phone yet.
+**On Windows (later):** turn on **Second monitor** in the Knit window's settings once. It adds a display driver, the open-source [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), which comes with Knit; Windows asks for permission and may ask whether you trust its publisher. The extra screen is there only while a phone shows it, 1920 × 1080, to the right of the others. Turning the switch off removes the driver. Without it, the phone shows the computer's real second display, if there is one. If you already have this driver from another program, Knit leaves it alone and shows its screen. Not tested on a real PC with a phone yet.
 
 If a display ever stays black after this: start Windows in Safe Mode and remove **Virtual Display Driver** in Device Manager, under Display adapters.
 
@@ -351,7 +351,7 @@ The phone's battery, charging state and network show on the computer: in the Kni
 **The Knit window** has your devices on the left:
 
 - **Paired** devices with their battery. Click one for its page. **Overview:** send files, a folder, photos, the clipboard or a text; mirror its screen, use its camera, hear its sound, find it, browse its files; recent activity below (click **Recent** to fold it). **Photos**, **Clipboard** and **Folders** have their own tabs, and **⋯** the rest, such as **Unpair**.
-- **Available** devices, found nearby by themselves. Click **Pair** and compare the key on both, or use **Pair with QR code** (next release, see [Connections](#connections)). A pairing request from a phone shows here, and from the next release in the tray too. The arrows at the top look again. **Add device** has links to the Android app and an address field for a device on another network.
+- **Available** devices, found nearby by themselves. Click **Pair** and compare the key on both, or use **Pair with QR code** (later, see [Connections](#connections)). A pairing request from a phone shows here, and in the tray too. The arrows at the top look again. **Add device** has links to the Android app and an address field for a device on another network.
 - **Settings** at the bottom has this computer's: its name, the folder for received files, the appearance (AMOLED black, Dark, Light or the system's, and any accent colour), the commands paired phones can run, Unlock from phone on Windows, links to the project, and **Check for updates**.
 
 **The tray** (Linux and Windows): one line like "Galaxy S24 · Connected · USB · 80%", plus **Open Knit**, other devices and **Quit**.
@@ -366,16 +366,16 @@ The phone's battery, charging state and network show on the computer: in the Kni
 - **Hotspot:** they also find each other when the computer is on the phone's hotspot.
 - **USB cable:** for mirroring, and to set up Wi-Fi mirroring.
 - **Bluetooth:** a fallback when there is no network.
-- **QR code (next release):** in the Knit window click **Pair with QR code**, then on the phone **Scan QR code**, in Settings, or on the home screen while nothing is paired. It pairs in one step, without comparing keys, also where the network blocks discovery, as long as the phone can reach the computer: the same Wi-Fi, a VPN or a relay. A code works once and for two minutes; **Refresh** makes a new one. The phone asks for the camera the first time.
+- **QR code (later):** in the Knit window click **Pair with QR code**, then on the phone **Scan QR code**, in Settings, or on the home screen while nothing is paired. It pairs in one step, without comparing keys, also where the network blocks discovery, as long as the phone can reach the computer: the same Wi-Fi, a VPN or a relay. A code works once and for two minutes; **Refresh** makes a new one. The phone asks for the camera the first time.
 - **Add device by IP:** Settings › Connections, for networks that block discovery. Saved addresses can be removed with a swipe, with Undo.
-- **Relay:** when the phone and computer are not on the same network, connect through your own relay server. See [No shared Wi-Fi](../README.md#set-up) in the README. From the next release, the QR code of a computer that uses a relay sets it up on the phone too, key included, so don't share a picture of it. The phone keeps it only once that computer has paired; if they are paired already, unpair first and then scan. **Settings › Relay** on the phone shows it and removes it.
+- **Relay:** when the phone and computer are not on the same network, connect through your own relay server. See [No shared Wi-Fi](../README.md#set-up) in the README. Later, the QR code of a computer that uses a relay sets it up on the phone too, key included, so don't share a picture of it. The phone keeps it only once that computer has paired; if they are paired already, unpair first and then scan. **Settings › Relay** on the phone shows it and removes it.
 
 **Security:** only paired devices connect. Pairing shows the same six-digit key on both sides; with a QR code, the phone checks the computer's certificate against the code instead. A request that reaches the phone while Knit is not open comes as a notification with the key, **Accept** and **Reject**; Accept works only once the phone is unlocked. Everything is encrypted with TLS. No account and no cloud.
 
 ## Your look
 
 In the phone's **Settings**:
-- **Theme:** System, Light, Dark or Black (true black for OLED screens). Until you choose one it is Black in 0.3.0, and Dark from the next release.
+- **Theme:** System, Light, Dark or Black (true black for OLED screens). Until you choose one it is Dark.
 - **App icon:** nine icons, in pink, green, red, blue and purple. Knit restarts to change it.
 - **Accent colour:** five presets, or **Any colour** (hue, saturation, brightness or a hex code).
 - **Name:** how this phone shows on your computers.

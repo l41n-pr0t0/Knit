@@ -1,4 +1,4 @@
-# Next version (after v0.3.0)
+# Next version (after v0.4.0)
 
 Plan for the next release. Start here in a new session.
 

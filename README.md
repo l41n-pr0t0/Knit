@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-E0218A">
+  <img alt="version" src="https://img.shields.io/badge/version-0.4.0-E0218A">
   <img alt="desktop" src="https://img.shields.io/badge/desktop-Linux-333">
   <img alt="windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4">
   <img alt="phone" src="https://img.shields.io/badge/phone-Android-333">
@@ -74,12 +74,11 @@ Knit is an open-source alternative to [KDE Connect](https://kdeconnect.kde.org/)
 
 - **Texts (SMS)** and **phone notifications** on the computer. They work, but Google Play Protect blocks apps with them when installed from GitHub, so they wait for an app-store release.
 
-Finished, in the next release:
+Finished, in the [next releases](docs/RELEASES.md):
 
-- **Links**: a page shared from the phone opens in the computer's browser, and a browser button sends one to the phone.
+- **The browser button** sends the page you are on to the phone.
 - **Take a photo**: press it on the computer, take it with the phone, paste it on the computer.
 - **QR-code pairing**: scan the computer's code and it is paired.
-- **Clipboard**: formatted text, files copied on the computer, and automatic or manual sync in the direction you choose.
 - **The second monitor on Windows**: the phone as an extra screen, turned on once in Knit's settings.
 
 ## Knit and KDE Connect
@@ -132,7 +131,7 @@ Checked in December 2026. Something wrong or out of date? Please [open an issue]
 | **Linux** | Fedora (also Atomic: Silverblue, Kinoite, Bazzite), Debian, Ubuntu, Kali, Arch, CachyOS, NixOS. Other distros: build from source. |
 | **Desktops** | KDE Plasma, GNOME, XFCE, Cinnamon, Hyprland, Sway and others, on Wayland or X11. |
 | **Phone** | Android 8 or later. |
-| **Windows** | Windows 10 and 11, new in 0.3.0. Tested on Windows 11. |
+| **Windows** | Windows 10 and 11, at 0.3.0 until the next version is tested there. Tested on Windows 11. |
 
 ## Set up
 

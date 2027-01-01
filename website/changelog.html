@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Changelog &amp; Roadmap — Knit</title>
-  <meta name="description" content="Release notes for Knit v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.">
+  <meta name="description" content="Release notes for Knit v0.4.0, v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Harshul Kala">
   <meta name="theme-color" content="#16161A">
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="Knit">
   <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Changelog &amp; Roadmap — Knit">
-  <meta property="og:description" content="Release notes for Knit v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.">
+  <meta property="og:description" content="Release notes for Knit v0.4.0, v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://l41n-pr0t0.github.io/Knit/changelog.html">
   <meta property="og:image" content="https://l41n-pr0t0.github.io/Knit/assets/og-card.png">
@@ -23,12 +23,12 @@
   <meta property="og:image:alt" content="Knit — Your phone and your computer, as one">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Changelog &amp; Roadmap — Knit">
-  <meta name="twitter:description" content="Release notes for Knit v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.">
+  <meta name="twitter:description" content="Release notes for Knit v0.4.0, v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.">
   <meta name="twitter:image" content="https://l41n-pr0t0.github.io/Knit/assets/og-card.png">
   <meta name="twitter:image:alt" content="Knit — Your phone and your computer, as one">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="styles.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Knit", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Linux, Windows 10, Windows 11, Android 8+", "softwareVersion": "0.3.0", "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Harshul Kala"}, "image": "https://l41n-pr0t0.github.io/Knit/assets/og-card.png", "description": "Release notes for Knit v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.", "url": "https://l41n-pr0t0.github.io/Knit/changelog.html", "downloadUrl": "https://github.com/l41n-pr0t0/Knit/releases/tag/v0.3.0", "codeRepository": "https://github.com/l41n-pr0t0/Knit"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Knit", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Linux, Windows 10, Windows 11, Android 8+", "softwareVersion": "0.4.0", "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Harshul Kala"}, "image": "https://l41n-pr0t0.github.io/Knit/assets/og-card.png", "description": "Release notes for Knit v0.4.0, v0.3.0, v0.2.0, v0.1.0, upcoming main branch additions, and roadmap.", "url": "https://l41n-pr0t0.github.io/Knit/changelog.html", "downloadUrl": "https://github.com/l41n-pr0t0/Knit/releases/tag/v0.4.0", "codeRepository": "https://github.com/l41n-pr0t0/Knit"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://l41n-pr0t0.github.io/Knit/"}, {"@type": "ListItem", "position": 2, "name": "Changelog & Roadmap", "item": "https://l41n-pr0t0.github.io/Knit/changelog.html"}]}</script>
 </head>
 <body>
@@ -84,19 +84,14 @@
     <div class="release-entry thread-rail">
       <div class="release-meta">
         <span class="tag tag-rose" style="width:fit-content;">Upcoming</span>
-        <strong>Next release</strong>
-        <span>Jan 2, 2027</span>
+        <strong>Next releases</strong>
       </div>
       <div class="release-body">
         <ul>
-          <li><strong>Links open on the computer:</strong> share a page from any browser on the phone, pick your computer by name, and it opens in the computer's default browser. If the computer is off, it opens when the two connect again.</li>
-          <li><strong>Browser button:</strong> an extension that sends the page you are on to the phone. Chrome, Edge, Brave, Vivaldi, and Firefox; loaded by hand until it is in their stores.</li>
-          <li><strong>Take a photo:</strong> press it in the Knit window, take the photo with the phone, and paste it on the computer. The original is saved to Downloads.</li>
-          <li><strong>Clipboard sync controls:</strong> Auto sync vs Manual mode and per-device direction using live device names, synced between phone and computer.</li>
-          <li><strong>Universal Clipboard upgrades:</strong> rich HTML with native Wayland multi-MIME paste (<code>wl-clipboard-rs</code>), lazy offers for images &gt; 256 KB, copied file offers on Linux (<code>text/uri-list</code>), JPEG/WebP conversion, and Android Quick Settings tile.</li>
-          <li><strong>Dark default theme</strong> on both desktop and Android (replacing pure AMOLED black as the initial default).</li>
-          <li><strong>Pairing request visibility:</strong> desktop replays pending <code>RequestedByPeer</code> requests on connect, focuses/alerts the window, and adds a tray entry.</li>
-          <li>Full translations for all 14 new clipboard strings across 26 locales.</li>
+          <li><strong>QR-code pairing:</strong> scan the computer's code and it is paired.</li>
+          <li><strong>Browser button:</strong> an extension that sends the page you are on to the phone.</li>
+          <li><strong>Take a photo:</strong> press it in the Knit window, take the photo with the phone, and paste it on the computer.</li>
+          <li><strong>Windows</strong> gets what is new since v0.3.0, and the second monitor.</li>
         </ul>
       </div>
     </div>
@@ -104,6 +99,24 @@
     <div class="release-entry">
       <div class="release-meta">
         <span class="tag tag-ok" style="width:fit-content;">Latest release</span>
+        <strong>v0.4.0</strong>
+        <span>Jan 2, 2027</span>
+        <a href="https://github.com/l41n-pr0t0/Knit/releases/tag/v0.4.0">GitHub release &rarr;</a>
+      </div>
+      <div class="release-body">
+        <ul>
+          <li><strong>Links open on the computer:</strong> share a page from any browser on the phone, pick your computer by name, and it opens in the computer's default browser. If the computer is off, it opens when the two connect again.</li>
+          <li><strong>A better clipboard:</strong> formatted text, files copied on the computer, and large pictures loaded when you want them; automatic or manual, in the direction you choose for each device.</li>
+          <li><strong>Ring computer</strong> is heard on a Linux computer that is muted or turned down.</li>
+          <li><strong>Pairing requests</strong> show in the Knit window and in the tray.</li>
+          <li><strong>Sound, both in sync</strong> keeps a reserve on the phone against gaps, <strong>Dark</strong> is the default theme, and the Arabic and Brazilian Portuguese translations were reviewed by native speakers.</li>
+        </ul>
+        <p style="font-size:0.9rem;color:var(--muted);">For Android and Linux. Windows stays at v0.3.0 until its next version is tested.</p>
+      </div>
+    </div>
+
+    <div class="release-entry">
+      <div class="release-meta">
         <strong>v0.3.0</strong>
         <span>Dec 24, 2026</span>
         <a href="https://github.com/l41n-pr0t0/Knit/releases/tag/v0.3.0">GitHub release &rarr;</a>
@@ -161,10 +174,11 @@
           <thead><tr><th>Item</th><th>Status</th><th>Notes</th></tr></thead>
           <tbody>
             <tr><td>Windows 10/11 desktop app</td><td><span class="tag tag-ok">Shipped (v0.3.0)</span></td><td>Community testing ongoing for calls, Bluetooth, gamepad, SSHFS</td></tr>
-            <tr><td>Links to the computer, browser button, Take a photo</td><td><span class="tag tag-rose">Upcoming</span></td><td>Included in next release</td></tr>
-            <tr><td>Clipboard controls, lazy images, copied files</td><td><span class="tag tag-rose">On main</span></td><td>Included in next release</td></tr>
+            <tr><td>Links to the computer</td><td><span class="tag tag-ok">Shipped (v0.4.0)</span></td><td>Android and Linux</td></tr>
+            <tr><td>Browser button, Take a photo</td><td><span class="tag tag-rose">On main</span></td><td>In the next releases</td></tr>
+            <tr><td>Clipboard controls, lazy images, copied files</td><td><span class="tag tag-ok">Shipped (v0.4.0)</span></td><td>Android and Linux</td></tr>
             <tr><td>SMS &amp; phone notifications</td><td><span class="tag tag-warn">Waiting</span></td><td>Ready in code; waits for an app-store release due to Play Protect</td></tr>
-            <tr><td>QR-code pairing</td><td><span class="tag tag-muted">Planned</span></td><td>Direct connect + TLS fingerprint pinning</td></tr>
+            <tr><td>QR-code pairing</td><td><span class="tag tag-rose">On main</span></td><td>Direct connect + TLS fingerprint pinning</td></tr>
             <tr><td>Second monitor on Windows</td><td><span class="tag tag-muted">Planned</span></td><td>Linux Wayland already ships</td></tr>
           </tbody>
         </table>
@@ -201,7 +215,7 @@
       <div class="footer-col">
         <h2 class="footer-heading">Project</h2>
         <a href="https://github.com/l41n-pr0t0/Knit">GitHub repository</a>
-        <a href="https://github.com/l41n-pr0t0/Knit/releases">Releases (v0.3.0)</a>
+        <a href="https://github.com/l41n-pr0t0/Knit/releases">Releases (v0.4.0)</a>
         <a href="https://github.com/l41n-pr0t0/Knit/issues">Issues &amp; bug reports</a>
         <a href="https://github.com/l41n-pr0t0/Knit/security/advisories/new">Report vulnerability</a>
         <a href="https://github.com/l41n-pr0t0/Knit/blob/main/CONTRIBUTING.md">Contributing</a>

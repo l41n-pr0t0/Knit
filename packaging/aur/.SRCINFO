@@ -1,6 +1,6 @@
 pkgbase = klink
 	pkgdesc = Knit: link an Android phone and this computer (files, clipboard, media, remote input, mirroring)
-	pkgver = 0.3.0
+	pkgver = 0.4.0
 	pkgrel = 1
 	url = https://github.com/l41n-pr0t0/Knit
 	install = klink.install
@@ -38,9 +38,9 @@ pkgbase = klink
 	optdepends = plasma-workspace: the Plasma panel widget
 	conflicts = knit
 	options = !lto
-	source = klink-0.3.0.tar.gz::https://github.com/l41n-pr0t0/Knit/archive/refs/tags/v0.3.0.tar.gz
+	source = klink-0.4.0.tar.gz::https://github.com/l41n-pr0t0/Knit/archive/refs/tags/v0.4.0.tar.gz
 	source = klink.service
-	sha256sums = 90df51a0c65b2d24c4e08c15e9c9065aacc10b6ba6f13feb1d3364a696285c6c
+	sha256sums = d5ce92f66a41a9cd716a4dde5f746220f18536c4c430046e1761045a693d4e83
 	sha256sums = 9204bb8384c357f7501ab6755325e62bdbabb8e5a7335af5f593e263782f6a58
 
 pkgname = klink

@@ -96,11 +96,11 @@
         phoneImg: 'assets/screenshots/settings.jpg',
         phoneAlt: 'Knit Android Settings screen showing theme, app icon, accent colour, and name',
         sim: {
-          title: 'knit · desktop window (v0.3.0)',
+          title: 'knit · desktop window (v0.4.0)',
           rows: [
             ['Sidebar', 'Paired & Nearby devices', ''],
             ['Tabs', 'Overview · Photos · Clipboard · Folders', 'sim-accent'],
-            ['Default theme', 'Dark (main) · Black (0.3.0)', ''],
+            ['Default theme', 'Dark', ''],
             ['Background', 'Phone wallpaper, softened', ''],
           ],
         },
