@@ -1,0 +1,26 @@
+# Publishes a draft release on its date (docs/RELEASES.md). A draft takes part once its text has the line
+#   <!-- publish: 2027-01-16 -->
+# which is added only after the release was tested. Files are built and signed beforehand: the APK's key
+# is not on GitHub. Without a marked draft nothing happens.
+name: publish
+
+on:
+  schedule:
+    - cron: "37 4 * * *" # 10:07 in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/publish-due.sh

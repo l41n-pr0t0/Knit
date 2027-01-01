@@ -7,6 +7,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.provider.Settings
 import android.system.Os
@@ -134,7 +135,7 @@ object MediaScreen {
         // One computer at a time: the other one gets its own sound back.
         if (on) soundHere.value?.takeIf { it != id }?.let { Link.send("sound-here $it stop") }
         bothState.value = on && delayMs != null
-        Link.send("sound-here $id ${if (!on) "stop" else if (delayMs != null) "both $delayMs" else "phone"}")
+        Link.send("sound-here $id ${if (!on) "stop" else if (delayMs != null) "both ${delayMs + RESERVE_DELAY_MS}" else "phone"}")
     }
 
     /** A new stream came while one plays (a switch to or from Both): read on when this one ends. */
@@ -152,23 +153,38 @@ object MediaScreen {
             reading = true
         }
         Thread({
+            val awake = wifiLock()
             while (true) {
                 try { FileInputStream(file).use { playStream(DataInputStream(it), rate, channels) } } catch (_: IOException) {}
                 synchronized(this) {
                     if (!again) { reading = false; soundHereState.value = null }
                     else again = false
-                    if (!reading) return@Thread
+                    if (!reading) { awake?.release(); return@Thread }
                 }
             }
         }, "SoundHere").start()
     }
 
+    /** Keeps the Wi-Fi from sleeping between packets, which would be heard as gaps. */
+    private fun wifiLock(): WifiManager.WifiLock? {
+        // shortcut: Android 14+ honours this only with the screen on and Knit in front; the reserve covers the rest.
+        @Suppress("DEPRECATION")
+        val mode = if (Build.VERSION.SDK_INT >= 34) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        return app?.getSystemService(WifiManager::class.java)?.createWifiLock(mode, "knit:sound")?.apply { acquire() }
+    }
+
     private fun playStream(data: DataInputStream, rate: Int, channels: Int) {
         val mask = if (channels == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO
         val chunk = rate / 50 * 2 * channels // 20 ms
-        val size = maxOf(AudioTrack.getMinBufferSize(rate, mask, AudioFormat.ENCODING_PCM_16BIT), chunk * 4)
-        // At most 60 ms queued: a Wi-Fi burst must not build up delay (Android 12+ can start early).
-        val maxQueued = if (Build.VERSION.SDK_INT >= 31) rate * 60 / 1000L else Long.MAX_VALUE
+        // Both has time to spare, as the computer waits for this phone; alone, video there needs a short delay.
+        val reserve = if (soundBoth.value) rate * RESERVE_MS / 1000 else 0
+        val size = maxOf(AudioTrack.getMinBufferSize(rate, mask, AudioFormat.ENCODING_PCM_16BIT), chunk * 4, reserve * 2 * 2 * channels)
+        // At most 60 ms queued, or 40 ms over the reserve: a Wi-Fi burst must not build up delay (Android 12+ can start early).
+        val maxQueued = when {
+            reserve > 0 -> reserve + rate * 40 / 1000L
+            Build.VERSION.SDK_INT >= 31 -> rate * 60 / 1000L
+            else -> Long.MAX_VALUE
+        }
         // While this phone's sound is shared too its media stream is muted and captured: this must be
         // neither, so it plays as an alarm would, at the media volume (gain) and on the media output.
         val shared = gain != null
@@ -195,6 +211,8 @@ object MediaScreen {
                     if (chunks++ % 50 == 0) track.preferredDevice = mediaOutput() // headphones may come and go
                 }
                 val queued = written - (track.playbackHeadPosition.toLong() and 0xffffffffL)
+                val silence = silenceBefore(queued, reserve, rate)
+                if (silence > 0) written += track.write(ByteArray(silence * 2 * channels), 0, silence * 2 * channels, AudioTrack.WRITE_NON_BLOCKING) / (2 * channels)
                 // Behind after a Wi-Fi burst: catch up 2.5 ms per chunk, not a whole chunk at once (a click).
                 val skip = if (queued > maxQueued) rate / 400 * 2 * channels else 0
                 written += track.write(buf, skip, buf.size - skip, AudioTrack.WRITE_NON_BLOCKING) / (2 * channels)
@@ -230,6 +248,15 @@ object MediaScreen {
         try { Settings.Global.putInt(c.contentResolver, "adb_wifi_enabled", 1) } catch (_: SecurityException) {}
     }
 }
+
+/** In Both, this much sound waits on the phone, so that a Wi-Fi pause is not heard. */
+private const val RESERVE_MS = 200
+/** What the reserve adds to the phone's usual queue: the computer waits this much longer than the user's setting. */
+private const val RESERVE_DELAY_MS = 160
+
+/** Frames of silence to play first: fills the [reserve] at the start and again once it has (almost) run dry. */
+fun silenceBefore(queued: Long, reserve: Int, rate: Int): Int =
+    if (queued < rate / 200) (reserve - queued).toInt().coerceAtLeast(0) else 0
 
 data class Usb(val usb: Boolean = false, val mirroring: Boolean = false, val wifi: Boolean = false)
 

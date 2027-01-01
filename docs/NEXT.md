@@ -2,7 +2,7 @@
 
 Plan for the next release. Start here in a new session.
 
-No release date yet. GitHub issues are left out of this version (decided 2026-12-27).
+What goes into which release, when, and how: [RELEASES.md](RELEASES.md). GitHub issues are left out.
 
 ## Done on `main` since v0.3.0
 
