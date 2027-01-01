@@ -11,7 +11,6 @@ usage: knit                    open the window
        knit <command>          for example: knit devices, knit ping <device>, knit mirror
        knit help               every command (Knit must be running)
        knit session lock|unlock
-       knit browser on|off     the Knit button in the browser
        knit --tray             the tray icon";
 
 /// What klink gets for these arguments; `None`: they are for the window.

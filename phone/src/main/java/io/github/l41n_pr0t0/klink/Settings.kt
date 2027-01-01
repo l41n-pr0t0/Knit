@@ -266,11 +266,11 @@ private fun MainSettings(onBack: () -> Unit, device: Device?, open: (String) -> 
         ReceivedRows()
 
         Section(stringResource(R.string.connections_heading))
-        SettingRow(stringResource(R.string.scan_qr)) {
+        if (LATER) SettingRow(stringResource(R.string.scan_qr)) {
             context.startActivity(android.content.Intent(context, QrScanActivity::class.java))
         }
         SettingRow(stringResource(R.string.add_by_ip)) { open("ip") }
-        RelayRow()
+        if (LATER) RelayRow()
 
         Section(stringResource(R.string.plugins_heading))
         val offAll by Features.off.collectAsState()

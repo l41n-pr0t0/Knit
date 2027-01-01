@@ -198,6 +198,9 @@ private fun App() {
 
 // ---- home --------------------------------------------------------------------------------------
 
+/** What waits for a later release (docs/RELEASES.md): QR-code pairing, and the relay it sets up. */
+internal const val LATER = false
+
 @Composable
 internal fun Label(text: String) =
     Text(text, color = Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = spacing(1.5.sp),
@@ -263,7 +266,7 @@ private fun HomeScreen(devices: List<Device>, open: String?, onGroup: (String?) 
                     HorizontalDivider(color = Line, thickness = 1.dp, modifier = Modifier.padding(start = 20.dp))
                 }
                 if (nearby.isEmpty() && paired.isEmpty()) item { Searching() }
-                if (paired.isEmpty()) item {
+                if (LATER && paired.isEmpty()) item {
                     Row(
                         Modifier.fillMaxWidth()
                             .clickable { context.startActivity(android.content.Intent(context, QrScanActivity::class.java)) }
