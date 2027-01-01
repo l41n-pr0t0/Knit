@@ -26,6 +26,7 @@ const USAGE: &str = "usage: klink [--config DIR] [--name NAME] [--downloads DIR]
 [--scrcpy PATH] [--scrcpy-arg ARG]... [--control PATH]
        klink ctl [--control PATH] <command...>
        klink session lock|unlock
+       klink browser on|off         (the Knit button in the browser)
        klink unlock on|off|status   (Windows: unlocking from the phone)
        klink display on|off|status  (Windows: the extra screen for a phone as second monitor)";
 
@@ -117,6 +118,23 @@ async fn main() {
                 let _ = std::process::Command::new("notify-send")
                     .args(["-a", "Knit", &format!("Could not {what} the screen"), &e])
                     .status();
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+    if klink::browser::is_host(&argv) {
+        return klink::browser::host(&klink::control::default_path()).await;
+    }
+    if argv.get(1).map(String::as_str) == Some("browser") {
+        let result = match argv.get(2).map(String::as_str) {
+            Some(to @ ("on" | "off")) => klink::browser::set(to == "on"),
+            _ => Err(USAGE.into()),
+        };
+        match result {
+            Ok(done) => println!("{done}"),
+            Err(e) => {
+                eprintln!("{e}");
                 std::process::exit(1);
             }
         }

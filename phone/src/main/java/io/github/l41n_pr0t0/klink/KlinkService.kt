@@ -67,11 +67,12 @@ class KlinkService : Service() {
                 everyday.on(e)
                 Clips.onEvent(e)
                 PairNotice.on(this@KlinkService, e)
-                Control.onLine(line); PhoneData.onLine(line); MediaScreen.onLine(line); Features.onLine(line); Board.onLine(line); Sync.onLine(line); Photos.onLine(line); Unlock.onLine(this@KlinkService, line)
+                Control.onLine(line); PhoneData.onLine(line); MediaScreen.onLine(line); Features.onLine(line); Board.onLine(line); Sync.onLine(line); Photos.onLine(line); Insert.onLine(this@KlinkService, line); Unlock.onLine(this@KlinkService, line)
                 when (e) {
                     is Event.DeviceLine -> listing += e.device
                     Event.End -> {
                         Send.paired = listing.filter { it.paired }
+                        ShareTargets.update(this@KlinkService)
                         Send.paired.forEach { Link.send("clip-prefs ${it.id}") }
                         listing.clear()
                     }

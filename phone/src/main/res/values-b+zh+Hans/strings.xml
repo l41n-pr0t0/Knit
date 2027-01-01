@@ -102,6 +102,7 @@
     <string name="look_again">重新搜索</string>
     <string name="pair_first">请先配对一台电脑</string>
     <string name="sending_to">正在发送到 %1$s</string>
+    <string name="insert_photo">为 %1$s 拍照</string>
 
     <!-- Run command -->
     <string name="add_command">添加命令</string>

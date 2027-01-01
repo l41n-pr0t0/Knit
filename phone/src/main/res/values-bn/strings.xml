@@ -102,6 +102,7 @@
     <string name="look_again">আবার খুঁজুন</string>
     <string name="pair_first">আগে একটি কম্পিউটার যুক্ত করুন</string>
     <string name="sending_to">%1$s-এ পাঠানো হচ্ছে</string>
+    <string name="insert_photo">%1$s-এর জন্য ছবি তুলুন</string>
 
     <!-- Run command -->
     <string name="add_command">কমান্ড যোগ করুন</string>

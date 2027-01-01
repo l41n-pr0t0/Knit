@@ -818,7 +818,15 @@ impl Core {
                 // paired device, as on Android.
                 self.local_clipboard_change(&text, None);
             }
-            Received::Url(url) => emit(format!("share-url {id} {}", json(&url))),
+            Received::Url(url) => {
+                emit(format!("share-url {id} {}", json(&url)));
+                // The phone's app shows a notification instead: Android lets nothing open by itself.
+                if !cfg!(target_os = "android")
+                    && let Err(e) = crate::browser::open(&url)
+                {
+                    emit(format!("error share-url {id} {}", json(&e)));
+                }
+            }
             Received::Update { number_of_files, total_payload_size } => {
                 emit(format!("share-update {id} files={number_of_files} bytes={total_payload_size}"));
             }

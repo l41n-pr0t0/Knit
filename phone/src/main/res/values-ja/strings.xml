@@ -102,6 +102,7 @@
     <string name="look_again">もう一度探す</string>
     <string name="pair_first">先にパソコンとペア設定してください</string>
     <string name="sending_to">%1$s に送信しています</string>
+    <string name="insert_photo">%1$s 用に写真を撮る</string>
 
     <!-- Run command -->
     <string name="add_command">コマンドを追加</string>

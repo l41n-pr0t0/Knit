@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Knit",
+  "version": "0.4.0",
+  "description": "Open this page on your phone.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqnu7+QGfYpVn7ZM4iNEI6P7VglYivNIRZx9DKgEPvGBKz+ChNZQcBU6tVjWhO1tFnT8WwOAVCrjv+9CF0oLld97OLxOZA4LO5tto1cYLrfPPow8TdfH24dkwP4/ilYSodWcB0+IeUdjquU6u4sxveC5UVZImMLJEHDRTwf7gjCL3KKu+hRlTO19TkAXk4l+wpRYQkSWugFSSlAvTp5NLiMQZf8Ua46UYsNkZ5QqkVaVxKOXIqkRNHZfTjfq4xFKlsxXmWE30L8K1xqBfsThOlR2r+Xjpo4PFiUpwtXA2hudO0UBlHLpK38j1rKz39Ti6v+4TyWYLxxa4M6rwhyicwwIDAQAB",
+  "browser_specific_settings": {
+    "gecko": { "id": "knit@l41n-pr0t0.github.io", "strict_min_version": "121.0" }
+  },
+  "permissions": ["activeTab", "nativeMessaging"],
+  "icons": { "128": "icon.png" },
+  "action": { "default_title": "Open on phone", "default_popup": "popup.html", "default_icon": "icon.png" }
+}

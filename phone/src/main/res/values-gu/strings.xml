@@ -102,6 +102,7 @@
     <string name="look_again">ફરી શોધો</string>
     <string name="pair_first">પહેલાં કમ્પ્યુટર જોડો</string>
     <string name="sending_to">%1$sને મોકલી રહ્યું છે</string>
+    <string name="insert_photo">%1$s માટે ફોટો લો</string>
 
     <!-- Run command -->
     <string name="add_command">કમાન્ડ ઉમેરો</string>

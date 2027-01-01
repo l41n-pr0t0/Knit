@@ -102,6 +102,7 @@
     <string name="look_again">ابحث مجددًا</string>
     <string name="pair_first">اقرن جهاز كمبيوتر أولًا</string>
     <string name="sending_to">جارٍ الإرسال إلى %1$s</string>
+    <string name="insert_photo">التقط صورة إلى %1$s</string>
 
     <!-- Run command -->
     <string name="add_command">إضافة أمر</string>

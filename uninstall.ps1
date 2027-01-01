@@ -34,6 +34,8 @@ if (Test-Path "$env:ProgramFiles\Knit\display") {
     Start-Process "$Dir\klink.exe" -ArgumentList 'display', 'off' -Wait -WindowStyle Hidden
     if (Test-Path "$env:ProgramFiles\Knit\display") { throw 'The Second monitor driver is still on: run this again and accept the prompt.' }
 }
+# The browser button's registry entries.
+if (Test-Path "$Dir\klink.exe") { Start-Process "$Dir\klink.exe" -ArgumentList 'browser', 'off' -Wait -WindowStyle Hidden }
 Remove-Item "$([Environment]::GetFolderPath('Programs'))\Knit.lnk", "$([Environment]::GetFolderPath('Startup'))\Knit.lnk" -Force -ErrorAction SilentlyContinue
 Remove-Item "HKCU:\Software\Classes\AppUserModelId\io.github.l41n_pr0t0.klink" -Recurse -Force -ErrorAction SilentlyContinue
 $UserPath = (Get-Item HKCU:\Environment).GetValue('Path', '', 'DoNotExpandEnvironmentNames')

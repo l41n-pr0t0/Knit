@@ -102,6 +102,7 @@
     <string name="look_again">വീണ്ടും തിരയുക</string>
     <string name="pair_first">ആദ്യം ഒരു കമ്പ്യൂട്ടർ ജോടിയാക്കുക</string>
     <string name="sending_to">%1$s എന്നതിലേക്ക് അയയ്ക്കുന്നു</string>
+    <string name="insert_photo">%1$s എന്നതിനായി ഫോട്ടോ എടുക്കുക</string>
 
     <!-- Run command -->
     <string name="add_command">കമാൻഡ് ചേർക്കുക</string>

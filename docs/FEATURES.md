@@ -12,6 +12,7 @@ What is marked **(next release)** is finished on `main` and not in 0.3.0.
 
 - [Send files and folders](#send-files-and-folders)
 - [Clipboard](#clipboard)
+- [Take a photo](#take-a-photo)
 - [Photos and wallpaper](#photos-and-wallpaper)
 - [Folder sync](#folder-sync)
 - [Remote input](#remote-input)
@@ -47,7 +48,16 @@ Send files, whole folders, photos and videos, or the clipboard, either way.
 2. Pick **File**, **Folder**, **Media** or **Clipboard**. You can pick several things before you send.
 3. Tap the computer under **Nearby**.
 
-You can also share from any app: tap Share and choose **Knit**. A shared link is sent too.
+You can also share from any app: tap Share and choose **Knit**, or **(next release)** the computer by its name.
+
+**Links (next release):** a page you share from the phone's browser opens in the computer's default browser. If the computer is off, it opens when the two are connected again. A link sent to the phone comes as a notification; tap it to open the page.
+
+**The browser button (next release):** sends the page you are on to the phone.
+1. Run `knit browser on` in a terminal, once.
+2. Chrome, Edge, Brave, Vivaldi: open the extensions page, turn on Developer mode, press **Load unpacked** and pick `desktop/browser-extension` from Knit's source. Firefox: `about:debugging` › This Firefox › **Load Temporary Add-on**; it stays until Firefox closes, as Mozilla has not signed it yet.
+3. Click the Knit button on a page. With several devices paired, pick one.
+
+Browsers installed with Flatpak or Snap can't reach Knit.
 
 **From the computer:** in the Knit window, under **Send**, pick **Files**, **Folder**, **Photos**, **Clipboard** or **Text or link**. On Windows and X11 you can also drop files and folders on the window. From a terminal: `knit share <device> <file>` (also `share-text` and `share-url`). What you send while the phone is away waits and goes when it comes back.
 
@@ -78,6 +88,10 @@ Copy on one, paste on the other: text, and pictures up to 32 MB. From the next r
 Mode and direction are set per device, on the phone in the computer's **Plugins › Clipboard** or in the Knit window's **Clipboard** tab. A change on one side shows on the other.
 
 **History:** both sides keep the last 50 copies (10 of them pictures) and show the same list: on the phone under **Clipboard**, on the computer in the Knit window. **Copy** puts one back, ✕ deletes it on both, **Clear** empties the list. What is marked as sensitive never gets in.
+
+## Take a photo
+
+**(next release)** In the Knit window, press **Open** beside **Take a photo** and tap the notification on the phone: its camera opens. The photo goes to Downloads on the computer, and on its clipboard, ready to paste.
 
 ## Photos and wallpaper
 

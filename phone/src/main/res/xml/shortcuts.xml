@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The paired computers in Android's share menu (ShareTargets in Send.kt) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <share-target android:targetClass="io.github.l41n_pr0t0.klink.ShareActivity">
+        <data android:mimeType="*/*" />
+        <category android:name="io.github.l41n_pr0t0.klink.COMPUTER" />
+    </share-target>
+</shortcuts>

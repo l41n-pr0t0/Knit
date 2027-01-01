@@ -19,6 +19,8 @@ Only what a feature needs, only to devices you have paired, and only while its p
 |---|---|
 | Send files, folder sync | The files and folders you choose, with their names |
 | Clipboard | Copied text and pictures, and a shared history of the last 50 copies. What apps mark as sensitive is skipped, unless you turn that setting off |
+| Links | A page you share from the phone, or send with Knit's browser button. The button reads the address of the page only when you click it |
+| Photos on request | A photo you take after pressing Take a photo on the computer |
 | Photos and wallpaper | Your photos and videos as small pictures, larger ones when you open them, and the phone's wallpaper |
 | Browse files | The phone's storage, for the computer; the computer's home folder without hidden files, for the phone |
 | Calls | That a call comes in, is taken or ends, with the number and name |

@@ -45,6 +45,7 @@ fi
 
 pkill -f "$BIN/knit" 2>/dev/null || true
 rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/io.github.l41n_pr0t0.klink-tray.desktop"
+"$BIN/klink" browser off >/dev/null 2>&1 || true # the browser button's files
 rm -f "$BIN/klink" "$BIN/klink-relay" "$BIN/knit"
 # scrcpy that install.sh downloaded (only its own links).
 for l in scrcpy adb; do

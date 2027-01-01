@@ -102,6 +102,7 @@
     <string name="look_again">Искать снова</string>
     <string name="pair_first">Сначала свяжите компьютер</string>
     <string name="sending_to">Отправка на %1$s</string>
+    <string name="insert_photo">Сделать фото для %1$s</string>
 
     <!-- Run command -->
     <string name="add_command">Добавить команду</string>

@@ -102,6 +102,7 @@
     <string name="look_again">మళ్లీ వెతకండి</string>
     <string name="pair_first">ముందుగా కంప్యూటర్‌ను జత చేయండి</string>
     <string name="sending_to">%1$sకు పంపుతోంది</string>
+    <string name="insert_photo">%1$s కోసం ఫోటో తీయండి</string>
 
     <!-- Run command -->
     <string name="add_command">కమాండ్‌ను జోడించండి</string>

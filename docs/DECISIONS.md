@@ -1204,3 +1204,16 @@ Replaces "it does not make one" and FFmpeg of ADR-073.
 - **Known weakness, the driver's:** its command pipe is open to every program on the computer, which could change its settings or its number of screens. Its settings file is in a folder only administrators can change.
 - **Windows' own encoder** (Media Foundation) instead of FFmpeg: nothing to install, except the Media Feature Pack on N editions. Pictures are taken, encoded and sent one after the other, so a slow network lowers the rate and not the delay. The mouse pointer is drawn in, as Windows leaves it out.
 - **Tests:** under Wine, the encoder's stream. `.github/workflows/windows-display.yml` puts the driver in twice, shows and captures the screen, and takes it out again on Windows Server; it passes on Server 2022 and 2025 (2026-12-27). Not covered: a phone, a graphics card, and Windows' question about the publisher.
+
+## ADR-076: Links open on the computer, and the browser's button
+
+- **A link from a paired device opens at once** in the default browser: whoever shared it has already chosen. Only `http` and `https`, so a device can't reach local files or an app through its own scheme. The phone keeps its notification, as Android lets no app open a page from the background. This is also Knit's Handoff: Android shows no app which page another has open.
+- **Under systemd the browser starts in a scope of its own**; in the service's group it would end when Knit restarts.
+- **The computers are in Android's share menu by name** (sharing shortcuts). With several connected, **Knit** itself asks which one.
+- **A title with one link counts as the link,** as some apps share both. Longer texts stay texts.
+- **The browser button is an extension that talks to `klink` by native messaging**, not through a `knit:` address, which any website could call, and not through a local web server. It sees a page only when clicked (`activeTab`). `klink browser on` writes the browsers' manifests, and only when asked.
+
+## ADR-077: Take a photo
+
+- The computer asks with `kdeconnect.klink.insert`. The phone shows a notification that opens its camera app, and answers with what was there: a shared file and `clip-send`. The picture on the clipboard is at most 3000 pixels wide or high; the file is the original.
+- **No document scanning:** Google's scanner is closed source, which F-Droid does not take.

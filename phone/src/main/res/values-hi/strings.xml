@@ -102,6 +102,7 @@
     <string name="look_again">फिर से खोजें</string>
     <string name="pair_first">पहले कोई कंप्यूटर जोड़ें</string>
     <string name="sending_to">%1$s को भेजा जा रहा है</string>
+    <string name="insert_photo">%1$s के लिए फ़ोटो लें</string>
 
     <!-- Run command -->
     <string name="add_command">कमांड जोड़ें</string>

@@ -102,6 +102,7 @@
     <string name="look_again">Buscar de nuevo</string>
     <string name="pair_first">Primero vincula un ordenador</string>
     <string name="sending_to">Enviando a %1$s</string>
+    <string name="insert_photo">Hacer una foto para %1$s</string>
 
     <!-- Run command -->
     <string name="add_command">Añadir comando</string>

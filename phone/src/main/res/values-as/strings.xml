@@ -102,6 +102,7 @@
     <string name="look_again">আকৌ বিচাৰক</string>
     <string name="pair_first">প্ৰথমে এটা কম্পিউটাৰ যোৰা লগাওক</string>
     <string name="sending_to">%1$sলৈ পঠিওৱা হৈছে</string>
+    <string name="insert_photo">%1$sৰ বাবে এখন ফটো তোলক</string>
 
     <!-- Run command -->
     <string name="add_command">কমাণ্ড যোগ কৰক</string>

@@ -173,12 +173,32 @@ pub fn text_arg(s: &str) -> String {
 /// `klink ctl [--control PATH] <command...>`: sends one command and prints the lines
 /// that come back until none has come for `quiet`.
 pub async fn ctl(path: &Path, command: &str, quiet: Duration) -> std::io::Result<()> {
+    let (read, _write) = connect(path, command).await?;
+    ctl_read(read, quiet).await
+}
+
+/// Sends one command and returns the lines up to the one that `last` accepts.
+pub async fn ask(path: &Path, command: &str, last: impl Fn(&str) -> bool) -> std::io::Result<Vec<String>> {
+    let (read, _write) = connect(path, command).await?;
+    let (mut lines, mut out) = (BufReader::new(read).lines(), Vec::new());
+    while let Some(line) = lines.next_line().await? {
+        let done = last(&line);
+        out.push(line);
+        if done {
+            return Ok(out);
+        }
+    }
+    Err(std::io::ErrorKind::UnexpectedEof.into())
+}
+
+/// Both halves of a connection that `command` was sent on; the service answers while both are kept.
+async fn connect(path: &Path, command: &str) -> std::io::Result<(impl AsyncRead + Unpin, impl AsyncWrite + Unpin)> {
     #[cfg(unix)]
     let (read, mut write) = UnixStream::connect(path).await?.into_split();
     #[cfg(unix)]
     write.write_all(format!("{command}\n").as_bytes()).await?;
     #[cfg(windows)]
-    let (read, _write) = {
+    let (read, write) = {
         let text = std::fs::read_to_string(path)?;
         let (port, token) = text.trim().split_once(' ').ok_or_else(|| std::io::Error::other("bad control file"))?;
         let port: u16 = port.parse().map_err(std::io::Error::other)?;
@@ -186,7 +206,7 @@ pub async fn ctl(path: &Path, command: &str, quiet: Duration) -> std::io::Result
         write.write_all(format!("{token}\n{command}\n").as_bytes()).await?;
         (read, write)
     };
-    ctl_read(read, quiet).await
+    Ok((read, write))
 }
 
 async fn ctl_read(read: impl AsyncRead + Unpin, quiet: Duration) -> std::io::Result<()> {

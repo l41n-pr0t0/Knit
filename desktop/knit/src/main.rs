@@ -229,6 +229,7 @@ enum Use {
     Run(Feature),
     Find,
     Browse,
+    Insert,
 }
 
 /// A question on top of the page.
@@ -1381,6 +1382,7 @@ impl App {
             vec![
                 (Use::Run(mirror), "Mirror screen", "Use the phone in a window", "Start", ready),
                 (Use::Run(Feature::Camera), "Camera", "Use it as a webcam", "Start", ready),
+                (Use::Insert, "Take a photo", "To paste here, and in Downloads", "Open", reachable && !self.state.no_insert.contains(&id)),
                 (Use::Run(Feature::Sound), "Phone sound", "Play it on this computer", "Start", ready),
                 find,
                 browse,
@@ -1402,6 +1404,7 @@ impl App {
                         Use::Run(f) => (feature_icon(f), live(f)),
                         Use::Find => (Icon::Bell, false),
                         Use::Browse => (Icon::Folder, false),
+                        Use::Insert => (Icon::Media, false),
                     };
                     let sub = if on && laser && name == "Slides" { "Laser on" } else { sub };
                     row(ui, icon, name, sub, |ui| {
@@ -1427,6 +1430,10 @@ impl App {
             Some(Use::Find) => {
                 self.send(&format!("find {id}"));
                 self.state.say("Ringing. Tap Found it on the phone to stop.");
+            }
+            Some(Use::Insert) => {
+                self.send(&format!("insert {id}"));
+                self.state.say("Take the photo on the phone");
             }
             Some(Use::Browse) => {
                 self.send(&format!("browse {id}"));

@@ -11,6 +11,7 @@ usage: knit                    open the window
        knit <command>          for example: knit devices, knit ping <device>, knit mirror
        knit help               every command (Knit must be running)
        knit session lock|unlock
+       knit browser on|off     the Knit button in the browser
        knit --tray             the tray icon";
 
 /// What klink gets for these arguments; `None`: they are for the window.
@@ -18,7 +19,7 @@ fn klink_args(args: &[OsString]) -> Option<Vec<OsString>> {
     let word = args.first()?.to_str().unwrap_or_default();
     let second = args.get(1).and_then(|a| a.to_str()).unwrap_or_default();
     // klink's own commands; everything else goes to the running service.
-    let own = word == "session" || cfg!(windows) && word == "unlock" && ["on", "off", "status"].contains(&second);
+    let own = word == "session" || word == "browser" || cfg!(windows) && word == "unlock" && ["on", "off", "status"].contains(&second);
     match word {
         "--control" => {}
         _ if word.starts_with('-') => return None,
@@ -62,6 +63,7 @@ mod tests {
         assert_eq!(args("devices").as_deref(), Some("ctl devices"));
         assert_eq!(args("ping abc --hi").as_deref(), Some("ctl ping abc --hi"));
         assert_eq!(args("--control s devices").as_deref(), Some("ctl --control s devices"));
+        assert_eq!(args("browser on").as_deref(), Some("browser on"));
         assert_eq!(args("session lock").as_deref(), Some("session lock"));
         assert_eq!(args("unlock on").as_deref(), Some(if cfg!(windows) { "unlock on" } else { "ctl unlock on" }));
     }

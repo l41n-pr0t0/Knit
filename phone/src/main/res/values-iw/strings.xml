@@ -102,6 +102,7 @@
     <string name="look_again">חיפוש מחדש</string>
     <string name="pair_first">יש להתאים קודם מחשב</string>
     <string name="sending_to">נשלח אל %1$s</string>
+    <string name="insert_photo">צילום תמונה עבור %1$s</string>
 
     <!-- Run command -->
     <string name="add_command">הוספת פקודה</string>

@@ -102,6 +102,7 @@
     <string name="look_again">Cari lagi</string>
     <string name="pair_first">Pasangkan komputer terlebih dahulu</string>
     <string name="sending_to">Mengirim ke %1$s</string>
+    <string name="insert_photo">Ambil foto untuk %1$s</string>
 
     <!-- Run command -->
     <string name="add_command">Tambah perintah</string>

@@ -102,6 +102,7 @@
     <string name="look_again">Opnieuw zoeken</string>
     <string name="pair_first">Koppel eerst een computer</string>
     <string name="sending_to">Verzenden naar %1$s</string>
+    <string name="insert_photo">Maak een foto voor %1$s</string>
 
     <!-- Run command -->
     <string name="add_command">Opdracht toevoegen</string>

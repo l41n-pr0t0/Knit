@@ -76,6 +76,8 @@ Knit is an open-source alternative to [KDE Connect](https://kdeconnect.kde.org/)
 
 Finished, in the next release:
 
+- **Links**: a page shared from the phone opens in the computer's browser, and a browser button sends one to the phone.
+- **Take a photo**: press it on the computer, take it with the phone, paste it on the computer.
 - **QR-code pairing**: scan the computer's code and it is paired.
 - **Clipboard**: formatted text, files copied on the computer, and automatic or manual sync in the direction you choose.
 - **The second monitor on Windows**: the phone as an extra screen, turned on once in Knit's settings.

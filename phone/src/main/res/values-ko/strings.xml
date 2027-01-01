@@ -102,6 +102,7 @@
     <string name="look_again">다시 찾기</string>
     <string name="pair_first">먼저 컴퓨터를 페어링하세요</string>
     <string name="sending_to">%1$s(으)로 보내는 중</string>
+    <string name="insert_photo">%1$s에 보낼 사진 찍기</string>
 
     <!-- Run command -->
     <string name="add_command">명령 추가</string>

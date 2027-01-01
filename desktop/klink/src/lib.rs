@@ -6,6 +6,7 @@
 #[cfg(all(feature = "bluetooth", any(target_os = "linux", windows)))]
 pub mod bluetooth;
 pub mod browse;
+pub mod browser;
 pub mod clips;
 pub mod config;
 pub mod control;
@@ -19,6 +20,7 @@ pub mod display;
 pub mod downloads;
 pub mod gamepad;
 pub mod input;
+pub mod insert;
 #[cfg(unix)]
 pub mod klinkphone;
 pub mod lan;

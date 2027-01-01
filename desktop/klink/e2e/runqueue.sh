@@ -8,8 +8,14 @@
 # Needs the release build (cargo build --release).
 set -euo pipefail
 DIR=$(cd "$(dirname "$0")/.." && pwd)
-BIN=$DIR/target/release/klink
+BIN=${BIN:-$DIR/target/release/klink}
 WORK=$(mktemp -d)
+# Received links go to a stand-in for the browser, which writes them down.
+unset INVOCATION_ID
+mkdir -p "$WORK/bin"
+printf '#!/bin/sh\necho "$1" >>"%s/opened"\n' "$WORK" >"$WORK/bin/xdg-open"
+chmod +x "$WORK/bin/xdg-open"
+export PATH="$WORK/bin:$PATH"
 export KLINK_DISABLE_UDP_BROADCAST=1
 PIDS=()
 cleanup() {
@@ -77,7 +83,7 @@ expect b "^notification $A .*app=\"Mail\""
 send 3 find "$B"
 expect b "^find-my-phone $A"
 send 4 found
-expect b "^ok found"
+expect b "^ringing no"
 sleep 0.5
 [ -z "$(pgrep -P "$BPID" -f 'canberra-gtk-play|pw-play|paplay' || true)" ] && echo "ok: ring stopped" \
   || fail "still ringing"
@@ -108,6 +114,7 @@ grep -o '^queue-delivered [^ ]* [0-9]* [a-z]* .*' "$WORK/a.out" | awk '{print $4
   | grep -qx "text file url text " && echo "ok: delivered in order" || fail "wrong order"
 expect b "^share-text $A \"first\""
 expect b "^share-url $A \"https://kde.org/\""
+grep -qx "https://kde.org/" "$WORK/opened" && echo "ok: b opened the link" || fail "the link was not opened"
 expect b "^file-received $A"
 cmp "$WORK/f1.txt" "$WORK/b.dl/f1.txt" && echo "ok: queued file intact"
 FIRST=$(grep -n "^share-text $A \"first\"" "$WORK/b.out" | cut -d: -f1)

@@ -6,11 +6,14 @@ No release date yet. GitHub issues are left out of this version (decided 2026-12
 
 ## Done on `main` since v0.3.0
 
-QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pictures and copied files (ADR-072), the second monitor on Windows (ADR-073, ADR-075), Dark as the default (ADR-074), pairing requests in the window and tray, Arabic review, the website, the AUR files, and Rust tests on every push and pull request.
+QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pictures and copied files (ADR-072), the second monitor on Windows (ADR-073, ADR-075), Dark as the default (ADR-074), pairing requests in the window and tray, Arabic review, the website, the AUR files, and Rust tests on every push and pull request. Links that open on the computer, computers by name in the share menu, the browser button (ADR-076) and Take a photo (ADR-077).
 
 ## To try on real hardware
 
 **New since v0.3.0**
+- Links: from Chrome, Firefox and an app that adds a title (YouTube, a news app), to a computer that is on and one that was off; the computer's name in the share menu; the same on Windows.
+- The browser button in Chrome and Firefox, also on Windows.
+- Take a photo: with the phone locked and unlocked, the first time (camera permission), cancelling, and pasting in a document.
 - QR pairing: same Wi-Fi, a network that blocks discovery, a VPN, and a relay; an expired code; removing the relay.
 - Clipboard, with a phone and Linux, and with a phone and Windows: Auto and Manual, each direction, formatted text, a picture over 256 KB, copied files, the Quick Settings tile. Also against a Knit 0.3.0.
 - The second monitor on Windows (ADR-075): turning it on, with Windows' two questions; the screen coming and going; the delay; dragging and scrolling; a restart of Knit in the middle; a real second monitor without the driver; turning it off and uninstalling. Make a restore point first, as it is a display driver.
@@ -33,7 +36,8 @@ QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pict
 2. Take the **(next release)** marks out of `docs/FEATURES.md`, and move "Finished, in the next release" in the README into the features.
 3. Update the website: version numbers, `changelog.html`, and the pages that still call QR pairing and the Windows second monitor planned.
 4. Write the release notes, then tag, only when the user says so.
-5. **AUR:** set the version and checksum in `packaging/aur/`, check that it builds (`makepkg` in an Arch container), and publish it from the maintainer's AUR account.
+5. **Browser button:** publish it on the Chrome Web Store (a one-time fee) and addons.mozilla.org, from the maintainer's accounts. The Chrome store gives it a new id, which goes into `CHROME_ID` in `browser.rs`.
+6. **AUR:** set the version and checksum in `packaging/aur/`, check that it builds (`makepkg` in an Arch container), and publish it from the maintainer's AUR account.
 
 ## F-Droid
 

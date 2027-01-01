@@ -23,6 +23,7 @@ pub const FEATURES: &[(&str, &[&str])] = &[
     ("monitor", &["kdeconnect.klink.monitor"]),
     ("mirror", &["kdeconnect.klink.usb"]),
     ("share", &["kdeconnect.share"]),
+    ("insert", &["kdeconnect.klink.insert"]),
     ("files", &["kdeconnect.sftp"]),
     ("photos", &["kdeconnect.klink.photos"]),
     // This computer's files on the phone; "files" is the way round.

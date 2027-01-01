@@ -193,6 +193,8 @@ pub struct State {
     pub albums: HashMap<String, Album>,
     /// Devices that cannot show photos here: an older app, or turned off on the phone.
     pub no_photos: std::collections::HashSet<String>,
+    /// Devices whose camera cannot be asked for a photo: an older app, or turned off.
+    pub no_insert: std::collections::HashSet<String>,
     /// Devices that may not open this computer's files.
     pub no_files: std::collections::HashSet<String>,
     /// Each device's wallpaper, as a file.
@@ -683,6 +685,8 @@ impl State {
             "features" => {
                 let has = |key, feature| field(&ws, key).is_some_and(|l| l.contains(feature));
                 if has("off", "\"computer-files\"") { self.no_files.insert(arg.clone()) } else { self.no_files.remove(&arg) };
+                let insert = "\"insert\"";
+                if has("off", insert) || has("missing", insert) { self.no_insert.insert(arg.clone()) } else { self.no_insert.remove(&arg) };
                 let photos = "\"photos\"";
                 if has("off", photos) || has("missing", photos) { self.no_photos.insert(arg) } else { self.no_photos.remove(&arg) };
             }
@@ -857,10 +861,10 @@ mod tests {
         s.apply(r#"device ba1c Paired unreachable v8 name="S24""#);
         assert_eq!(s.apply(r#"device ba1c Paired reachable v8 name="S24""#), ["features ba1c", "wallpaper ba1c", "clip-prefs ba1c"]);
         assert!(s.apply(r#"device ba1c Paired reachable v8 name="S24""#).is_empty());
-        s.apply(r#"features ba1c off=[] missing=["sound","photos"]"#);
-        assert!(s.no_photos.contains("ba1c"));
+        s.apply(r#"features ba1c off=[] missing=["sound","photos","insert"]"#);
+        assert!(s.no_photos.contains("ba1c") && s.no_insert.contains("ba1c"));
         s.apply(r#"features ba1c off=[] missing=["sound"]"#);
-        assert!(s.no_photos.is_empty());
+        assert!(s.no_photos.is_empty() && s.no_insert.is_empty());
         s.apply(r#"wallpaper ba1c "C:\\a b\\w.jpg""#);
         assert_eq!(s.wallpapers["ba1c"], r"C:\a b\w.jpg");
         s.apply("wallpaper ba1c -");

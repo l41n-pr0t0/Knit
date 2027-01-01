@@ -102,6 +102,7 @@
     <string name="look_again">ਦੁਬਾਰਾ ਖੋਜੋ</string>
     <string name="pair_first">ਪਹਿਲਾਂ ਕੋਈ ਕੰਪਿਊਟਰ ਜੋੜੋ</string>
     <string name="sending_to">%1$s ਨੂੰ ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ</string>
+    <string name="insert_photo">%1$s ਲਈ ਫ਼ੋਟੋ ਖਿੱਚੋ</string>
 
     <!-- Run command -->
     <string name="add_command">ਕਮਾਂਡ ਸ਼ਾਮਲ ਕਰੋ</string>

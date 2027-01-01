@@ -102,6 +102,7 @@
     <string name="look_again">Erneut suchen</string>
     <string name="pair_first">Zuerst einen Computer koppeln</string>
     <string name="sending_to">Wird an %1$s gesendet</string>
+    <string name="insert_photo">Foto für %1$s aufnehmen</string>
 
     <!-- Run command -->
     <string name="add_command">Befehl hinzufügen</string>
