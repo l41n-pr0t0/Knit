@@ -1458,6 +1458,7 @@ impl App {
                 (Use::Run(Feature::Presentation), "Slides", "Present from the phone", "Start", reachable),
             ]
         };
+        all.retain(|a| LATER || !matches!(a.0, Use::Insert));
         // These start on the phone; here they can only be stopped.
         for f in Feature::here() {
             if matches!(f, Feature::Drawing | Feature::Monitor) && live(f) {
@@ -1776,6 +1777,9 @@ impl App {
 }
 
 /// Where the Android app is.
+/// What waits for a later release (docs/RELEASES.md): Take a photo.
+const LATER: bool = false;
+
 const RELEASES: &str = "https://github.com/l41n-pr0t0/Knit/releases/latest";
 
 fn picture(ctx: &egui::Context, name: &str, png: &[u8], options: egui::TextureOptions) -> egui::TextureHandle {

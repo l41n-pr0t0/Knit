@@ -26,7 +26,6 @@ const USAGE: &str = "usage: klink [--config DIR] [--name NAME] [--downloads DIR]
 [--scrcpy PATH] [--scrcpy-arg ARG]... [--control PATH]
        klink ctl [--control PATH] <command...>
        klink session lock|unlock
-       klink browser on|off         (the Knit button in the browser)
        klink unlock on|off|status   (Windows: unlocking from the phone)
        klink display on|off|status  (Windows: the extra screen for a phone as second monitor)";
 
