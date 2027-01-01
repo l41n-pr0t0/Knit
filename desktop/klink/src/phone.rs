@@ -69,6 +69,57 @@ fn quiet(program: &str, args: &[String]) -> std::io::Result<tokio::process::Chil
         .spawn()
 }
 
+/// The speaker at full volume while this computer rings; dropping it puts mute and volume back.
+// shortcut: Linux only; Windows needs the same with klink_win::sound before its next release.
+struct Loud {
+    sink: String,
+    muted: bool,
+    /// One per channel, as `pactl` counts them.
+    volume: Vec<String>,
+}
+
+impl Loud {
+    /// `None` without PulseAudio or PipeWire: it then rings as loud as it is.
+    fn start() -> Option<Loud> {
+        if cfg!(windows) {
+            return None;
+        }
+        let sink = pactl(&["get-default-sink"])?.trim().to_string();
+        let muted = pactl(&["get-sink-mute", &sink])?.trim().ends_with("yes");
+        let volume = channel_volumes(&pactl(&["get-sink-volume", &sink])?);
+        if volume.is_empty() {
+            return None;
+        }
+        let loud = Loud { sink, muted, volume };
+        pactl(&["set-sink-volume", &loud.sink, "100%"]);
+        pactl(&["set-sink-mute", &loud.sink, "0"]);
+        Some(loud)
+    }
+}
+
+impl Drop for Loud {
+    fn drop(&mut self) {
+        // Mute first, so that nothing is heard loud in between.
+        if self.muted {
+            pactl(&["set-sink-mute", &self.sink, "1"]);
+        }
+        let mut args = vec!["set-sink-volume", &self.sink];
+        args.extend(self.volume.iter().map(String::as_str));
+        pactl(&args);
+    }
+}
+
+fn pactl(args: &[&str]) -> Option<String> {
+    let out = std::process::Command::new("pactl").args(args).env("LC_ALL", "C").output().ok()?;
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// The numbers in `Volume: front-left: 65536 / 100% / 0.00 dB,   front-right: …`.
+fn channel_volumes(text: &str) -> Vec<String> {
+    let w: Vec<&str> = text.split_whitespace().collect();
+    w.windows(3).filter(|w| w[1] == "/" && w[2].ends_with('%')).map(|w| w[0].to_string()).collect()
+}
+
 /// Rings this computer like the desktop's `findthisdevice`: a freedesktop ring tone, looped
 /// for up to [RING_SECS] or until `found`, and a desktop notification. `ringing yes|no` says when
 /// it starts and ends, so that the window and the tray can offer to stop it.
@@ -76,6 +127,7 @@ fn quiet(program: &str, args: &[String]) -> std::io::Result<tokio::process::Chil
 struct FindMyPhone {
     names: HashMap<String, String>,
     stop: Option<tokio::sync::oneshot::Sender<()>>,
+    ring: Option<tokio::task::JoinHandle<()>>,
     rings: u64,
     /// The device that made it ring last.
     ringing_for: String,
@@ -125,7 +177,13 @@ impl Plugin for FindMyPhone {
             self.ringing_for = device.into();
             let (ring, local) = (self.rings, self.local.clone());
             out.events.push("ringing yes".into());
-            tokio::spawn(async move {
+            // The ring before this one puts the volume back first.
+            let before = self.ring.take();
+            self.ring = Some(tokio::spawn(async move {
+                if let Some(before) = before {
+                    let _ = before.await;
+                }
+                let _loud = Loud::start();
                 let deadline = tokio::time::sleep(std::time::Duration::from_secs(RING_SECS));
                 tokio::pin!(deadline);
                 loop {
@@ -141,7 +199,7 @@ impl Plugin for FindMyPhone {
                 if let Some(l) = local {
                     l.send(RingEnded(ring));
                 }
-            });
+            }));
         }
         out
     }
@@ -630,5 +688,12 @@ mod popup_tests {
         assert_eq!(a, ["-a", "WhatsApp", "-i", "smartphone", "-p", "-r", "7", "--", "Ana", "hi"]);
         let bare = NetworkPacket::new(phone::PACKET_TYPE_NOTIFICATION);
         assert_eq!(popup_args(&bare, "App", "tick", None)[5..], ["--", "App", "tick"]);
+    }
+
+    #[test]
+    fn reads_every_channels_volume() {
+        let text = "Volume: front-left: 26214 /  40% / -23.88 dB,   front-right: 65536 / 100% / 0.00 dB\n        balance 0.00\n";
+        assert_eq!(channel_volumes(text), ["26214", "65536"]);
+        assert!(channel_volumes("").is_empty());
     }
 }

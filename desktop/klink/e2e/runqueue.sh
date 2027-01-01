@@ -14,7 +14,21 @@ WORK=$(mktemp -d)
 unset INVOCATION_ID
 mkdir -p "$WORK/bin"
 printf '#!/bin/sh\necho "$1" >>"%s/opened"\n' "$WORK" >"$WORK/bin/xdg-open"
-chmod +x "$WORK/bin/xdg-open"
+# So does the ringing: a silent player, and a muted speaker.
+printf '#!/bin/sh\nexec sleep 20\n' >"$WORK/bin/canberra-gtk-play"
+echo yes >"$WORK/mute"; echo "26214 20000" >"$WORK/volume"
+cat >"$WORK/bin/pactl" <<END
+#!/bin/sh
+case \$1 in
+  get-default-sink) echo speaker ;;
+  get-sink-mute) echo "Mute: \$(cat "$WORK/mute")" ;;
+  get-sink-volume) read -r l r <"$WORK/volume"; echo "Volume: front-left: \$l / 40% / -23 dB, front-right: \$r / 30% / -30 dB" ;;
+  set-sink-mute) if [ "\$3" = 1 ]; then echo yes; else echo no; fi >"$WORK/mute" ;;
+  set-sink-volume) shift 2; echo "\$*" >"$WORK/volume" ;;
+  *) exit 1 ;;
+esac
+END
+chmod +x "$WORK/bin/xdg-open" "$WORK/bin/canberra-gtk-play" "$WORK/bin/pactl"
 export PATH="$WORK/bin:$PATH"
 export KLINK_DISABLE_UDP_BROADCAST=1
 PIDS=()
@@ -82,11 +96,18 @@ send 3 notify k1 Mail "|" Hello "|" From a
 expect b "^notification $A .*app=\"Mail\""
 send 3 find "$B"
 expect b "^find-my-phone $A"
+speaker() { echo "$(cat "$WORK/mute") $(cat "$WORK/volume")"; }
+sleep 0.5
+[ "$(speaker)" = "no 100%" ] && echo "ok: a muted computer rings loud" || fail "speaker: $(speaker)"
+send 3 find "$B"
+sleep 1
+[ "$(speaker)" = "no 100%" ] && echo "ok: still loud when asked twice" || fail "speaker: $(speaker)"
 send 4 found
 expect b "^ringing no"
 sleep 0.5
 [ -z "$(pgrep -P "$BPID" -f 'canberra-gtk-play|pw-play|paplay' || true)" ] && echo "ok: ring stopped" \
   || fail "still ringing"
+[ "$(speaker)" = "yes 26214 20000" ] && echo "ok: the speaker is as it was" || fail "speaker: $(speaker)"
 
 echo "--- 3. offline queue"
 stop 4 b
