@@ -10,6 +10,8 @@ QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pict
 
 ## To try on real hardware
 
+- QR pairing, twice or more: once of 40 runs of two Knits on one computer, the computer was paired and the other side not, and the link was gone (2027-01-02, cause not found). If it happens, scan a new code and keep the logs of both.
+
 **New since v0.3.0**
 - Links: from Chrome, Firefox and an app that adds a title (YouTube, a news app), to a computer that is on and one that was off; the computer's name in the share menu; the same on Windows.
 - The browser button in Chrome and Firefox, also on Windows.
