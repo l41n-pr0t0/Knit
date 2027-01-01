@@ -1202,3 +1202,12 @@ Replaces "it does not make one" and FFmpeg of ADR-073.
 - **Known weakness, the driver's:** its command pipe is open to every program on the computer, which could change its settings or its number of screens. Its settings file is in a folder only administrators can change.
 - **Windows' own encoder** (Media Foundation) instead of FFmpeg: nothing to install, except the Media Feature Pack on N editions. Pictures are taken, encoded and sent one after the other, so a slow network lowers the rate and not the delay. The mouse pointer is drawn in, as Windows leaves it out.
 - **Tests:** under Wine, the encoder's stream. `.github/workflows/windows-display.yml` puts the driver in twice, shows and captures the screen, and takes it out again on Windows Server; it runs with the first push and has not run yet (2026-12-27). Not covered: a phone, a graphics card, and Windows' question about the publisher.
+
+## ADR-076: A reserve of sound on the phone in Both
+
+Both stuttered: the phone queued 60 ms at most, so a longer Wi-Fi pause was heard as a gap.
+
+- **In Both the phone keeps about 200 ms**, filled with silence at the start and again when it runs dry. The computer waits 160 ms longer than the delay the user set, so a saved delay stays right. The computer's sound on the phone alone keeps the 60 ms of ADR-038, for video.
+- **A Wi-Fi lock while the computer's sound plays here.** Android 14+ honours it only with the screen on and Knit in front.
+- Cost: in Both, the phone's own sound is later by as much (ADR-056).
+- Tests: when the reserve is filled. Not measured on a phone yet.

@@ -41,4 +41,12 @@ class MediaScreenTest {
         assertEquals(0.1f, gainOf(-20f, 0f), 0.001f)
         assertEquals(0f, gainOf(Float.NEGATIVE_INFINITY, 0f), 0f)
     }
+
+    @Test
+    fun theReserveIsFilledAtTheStartAndWhenDry() {
+        assertEquals(9600, silenceBefore(0, 9600, 48000))
+        assertEquals(9500, silenceBefore(100, 9600, 48000))
+        assertEquals(0, silenceBefore(240, 9600, 48000)) // low, but still playing
+        assertEquals(0, silenceBefore(0, 0, 48000)) // the phone alone: no added delay
+    }
 }
