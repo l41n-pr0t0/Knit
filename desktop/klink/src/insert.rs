@@ -1,4 +1,4 @@
-//! "Take a photo" (ADR-077): the computer asks, the phone opens its camera, and the photo comes back
+//! "Take a photo" (ADR-078): the computer asks, the phone opens its camera, and the photo comes back
 //! as a shared file and on the clipboard (`share` and `clip-send`, both the phone's).
 
 use klink_protocol::NetworkPacket;

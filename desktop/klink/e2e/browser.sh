@@ -1,5 +1,5 @@
 #!/bin/bash
-# End-to-end run of ADR-076 and ADR-077 with two copies of klink on this machine, a the computer with
+# End-to-end run of ADR-077 and ADR-078 with two copies of klink on this machine, a the computer with
 # the browser: the extension's messages, a link opening on b, and asking b for a photo.
 # Isolated from real devices, as runqueue.sh. Needs the release build, or BIN=<klink>.
 set -euo pipefail

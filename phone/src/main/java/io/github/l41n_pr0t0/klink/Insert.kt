@@ -19,7 +19,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** "Take a photo" in the Knit window (ADR-077): the camera opens here, and the photo goes to that computer. */
+/** "Take a photo" in the Knit window (ADR-078): the camera opens here, and the photo goes to that computer. */
 object Insert {
     private const val NOTIFY = 5
 

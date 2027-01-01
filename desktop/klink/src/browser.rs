@@ -1,4 +1,4 @@
-//! Links between this computer's browser and the phone (ADR-076): one that arrives opens here, and the
+//! Links between this computer's browser and the phone (ADR-077): one that arrives opens here, and the
 //! browser extension (`desktop/browser-extension`) sends the page it is on through [host].
 
 use std::path::Path;

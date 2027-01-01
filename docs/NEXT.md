@@ -6,7 +6,7 @@ No release date yet. GitHub issues are left out of this version (decided 2026-12
 
 ## Done on `main` since v0.3.0
 
-QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pictures and copied files (ADR-072), the second monitor on Windows (ADR-073, ADR-075), Dark as the default (ADR-074), pairing requests in the window and tray, Arabic review, the website, the AUR files, and Rust tests on every push and pull request. Links that open on the computer, computers by name in the share menu, the browser button (ADR-076) and Take a photo (ADR-077).
+QR pairing with the relay (ADR-071), clipboard modes, formatted text, large pictures and copied files (ADR-072), the second monitor on Windows (ADR-073, ADR-075), Dark as the default (ADR-074), pairing requests in the window and tray, Arabic review, the website, the AUR files, and Rust tests on every push and pull request. Links that open on the computer, computers by name in the share menu, the browser button (ADR-077) and Take a photo (ADR-078).
 
 ## To try on real hardware
 
