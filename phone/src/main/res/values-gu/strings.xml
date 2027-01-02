@@ -188,6 +188,33 @@
     <string name="move_pointer">પૉઇન્ટર ખસેડો</string>
     <string name="ignored">અવગણો</string>
     <string name="place">મૂકો</string>
+    <string name="highlighter">હાઇલાઇટર</string>
+    <string name="select">પસંદ કરો</string>
+    <string name="opacity">અપારદર્શકતા</string>
+    <string name="filled">ભરેલું</string>
+    <string name="erases_heading">ભૂંસે છે</string>
+    <string name="whole_strokes">આખી રેખાઓ</string>
+    <string name="touched_part">જ્યાં અડે</string>
+    <string name="shape_triangle">ત્રિકોણ</string>
+    <string name="shape_diamond">સમચતુર્ભુજ</string>
+    <string name="shape_star">તારો</string>
+    <string name="paper_plain">સાદું</string>
+    <string name="paper_lines">લીટીઓ</string>
+    <string name="paper_dots">ટપકાં</string>
+    <string name="paper_heading">કાગળ</string>
+    <string name="picture">ચિત્ર</string>
+    <string name="drawings">રેખાંકનો</string>
+    <string name="new_drawing">નવું રેખાંકન</string>
+    <string name="duplicate">નકલ કરો</string>
+    <string name="hint_select">પસંદ કરવા વસ્તુની આસપાસ દોરો</string>
+    <string name="custom_colour">કોઈપણ રંગ</string>
+    <string name="save_picture">ચિત્ર સાચવો</string>
+    <string name="picture_failed">આ ચિત્ર ખોલી શકાતું નથી</string>
+    <string name="document_failed">આ દસ્તાવેજ ખોલી શકાતો નથી</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d પાનું</item>
+        <item quantity="other">%1$d પાનાં</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">ચાલુ છે</string>

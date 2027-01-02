@@ -188,6 +188,33 @@
     <string name="move_pointer">ପଏଣ୍ଟର ଘୁଞ୍ଚାନ୍ତୁ</string>
     <string name="ignored">ଅଣଦେଖା</string>
     <string name="place">ରଖନ୍ତୁ</string>
+    <string name="highlighter">ହାଇଲାଇଟର</string>
+    <string name="select">ବାଛନ୍ତୁ</string>
+    <string name="opacity">ଅସ୍ୱଚ୍ଛତା</string>
+    <string name="filled">ପୂର୍ଣ୍ଣ</string>
+    <string name="erases_heading">ଲିଭାଏ</string>
+    <string name="whole_strokes">ସମ୍ପୂର୍ଣ୍ଣ ଗାର</string>
+    <string name="touched_part">ଯେଉଁଠି ଛୁଏଁ</string>
+    <string name="shape_triangle">ତ୍ରିଭୁଜ</string>
+    <string name="shape_diamond">ସମଚତୁର୍ଭୁଜ</string>
+    <string name="shape_star">ତାରା</string>
+    <string name="paper_plain">ସାଦା</string>
+    <string name="paper_lines">ଧାଡ଼ି</string>
+    <string name="paper_dots">ବିନ୍ଦୁ</string>
+    <string name="paper_heading">କାଗଜ</string>
+    <string name="picture">ଛବି</string>
+    <string name="drawings">ଅଙ୍କନଗୁଡ଼ିକ</string>
+    <string name="new_drawing">ନୂଆ ଅଙ୍କନ</string>
+    <string name="duplicate">ନକଲ</string>
+    <string name="hint_select">ବାଛିବାକୁ ଚାରିପାଖରେ ଗାର ଟାଣନ୍ତୁ</string>
+    <string name="custom_colour">ଯେକୌଣସି ରଙ୍ଗ</string>
+    <string name="save_picture">ଛବି ସଞ୍ଚୟ କରନ୍ତୁ</string>
+    <string name="picture_failed">ଏହି ଛବି ଖୋଲିହେବ ନାହିଁ</string>
+    <string name="document_failed">ଏହି ଦଲିଲ ଖୋଲିହେବ ନାହିଁ</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d ପୃଷ୍ଠା</item>
+        <item quantity="other">%1$d ପୃଷ୍ଠା</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">ଚାଲୁଛି</string>

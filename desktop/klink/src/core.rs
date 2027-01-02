@@ -398,6 +398,7 @@ impl Core {
                 crate::features::load(config.dir());
                 crate::clips::load(config.dir());
                 crate::photos::load(config.dir());
+                crate::board::load(config.dir());
                 Queue::load(config.dir())
             })),
             config,

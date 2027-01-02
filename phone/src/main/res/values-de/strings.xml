@@ -188,6 +188,33 @@
     <string name="move_pointer">Zeiger bewegen</string>
     <string name="ignored">Ignoriert</string>
     <string name="place">Einfügen</string>
+    <string name="highlighter">Textmarker</string>
+    <string name="select">Auswählen</string>
+    <string name="opacity">Deckkraft</string>
+    <string name="filled">Gefüllt</string>
+    <string name="erases_heading">RADIERT</string>
+    <string name="whole_strokes">Ganze Striche</string>
+    <string name="touched_part">Was er berührt</string>
+    <string name="shape_triangle">Dreieck</string>
+    <string name="shape_diamond">Raute</string>
+    <string name="shape_star">Stern</string>
+    <string name="paper_plain">Leer</string>
+    <string name="paper_lines">Linien</string>
+    <string name="paper_dots">Punkte</string>
+    <string name="paper_heading">PAPIER</string>
+    <string name="picture">Bild</string>
+    <string name="drawings">Zeichnungen</string>
+    <string name="new_drawing">Neue Zeichnung</string>
+    <string name="duplicate">Duplizieren</string>
+    <string name="hint_select">Umkreise etwas, um es auszuwählen</string>
+    <string name="custom_colour">Beliebige Farbe</string>
+    <string name="save_picture">Bild speichern</string>
+    <string name="picture_failed">Dieses Bild lässt sich nicht öffnen</string>
+    <string name="document_failed">Dieses Dokument lässt sich nicht öffnen</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d Seite</item>
+        <item quantity="other">%1$d Seiten</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">Aktiv</string>

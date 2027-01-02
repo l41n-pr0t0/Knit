@@ -188,6 +188,33 @@
     <string name="move_pointer">پوائنٹر ہلائیں</string>
     <string name="ignored">نظر انداز</string>
     <string name="place">رکھیں</string>
+    <string name="highlighter">ہائی لائٹر</string>
+    <string name="select">منتخب کریں</string>
+    <string name="opacity">دھندلاپن</string>
+    <string name="filled">بھرا ہوا</string>
+    <string name="erases_heading">مٹاتا ہے</string>
+    <string name="whole_strokes">پوری لکیریں</string>
+    <string name="touched_part">جہاں چھوئے</string>
+    <string name="shape_triangle">مثلث</string>
+    <string name="shape_diamond">معین</string>
+    <string name="shape_star">ستارہ</string>
+    <string name="paper_plain">سادہ</string>
+    <string name="paper_lines">لکیریں</string>
+    <string name="paper_dots">نقطے</string>
+    <string name="paper_heading">کاغذ</string>
+    <string name="picture">تصویر</string>
+    <string name="drawings">ڈرائنگز</string>
+    <string name="new_drawing">نئی ڈرائنگ</string>
+    <string name="duplicate">نقل بنائیں</string>
+    <string name="hint_select">منتخب کرنے کے لیے کسی چیز کے گرد لکیر کھینچیں</string>
+    <string name="custom_colour">کوئی بھی رنگ</string>
+    <string name="save_picture">تصویر محفوظ کریں</string>
+    <string name="picture_failed">یہ تصویر نہیں کھل سکی</string>
+    <string name="document_failed">یہ دستاویز نہیں کھل سکی</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d صفحہ</item>
+        <item quantity="other">%1$d صفحات</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">چل رہا ہے</string>

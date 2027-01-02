@@ -188,6 +188,33 @@
     <string name="move_pointer">ਪੁਆਇੰਟਰ ਹਿਲਾਓ</string>
     <string name="ignored">ਅਣਡਿੱਠ</string>
     <string name="place">ਰੱਖੋ</string>
+    <string name="highlighter">ਹਾਈਲਾਈਟਰ</string>
+    <string name="select">ਚੁਣੋ</string>
+    <string name="opacity">ਧੁੰਦਲਾਪਨ</string>
+    <string name="filled">ਭਰਿਆ</string>
+    <string name="erases_heading">ਮਿਟਾਉਂਦਾ ਹੈ</string>
+    <string name="whole_strokes">ਪੂਰੀਆਂ ਲਕੀਰਾਂ</string>
+    <string name="touched_part">ਜਿੱਥੇ ਛੂਹੇ</string>
+    <string name="shape_triangle">ਤਿਕੋਣ</string>
+    <string name="shape_diamond">ਸਮਚਤੁਰਭੁਜ</string>
+    <string name="shape_star">ਤਾਰਾ</string>
+    <string name="paper_plain">ਸਾਦਾ</string>
+    <string name="paper_lines">ਲਾਈਨਾਂ</string>
+    <string name="paper_dots">ਬਿੰਦੀਆਂ</string>
+    <string name="paper_heading">ਕਾਗਜ਼</string>
+    <string name="picture">ਤਸਵੀਰ</string>
+    <string name="drawings">ਡਰਾਇੰਗਾਂ</string>
+    <string name="new_drawing">ਨਵੀਂ ਡਰਾਇੰਗ</string>
+    <string name="duplicate">ਨਕਲ ਬਣਾਓ</string>
+    <string name="hint_select">ਚੁਣਨ ਲਈ ਕਿਸੇ ਚੀਜ਼ ਦੁਆਲੇ ਲਕੀਰ ਖਿੱਚੋ</string>
+    <string name="custom_colour">ਕੋਈ ਵੀ ਰੰਗ</string>
+    <string name="save_picture">ਤਸਵੀਰ ਸੰਭਾਲੋ</string>
+    <string name="picture_failed">ਇਹ ਤਸਵੀਰ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਦੀ</string>
+    <string name="document_failed">ਇਹ ਦਸਤਾਵੇਜ਼ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਦਾ</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d ਪੰਨਾ</item>
+        <item quantity="other">%1$d ਪੰਨੇ</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">ਚੱਲ ਰਿਹਾ ਹੈ</string>

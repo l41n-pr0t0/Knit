@@ -188,6 +188,32 @@
     <string name="move_pointer">ポインターを移動</string>
     <string name="ignored">無視</string>
     <string name="place">配置</string>
+    <string name="highlighter">蛍光ペン</string>
+    <string name="select">選択</string>
+    <string name="opacity">不透明度</string>
+    <string name="filled">塗りつぶし</string>
+    <string name="erases_heading">消す範囲</string>
+    <string name="whole_strokes">線全体</string>
+    <string name="touched_part">触れた部分</string>
+    <string name="shape_triangle">三角形</string>
+    <string name="shape_diamond">ひし形</string>
+    <string name="shape_star">星</string>
+    <string name="paper_plain">無地</string>
+    <string name="paper_lines">罫線</string>
+    <string name="paper_dots">ドット</string>
+    <string name="paper_heading">用紙</string>
+    <string name="picture">画像</string>
+    <string name="drawings">描画一覧</string>
+    <string name="new_drawing">新しい描画</string>
+    <string name="duplicate">複製</string>
+    <string name="hint_select">囲むと選択できます</string>
+    <string name="custom_colour">好きな色</string>
+    <string name="save_picture">画像を保存</string>
+    <string name="picture_failed">この画像を開けません</string>
+    <string name="document_failed">この文書を開けません</string>
+    <plurals name="pages">
+        <item quantity="other">%1$d ページ</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">実行中</string>

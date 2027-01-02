@@ -188,6 +188,33 @@
     <string name="move_pointer">పాయింటర్‌ను కదిలించు</string>
     <string name="ignored">విస్మరించు</string>
     <string name="place">ఉంచండి</string>
+    <string name="highlighter">హైలైటర్</string>
+    <string name="select">ఎంచుకోండి</string>
+    <string name="opacity">అపారదర్శకత</string>
+    <string name="filled">నింపినది</string>
+    <string name="erases_heading">చెరిపేది</string>
+    <string name="whole_strokes">మొత్తం గీతలు</string>
+    <string name="touched_part">తాకిన భాగం</string>
+    <string name="shape_triangle">త్రిభుజం</string>
+    <string name="shape_diamond">సమచతుర్భుజం</string>
+    <string name="shape_star">నక్షత్రం</string>
+    <string name="paper_plain">సాదా</string>
+    <string name="paper_lines">గీతలు</string>
+    <string name="paper_dots">చుక్కలు</string>
+    <string name="paper_heading">కాగితం</string>
+    <string name="picture">చిత్రం</string>
+    <string name="drawings">డ్రాయింగ్‌లు</string>
+    <string name="new_drawing">కొత్త డ్రాయింగ్</string>
+    <string name="duplicate">నకలు</string>
+    <string name="hint_select">ఎంచుకోవడానికి చుట్టూ గీయండి</string>
+    <string name="custom_colour">ఏ రంగైనా</string>
+    <string name="save_picture">చిత్రాన్ని సేవ్ చేయి</string>
+    <string name="picture_failed">ఈ చిత్రాన్ని తెరవలేము</string>
+    <string name="document_failed">ఈ పత్రాన్ని తెరవలేము</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d పేజీ</item>
+        <item quantity="other">%1$d పేజీలు</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">అమలవుతోంది</string>

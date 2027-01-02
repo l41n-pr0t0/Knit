@@ -213,7 +213,11 @@
         </service>
 
         <!-- Full screens of phases 3, 4 and 5 (ADR-044) -->
-        <activity android:name=".ControlActivity" android:exported="false" />
+        <!-- Turning the phone keeps the drawing that is open. -->
+        <activity
+            android:name=".ControlActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
         <activity android:name=".QrScanActivity" android:exported="false" />
         <activity android:name=".MediaScreenActivity" android:exported="false" />
         <activity

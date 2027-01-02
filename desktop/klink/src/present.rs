@@ -13,9 +13,10 @@ use std::time::{Duration, Instant};
 
 use klink_protocol::NetworkPacket;
 
+use crate::board::{Brush, Paper, Shape, Shift};
 use crate::input;
 use crate::more::{Local, LocalMsg, Out, Plugin, Target, json, word};
-use crate::overlay::{self, Background, Msg, PageAction, Reply, Shape, Tool};
+use crate::overlay::{self, Background, Msg, PageAction, Reply, Select, Tool};
 
 pub const PACKET_TYPE_MOUSEPAD_REQUEST: &str = "kdeconnect.mousepad.request";
 pub const PACKET_TYPE_MOUSEPAD_KEYBOARDSTATE: &str = "kdeconnect.mousepad.keyboardstate";
@@ -24,10 +25,11 @@ pub const PACKET_TYPE_PRESENTER: &str = "kdeconnect.presenter";
 pub const PACKET_TYPE_DIGITIZER_SESSION: &str = "kdeconnect.digitizer.session";
 pub const PACKET_TYPE_DIGITIZER: &str = "kdeconnect.digitizer";
 /// Knit's drawing board, phone to computer: `action` style, undo, redo, clear, background,
-/// page, image, save, pick, capture (see `board`).
+/// page, image, save, pick, capture, camera, select, watch, and for the kept drawings new, open,
+/// list, delete, rename (see `board_msg`).
 pub const PACKET_TYPE_DIGITIZER_BOARD: &str = "kdeconnect.digitizer.board";
-/// The board's answers, computer to phone: `action` page, picked, saved, failed, screen
-/// (a screenshot as payload).
+/// The board's answers, computer to phone: `action` page, picked, saved, failed, selected,
+/// drawings, and with a picture as payload screen and view.
 pub const PACKET_TYPE_DIGITIZER_BOARD_STATE: &str = "kdeconnect.digitizer.board.state";
 
 pub fn plugins() -> Vec<Box<dyn Plugin>> {
@@ -228,23 +230,50 @@ pub fn board_msg(np: &NetworkPacket) -> Option<Msg> {
         "style" => {
             let hex = np.get_string("color", "#ffd60a");
             let c = u32::from_str_radix(hex.trim_start_matches('#'), 16).ok()?;
-            Msg::Style {
+            let b = |k: &str| np.get_boolean(k, false);
+            Msg::Style(Brush {
                 color: [(c >> 16) as u8, (c >> 8) as u8, c as u8],
                 size: np.get_double("size", 1.0) as f32,
+                opacity: np.get_double("opacity", 1.0) as f32,
+                marker: b("marker"),
+                fill: b("fill"),
+                whole: b("whole"),
+                select: b("select"),
                 shape: match np.get_string("shape", "").as_str() {
                     "line" => Shape::Line,
                     "rect" => Shape::Rect,
                     "circle" => Shape::Circle,
                     "arrow" => Shape::Arrow,
+                    "triangle" => Shape::Triangle,
+                    "diamond" => Shape::Diamond,
+                    "star" => Shape::Star,
                     _ => Shape::Free,
                 },
-            }
+            })
         }
         "undo" => Msg::Undo,
         "redo" => Msg::Redo,
         "clear" => Msg::InkClear,
         "save" => Msg::Save,
         "capture" => Msg::Capture,
+        "watch" => Msg::Watch(np.get_boolean("on", true)),
+        "camera" => Msg::Camera { s: np.get_double("s", 1.0) as f32, x: f("x"), y: f("y") },
+        "select" => Msg::Select(match np.get_string("select", "").as_str() {
+            "all" => Select::All,
+            "none" => Select::None,
+            "copy" => Select::Copy,
+            "delete" => Select::Delete,
+            "top" => Select::Top,
+            _ => return None,
+        }),
+        "new" => Msg::New,
+        "list" => Msg::List,
+        "open" => Msg::Open(np.get_string("id", "")),
+        "delete" => Msg::Delete(np.get_string("id", "")),
+        "rename" => {
+            let name = np.get_string("name", "").trim().chars().take(80).collect();
+            Msg::Rename(np.get_string("id", ""), name)
+        }
         "pick" => Msg::Pick { x: f("x"), y: f("y") },
         "background" => {
             let name = np.get_string("background", "");
@@ -254,19 +283,23 @@ pub fn board_msg(np: &NetworkPacket) -> Option<Msg> {
                 "screen" => Background::Screen,
                 _ => Background::None,
             };
-            Msg::Background(background, name == "grid" || np.get_boolean("grid", false))
+            let grid = name == "grid" || np.get_boolean("grid", false);
+            Msg::Background(
+                background,
+                if grid { Paper::Grid } else { Paper::named(&np.get_string("paper", "")) },
+            )
         }
         "page" => Msg::Page(match np.get_string("page", "").as_str() {
             "new" => PageAction::New,
             "next" => PageAction::Next,
             "previous" => PageAction::Previous,
             "delete" => PageAction::Delete,
-            _ => return None,
+            n => PageAction::To(n.parse().ok()?),
         }),
         "image" => {
             use base64::Engine;
             let png = base64::engine::general_purpose::STANDARD.decode(np.get_string("png", "")).ok()?;
-            Msg::Image { x: f("x"), y: f("y"), w: f("w"), png }
+            Msg::Image { x: f("x"), y: f("y"), w: f("w"), png, locked: np.get_boolean("locked", false) }
         }
         _ => return None,
     })
@@ -276,6 +309,12 @@ fn board_state(action: &str) -> NetworkPacket {
     let mut np = NetworkPacket::new(PACKET_TYPE_DIGITIZER_BOARD_STATE);
     np.set_string("action", action);
     np
+}
+
+fn set_camera(np: &mut NetworkPacket, c: Shift) {
+    for (k, v) in [("s", c.s), ("x", c.x), ("y", c.y)] {
+        np.set_double(k, f64::from(v));
+    }
 }
 
 impl Plugin for DigitizerReceiver {
@@ -297,7 +336,7 @@ impl Plugin for DigitizerReceiver {
         }
         let mut out = Out { device: Some(self.device.clone()), ..Out::default() };
         let np = match *r {
-            Reply::Page { page, pages, background, grid } => {
+            Reply::Page { page, pages, background, paper, camera, pad, name: title } => {
                 let name = match background {
                     Background::None => "none",
                     Background::White => "white",
@@ -308,7 +347,34 @@ impl Plugin for DigitizerReceiver {
                 np.set_int("page", page as i32);
                 np.set_int("pages", pages as i32);
                 np.set_string("background", name);
-                np.set_boolean("grid", grid);
+                np.set_boolean("grid", paper == Paper::Grid);
+                np.set_string("paper", paper.name());
+                np.set_string("name", &title);
+                set_camera(&mut np, camera);
+                for (k, v) in [("pad", pad.s), ("padX", pad.x), ("padY", pad.y)] {
+                    np.set_double(k, f64::from(v));
+                }
+                np
+            }
+            Reply::View { path, strokes, camera } => {
+                let mut np = board_state("view");
+                np.set_int("strokes", strokes as i32);
+                // Two of them can overtake each other on the way.
+                np.set_double("made", crate::board::now() as f64);
+                set_camera(&mut np, camera);
+                out.files.push((np, path));
+                return out;
+            }
+            Reply::Selected(count) => {
+                let mut np = board_state("selected");
+                np.set_int("count", count as i32);
+                np
+            }
+            Reply::Drawings(all) => {
+                let mut np = board_state("drawings");
+                // shortcut: the newest 200, pages of them once someone has more.
+                let all: Vec<_> = all.into_iter().take(200).collect();
+                np.set_string("drawings", &serde_json::to_string(&all).unwrap_or_default());
                 np
             }
             Reply::Picked(c) => {
@@ -395,10 +461,10 @@ impl Plugin for DigitizerReceiver {
             self.tool = Some(if np.get_string("tool", "") == "Rubber" { Tool::Rubber } else { Tool::Pen });
         }
         if np.has("x") {
-            self.x = np.get_int("x", 0) as f32;
+            self.x = np.get_int("x", 0) as f32 + np.get_double("dx", 0.0) as f32;
         }
         if np.has("y") {
-            self.y = np.get_int("y", 0) as f32;
+            self.y = np.get_int("y", 0) as f32 + np.get_double("dy", 0.0) as f32;
         }
         if np.has("pressure") {
             self.pressure = np.get_double("pressure", 0.0) as f32;
@@ -529,14 +595,33 @@ fn board_packet(args: &str) -> Result<NetworkPacket, String> {
             np.set_string("color", a.get(1).copied().unwrap_or("#ffd60a"));
             np.set_double("size", num(2).unwrap_or(1.0));
             np.set_string("shape", a.get(3).copied().unwrap_or("free"));
+            np.set_double("opacity", num(4).unwrap_or(1.0));
+            for w in ["marker", "fill", "whole", "select"] {
+                np.set_boolean(w, a.iter().skip(4).any(|a| *a == w));
+            }
         }
-        "undo" | "redo" | "clear" | "save" | "capture" => {}
+        "undo" | "redo" | "clear" | "save" | "capture" | "new" | "list" => {}
+        "watch" => np.set_boolean("on", a.get(1) != Some(&"off")),
+        "camera" => {
+            np.set_double("s", num(1)?);
+            np.set_double("x", num(2)?);
+            np.set_double("y", num(3)?);
+        }
+        "select" => np.set_string("select", a.get(1).copied().unwrap_or("none")),
+        "open" | "delete" | "rename" => {
+            np.set_string(
+                "id",
+                a.get(1).ok_or("usage: draw-board <device> open|delete|rename <drawing> [<name>]")?,
+            );
+            np.set_string("name", &a[2..].join(" "));
+        }
         "background" => {
             let name = a.get(1).copied().unwrap_or("none");
             let grid = name == "grid" || a.get(2) == Some(&"grid");
             // Older computers know the grid only as a white board called "grid".
             np.set_string("background", if grid && name == "white" { "grid" } else { name });
             np.set_boolean("grid", grid);
+            np.set_string("paper", a.get(2).copied().unwrap_or("plain"));
         }
         "page" => np.set_string("page", a.get(1).copied().unwrap_or("next")),
         "pick" => {
@@ -550,6 +635,7 @@ fn board_packet(args: &str) -> Result<NetworkPacket, String> {
             np.set_double("x", num(1)?);
             np.set_double("y", num(2)?);
             np.set_double("w", num(3)?);
+            np.set_boolean("locked", a.get(5) == Some(&"locked"));
             np.set_string("png", &base64::engine::general_purpose::STANDARD.encode(png));
         }
         other => return Err(format!("draw-board: unknown action {other:?}")),
@@ -609,6 +695,9 @@ impl Plugin for DigitizerRemote {
                 np.set_string("tool", if w == "draw-pen" { "Pen" } else { "Rubber" });
                 np.set_int("x", x.round() as i32);
                 np.set_int("y", y.round() as i32);
+                // What the whole numbers leave out, for when the pad is zoomed in.
+                np.set_double("dx", x - x.round());
+                np.set_double("dy", y - y.round());
                 np.set_double("pressure", num(2).unwrap_or(1.0));
             }
             "draw-hover" => {
@@ -632,9 +721,11 @@ impl Plugin for DigitizerRemote {
             "draw-start <device> <width> <height> [<dpi x> <dpi y>]",
             "draw-pen|draw-erase <device> <x> <y> [pressure]",
             "draw-hover <device> <x> <y>",
-            "draw-board <device> style <#rrggbb> <size> free|line|rect|circle|arrow | undo | redo | clear | save | capture",
-            "draw-board <device> background none|screen|white [grid]|black [grid] | page new|next|previous|delete | pick <x> <y>",
-            "draw-board <device> image <x> <y> <width> <file.png>   (all in pad units)",
+            "draw-board <device> style <#rrggbb> <size> free|line|rect|circle|arrow|triangle|diamond|star [<opacity>] [marker] [fill] [whole] [select]",
+            "draw-board <device> undo | redo | clear | save | capture | watch [off] | camera <scale> <x> <y> | select all|none|copy|delete|top",
+            "draw-board <device> new | list | open <drawing> | delete <drawing> | rename <drawing> <name>",
+            "draw-board <device> background none|screen|white [grid|lines|dots]|black [grid|lines|dots] | page new|next|previous|delete|<number> | pick <x> <y>",
+            "draw-board <device> image <x> <y> <width> <file.png> [locked]   (all in pad units)",
             "draw-up <device>",
             "draw-end <device>",
         ]
@@ -651,16 +742,16 @@ mod tests {
             Some(Msg::Background(b, grid)) => (b, grid),
             m => panic!("{args}: {m:?}"),
         };
-        assert_eq!(sent("background white"), (Background::White, false));
-        assert_eq!(sent("background white grid"), (Background::White, true));
-        assert_eq!(sent("background black"), (Background::Black, false));
-        assert_eq!(sent("background black grid"), (Background::Black, true));
-        assert_eq!(sent("background screen"), (Background::Screen, false));
+        assert_eq!(sent("background white"), (Background::White, Paper::Plain));
+        assert_eq!(sent("background white grid"), (Background::White, Paper::Grid));
+        assert_eq!(sent("background black"), (Background::Black, Paper::Plain));
+        assert_eq!(sent("background black grid"), (Background::Black, Paper::Grid));
+        assert_eq!(sent("background screen"), (Background::Screen, Paper::Plain));
         // An older computer reads only the name, and an older phone sends only "grid".
         assert_eq!(board_packet("background white grid").unwrap().get_string("background", ""), "grid");
         let mut old = NetworkPacket::new(PACKET_TYPE_DIGITIZER_BOARD);
         old.set_string("action", "background");
         old.set_string("background", "grid");
-        assert!(matches!(board_msg(&old), Some(Msg::Background(Background::White, true))));
+        assert!(matches!(board_msg(&old), Some(Msg::Background(Background::White, Paper::Grid))));
     }
 }

@@ -188,6 +188,34 @@
     <string name="move_pointer">Mover o ponteiro</string>
     <string name="ignored">Ignorados</string>
     <string name="place">Inserir</string>
+    <string name="highlighter">Marca-texto</string>
+    <string name="select">Selecionar</string>
+    <string name="opacity">Opacidade</string>
+    <string name="filled">Preenchido</string>
+    <string name="erases_heading">APAGA</string>
+    <string name="whole_strokes">Traços inteiros</string>
+    <string name="touched_part">O que toca</string>
+    <string name="shape_triangle">Triângulo</string>
+    <string name="shape_diamond">Losango</string>
+    <string name="shape_star">Estrela</string>
+    <string name="paper_plain">Liso</string>
+    <string name="paper_lines">Linhas</string>
+    <string name="paper_dots">Pontos</string>
+    <string name="paper_heading">PAPEL</string>
+    <string name="picture">Imagem</string>
+    <string name="drawings">Desenhos</string>
+    <string name="new_drawing">Novo desenho</string>
+    <string name="duplicate">Duplicar</string>
+    <string name="hint_select">Contorne algo para selecionar</string>
+    <string name="custom_colour">Qualquer cor</string>
+    <string name="save_picture">Salvar imagem</string>
+    <string name="picture_failed">Não foi possível abrir esta imagem</string>
+    <string name="document_failed">Não foi possível abrir este documento</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d página</item>
+        <item quantity="many">%1$d páginas</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">Em execução</string>

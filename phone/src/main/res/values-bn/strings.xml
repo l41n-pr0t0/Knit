@@ -188,6 +188,33 @@
     <string name="move_pointer">পয়েন্টার সরান</string>
     <string name="ignored">উপেক্ষিত</string>
     <string name="place">বসান</string>
+    <string name="highlighter">হাইলাইটার</string>
+    <string name="select">নির্বাচন</string>
+    <string name="opacity">অস্বচ্ছতা</string>
+    <string name="filled">ভরাট</string>
+    <string name="erases_heading">মুছবে</string>
+    <string name="whole_strokes">পুরো দাগ</string>
+    <string name="touched_part">যেখানে ছোঁয়</string>
+    <string name="shape_triangle">ত্রিভুজ</string>
+    <string name="shape_diamond">রম্বস</string>
+    <string name="shape_star">তারা</string>
+    <string name="paper_plain">সাদা</string>
+    <string name="paper_lines">রেখা</string>
+    <string name="paper_dots">বিন্দু</string>
+    <string name="paper_heading">কাগজ</string>
+    <string name="picture">ছবি</string>
+    <string name="drawings">আঁকাগুলি</string>
+    <string name="new_drawing">নতুন আঁকা</string>
+    <string name="duplicate">অনুলিপি</string>
+    <string name="hint_select">বাছতে কিছুর চারপাশে আঁকুন</string>
+    <string name="custom_colour">যেকোনো রং</string>
+    <string name="save_picture">ছবি সংরক্ষণ</string>
+    <string name="picture_failed">এই ছবিটি খোলা যাচ্ছে না</string>
+    <string name="document_failed">এই নথিটি খোলা যাচ্ছে না</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d পৃষ্ঠা</item>
+        <item quantity="other">%1$d পৃষ্ঠা</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">চলছে</string>

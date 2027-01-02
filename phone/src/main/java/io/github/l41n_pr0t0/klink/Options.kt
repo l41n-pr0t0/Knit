@@ -116,7 +116,7 @@ fun FeatureSettingsPage(device: String, key: String, onBack: () -> Unit) {
             "drawing" -> {
                 val draw = remember { context.getSharedPreferences("draw-$device", Context.MODE_PRIVATE) }
                 Choice(stringResource(R.string.draw_with), listOf(stringResource(R.string.finger), stringResource(R.string.pen)), if (draw.getBoolean("pen", false)) 1 else 0) { draw.edit().putBoolean("pen", it == 1).apply() }
-                Choice(stringResource(R.string.ink_on_phone), INK.map { stringResource(it) }, draw.getInt("ink", 0)) { draw.edit().putInt("ink", it).apply() }
+                Choice(stringResource(R.string.ink_on_phone), INK.map { stringResource(it) }, draw.getInt(INK_KEY, STAYS)) { draw.edit().putInt(INK_KEY, it).apply() }
                 Choice(stringResource(R.string.fades_after), FADE_MS.map { stringResource(it.second) }, draw.getInt("fade_after", 1)) { draw.edit().putInt("fade_after", it).apply() }
                 Choice(stringResource(R.string.fingers_in_pen_mode), listOf(stringResource(R.string.move_pointer), stringResource(R.string.ignored)), if (draw.getBoolean("pen_fingers", true)) 0 else 1) {
                     draw.edit().putBoolean("pen_fingers", it == 0).apply()

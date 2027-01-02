@@ -1240,3 +1240,17 @@ Sending was unclear: nothing said how far it was, each received file had a notif
 - **Cancel from either side** is `kdeconnect.share.request.cancel`, with the reason if it was a failure (a full disk).
 - **Older devices and KDE Connect** don't announce the new packets and don't get them: they receive everything as before, an interrupted file from its start.
 - Tests: `e2e/transfer.sh` (a batch, cancel each way, a receiver killed in the middle; with `OLD=` an older receiver). On a Galaxy S24 Ultra: progress, cancel, and a file that continued at 84% after Wi-Fi was off, with the same checksum (2027-01-02). Not covered: Bluetooth, the relay, Windows' own notifications.
+
+## ADR-080: The drawing board keeps what you draw
+
+The board forgot everything when it closed, and the phone showed only the last strokes.
+
+- **A page is a list of what was done** (`board.rs`): strokes, shapes, pictures, and *hide*, *move* and *clear* for others in the list. Undo takes the last one off. The whole-stroke eraser and **Select** only add to it, so nothing is lost by drawing it again larger.
+- **The computer is where a drawing lives:** `boards/<id>.json` in Knit's config folder, readable by the user only, saved 2 seconds after a change and at the end. Pictures are files of their own beside it, so saving stays quick with a long PDF. Another screen size fits the drawing in.
+- **The phone shows the page as the computer draws it.** After each change it gets a PNG of the part its pad covers, in the pad's own resolution (about 300 KB for a page of text, ready in 160 ms). Until then it shows its own stroke, in the same width and with the same curves. One renderer, so both always agree; the cost is Wi-Fi traffic, and none with *Fades* or *Hidden*.
+- **A white or black board has no edges:** the phone sends where two fingers moved it (`camera`), and the computer draws for that place. Over the screen they zoom only the phone's view, as the ink must stay where it points.
+- **PDFs are rendered by the phone** with Android's own `PdfRenderer` and arrive as pictures under the ink, which nothing erases or moves. At most 200 pages. No PDF library on the computer.
+- **A lost connection** ends the session and keeps the drawing; the phone opens it again when the computer is back.
+- **Older versions** ignore the new packets. Such a computer never says where its board is, so the phone offers it the pen, the eraser and the four old shapes only.
+- shortcut: every change that is not a new stroke draws the whole page again. Fine for hundreds of strokes; pages with thousands need tiles.
+- Tests: `board.rs`, `overlay.rs`, `DrawBoardTest`, `e2e/presenter.sh`. On a Galaxy S24 Ultra with its pen's events: every tool, text, a picture, a 3-page PDF, pinching, turning the phone, and the service restarted in the middle (2027-01-02). Not covered: Windows, a real pen's pressure, drawing with the mouse on the computer, which does not exist yet.

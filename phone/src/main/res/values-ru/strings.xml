@@ -188,6 +188,35 @@
     <string name="move_pointer">Двигают указатель</string>
     <string name="ignored">Не действуют</string>
     <string name="place">Вставить</string>
+    <string name="highlighter">Маркер</string>
+    <string name="select">Выделить</string>
+    <string name="opacity">Непрозрачность</string>
+    <string name="filled">Заливка</string>
+    <string name="erases_heading">СТИРАЕТ</string>
+    <string name="whole_strokes">Целые линии</string>
+    <string name="touched_part">Где касается</string>
+    <string name="shape_triangle">Треугольник</string>
+    <string name="shape_diamond">Ромб</string>
+    <string name="shape_star">Звезда</string>
+    <string name="paper_plain">Чистая</string>
+    <string name="paper_lines">Линейка</string>
+    <string name="paper_dots">Точки</string>
+    <string name="paper_heading">БУМАГА</string>
+    <string name="picture">Картинка</string>
+    <string name="drawings">Рисунки</string>
+    <string name="new_drawing">Новый рисунок</string>
+    <string name="duplicate">Дублировать</string>
+    <string name="hint_select">Обведите что-нибудь, чтобы выделить</string>
+    <string name="custom_colour">Любой цвет</string>
+    <string name="save_picture">Сохранить картинку</string>
+    <string name="picture_failed">Не удалось открыть картинку</string>
+    <string name="document_failed">Не удалось открыть документ</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d страница</item>
+        <item quantity="few">%1$d страницы</item>
+        <item quantity="many">%1$d страниц</item>
+        <item quantity="other">%1$d страницы</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">Работает</string>

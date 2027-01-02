@@ -174,27 +174,30 @@ Change slides and point at the screen.
 
 ## Drawing board
 
-Draw on the computer's screen with a finger or a stylus. The computer shows the ink live, over the screen or on a board.
+Draw on the computer's screen with a finger or a stylus. The computer shows the ink live, over the screen or on a board, and keeps every drawing. Everything below but the pen, the eraser, undo, pages and the backgrounds is new **(later)**, and needs the same version on the phone and the computer.
 
-**Toolbar**
-- **Pen** and **Eraser**.
-- **Colour and size:** nine colours, four sizes (S, M, L, XL), and **From the computer's screen**: tap any colour on the computer's screen to pick it.
-- **Shapes:** Free, Line, Box, Circle and Arrow.
-- **Text:** type it, tap **Place**, then tap where it goes.
+**Tools** (tap the one in use again for its options)
+- **Pen** and **Highlighter:** nine colours, any other one from the colour wheel, the last ones you mixed, **From the computer's screen** (tap any colour there to take it), four sizes, and opacity. A stylus draws thicker when pressed harder.
+- **Shapes:** Line, Arrow, Box, Circle, Triangle, Diamond and Star, as an outline or **Filled**.
+- **Eraser:** whole strokes, or only what it touches.
+- **Select:** draw around something, or tap it. Then drag it, pull the blue corner to resize it, duplicate or delete it.
+- **Add:** text, a picture, or a **PDF** whose pages you write on. Text and pictures can be moved and resized; the PDF's own pages stay as they are.
+
+**At the top**
+- **Pages:** back, forward, and a new one after the last.
+- **Drawings:** everything you drew, with a small picture of each. Open one to go on, rename it or delete it. They are kept on the computer, and saved by themselves.
 - **Undo** and **Redo**.
 
 **⋮ menu**
-- **Save:** the board as a picture in **Pictures › Knit** on the computer.
-- **Clear** the page.
+- **Save picture:** the page as a PNG in **Pictures › Knit** on the computer.
 - **Show screen:** the computer's screen on the phone, under your finger, so you can draw exactly where you mean.
-- **Full screen:** more room for the board on the phone.
+- **Full screen**, **Clear** and **Delete page**.
 - **Background:** *Screen* (ink over whatever is on the computer), *White*, *Black*, or *Snapshot* (a frozen picture of the screen to draw on).
-- **Grid:** on or off, on the white or the black board.
-- **Pages:** New page, Previous, Next and Delete page.
+- **Paper**, on white and black: *Plain*, *Grid*, *Lines* or *Dots*.
 - **Draw with:** *Finger*, or *Pen*, where only a stylus draws and fingers move the pointer.
-- **Ink on this phone:** *Fades*, *Stays* or *Hidden*.
+- **Ink on this phone:** *Stays* (the phone shows the whole page), *Fades* or *Hidden*.
 
-**Gestures:** two fingers zoom.
+**Gestures:** two fingers zoom. On a white or black board they move the board itself, which has no edges.
 
 **Settings:** the same *Draw with* and *Ink on this phone* choices, plus *Fades after* (0.5 s, 1 s or 2 s) and *Fingers in pen mode* (*Move pointer* or *Ignored*).
 

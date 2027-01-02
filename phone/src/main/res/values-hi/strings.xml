@@ -188,6 +188,33 @@
     <string name="move_pointer">पॉइंटर हिलाएँ</string>
     <string name="ignored">कुछ न करें</string>
     <string name="place">रखें</string>
+    <string name="highlighter">हाइलाइटर</string>
+    <string name="select">चुनें</string>
+    <string name="opacity">अपारदर्शिता</string>
+    <string name="filled">भरा हुआ</string>
+    <string name="erases_heading">मिटाता है</string>
+    <string name="whole_strokes">पूरी रेखाएँ</string>
+    <string name="touched_part">जहाँ छुए</string>
+    <string name="shape_triangle">त्रिभुज</string>
+    <string name="shape_diamond">समचतुर्भुज</string>
+    <string name="shape_star">तारा</string>
+    <string name="paper_plain">सादा</string>
+    <string name="paper_lines">रेखाएँ</string>
+    <string name="paper_dots">बिंदु</string>
+    <string name="paper_heading">काग़ज़</string>
+    <string name="picture">तस्वीर</string>
+    <string name="drawings">ड्रॉइंग</string>
+    <string name="new_drawing">नई ड्रॉइंग</string>
+    <string name="duplicate">डुप्लिकेट</string>
+    <string name="hint_select">चुनने के लिए किसी चीज़ के चारों ओर घेरा बनाएँ</string>
+    <string name="custom_colour">कोई भी रंग</string>
+    <string name="save_picture">तस्वीर सहेजें</string>
+    <string name="picture_failed">यह तस्वीर नहीं खुल सकी</string>
+    <string name="document_failed">यह दस्तावेज़ नहीं खुल सका</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d पृष्ठ</item>
+        <item quantity="other">%1$d पृष्ठ</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">चल रहा है</string>

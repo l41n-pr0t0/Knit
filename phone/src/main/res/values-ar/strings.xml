@@ -188,6 +188,37 @@
     <string name="move_pointer">تحريك المؤشر</string>
     <string name="ignored">بلا تأثير</string>
     <string name="place">إدراج</string>
+    <string name="highlighter">قلم تمييز</string>
+    <string name="select">تحديد</string>
+    <string name="opacity">العتامة</string>
+    <string name="filled">معبأ</string>
+    <string name="erases_heading">الممحاة تزيل</string>
+    <string name="whole_strokes">خطوط كاملة</string>
+    <string name="touched_part">ما تلمسه</string>
+    <string name="shape_triangle">مثلث</string>
+    <string name="shape_diamond">معيّن</string>
+    <string name="shape_star">نجمة</string>
+    <string name="paper_plain">سادة</string>
+    <string name="paper_lines">أسطر</string>
+    <string name="paper_dots">نقاط</string>
+    <string name="paper_heading">الورق</string>
+    <string name="picture">صورة</string>
+    <string name="drawings">الرسومات</string>
+    <string name="new_drawing">رسم جديد</string>
+    <string name="duplicate">تكرار</string>
+    <string name="hint_select">ارسم حول شيء لتحديده</string>
+    <string name="custom_colour">أي لون</string>
+    <string name="save_picture">حفظ كصورة</string>
+    <string name="picture_failed">تعذر فتح هذه الصورة</string>
+    <string name="document_failed">تعذر فتح هذا المستند</string>
+    <plurals name="pages">
+        <item quantity="zero">%1$d صفحة</item>
+        <item quantity="one">%1$d صفحة</item>
+        <item quantity="two">%1$d صفحة</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">قيد التشغيل</string>

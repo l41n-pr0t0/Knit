@@ -188,6 +188,33 @@
     <string name="move_pointer">पॉइंटर हलवा</string>
     <string name="ignored">दुर्लक्षित</string>
     <string name="place">ठेवा</string>
+    <string name="highlighter">हायलाइटर</string>
+    <string name="select">निवडा</string>
+    <string name="opacity">अपारदर्शकता</string>
+    <string name="filled">भरलेले</string>
+    <string name="erases_heading">खोडते</string>
+    <string name="whole_strokes">पूर्ण रेषा</string>
+    <string name="touched_part">जिथे स्पर्श होतो</string>
+    <string name="shape_triangle">त्रिकोण</string>
+    <string name="shape_diamond">समभुज चौकोन</string>
+    <string name="shape_star">तारा</string>
+    <string name="paper_plain">साधा</string>
+    <string name="paper_lines">रेषा</string>
+    <string name="paper_dots">ठिपके</string>
+    <string name="paper_heading">कागद</string>
+    <string name="picture">चित्र</string>
+    <string name="drawings">रेखाचित्रे</string>
+    <string name="new_drawing">नवीन रेखाचित्र</string>
+    <string name="duplicate">प्रत बनवा</string>
+    <string name="hint_select">निवडण्यासाठी भोवती रेषा काढा</string>
+    <string name="custom_colour">कोणताही रंग</string>
+    <string name="save_picture">चित्र जतन करा</string>
+    <string name="picture_failed">हे चित्र उघडता येत नाही</string>
+    <string name="document_failed">हा दस्तऐवज उघडता येत नाही</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d पान</item>
+        <item quantity="other">%1$d पाने</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">सुरू आहे</string>

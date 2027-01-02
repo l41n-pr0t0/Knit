@@ -188,6 +188,32 @@
     <string name="move_pointer">포인터 이동</string>
     <string name="ignored">무시</string>
     <string name="place">배치</string>
+    <string name="highlighter">형광펜</string>
+    <string name="select">선택</string>
+    <string name="opacity">불투명도</string>
+    <string name="filled">채우기</string>
+    <string name="erases_heading">지우는 범위</string>
+    <string name="whole_strokes">획 전체</string>
+    <string name="touched_part">닿은 부분</string>
+    <string name="shape_triangle">삼각형</string>
+    <string name="shape_diamond">마름모</string>
+    <string name="shape_star">별</string>
+    <string name="paper_plain">무지</string>
+    <string name="paper_lines">줄</string>
+    <string name="paper_dots">점</string>
+    <string name="paper_heading">용지</string>
+    <string name="picture">사진</string>
+    <string name="drawings">그림 목록</string>
+    <string name="new_drawing">새 그림</string>
+    <string name="duplicate">복제</string>
+    <string name="hint_select">둘레를 그려 선택하세요</string>
+    <string name="custom_colour">모든 색</string>
+    <string name="save_picture">사진으로 저장</string>
+    <string name="picture_failed">이 사진을 열 수 없습니다</string>
+    <string name="document_failed">이 문서를 열 수 없습니다</string>
+    <plurals name="pages">
+        <item quantity="other">%1$d페이지</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">실행 중</string>

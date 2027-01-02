@@ -27,6 +27,7 @@ Only what a feature needs, only to devices you have paired, and only while its p
 | Contacts | Your contacts, copied to the computer so it can show names |
 | Media and sound | What plays, its cover art, and the sound itself |
 | Mirroring, camera, second monitor, drawing | The picture of the screen or camera, the sound, and what you tap, draw or type |
+| Drawings | What you draw and the pictures and PDFs you add, kept on the computer until you delete them |
 | Remote input, game controller, presentation | Your touches, keys and movements |
 | Run command | The names of the commands, and which one you tap |
 | Unlock Windows | Your Windows password, sent to that computer each time you unlock it |

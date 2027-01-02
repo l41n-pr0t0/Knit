@@ -5,6 +5,7 @@
 
 #[cfg(all(feature = "bluetooth", any(target_os = "linux", windows)))]
 pub mod bluetooth;
+pub mod board;
 pub mod browse;
 pub mod browser;
 pub mod clips;

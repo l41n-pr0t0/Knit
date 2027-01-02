@@ -188,6 +188,33 @@
     <string name="move_pointer">পইণ্টাৰ লৰাওক</string>
     <string name="ignored">উপেক্ষা কৰক</string>
     <string name="place">বহুৱাওক</string>
+    <string name="highlighter">হাইলাইটাৰ</string>
+    <string name="select">বাছনি</string>
+    <string name="opacity">অস্বচ্ছতা</string>
+    <string name="filled">ভৰোৱা</string>
+    <string name="erases_heading">মচে</string>
+    <string name="whole_strokes">গোটেই আঁক</string>
+    <string name="touched_part">য\'ত স্পৰ্শ কৰে</string>
+    <string name="shape_triangle">ত্ৰিভুজ</string>
+    <string name="shape_diamond">ৰম্বাছ</string>
+    <string name="shape_star">তৰা</string>
+    <string name="paper_plain">সাদা</string>
+    <string name="paper_lines">ৰেখা</string>
+    <string name="paper_dots">বিন্দু</string>
+    <string name="paper_heading">কাগজ</string>
+    <string name="picture">ছবি</string>
+    <string name="drawings">অংকনসমূহ</string>
+    <string name="new_drawing">নতুন অংকন</string>
+    <string name="duplicate">প্ৰতিলিপি</string>
+    <string name="hint_select">বাছিবলৈ বস্তুৰ চাৰিওফালে আঁকক</string>
+    <string name="custom_colour">যিকোনো ৰং</string>
+    <string name="save_picture">ছবি ছেভ কৰক</string>
+    <string name="picture_failed">এই ছবিখন খুলিব নোৱাৰি</string>
+    <string name="document_failed">এই নথিখন খুলিব নোৱাৰি</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d পৃষ্ঠা</item>
+        <item quantity="other">%1$d পৃষ্ঠা</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">চলি আছে</string>

@@ -188,6 +188,34 @@
     <string name="move_pointer">הזזת הסמן</string>
     <string name="ignored">ללא פעולה</string>
     <string name="place">הוספה</string>
+    <string name="highlighter">מדגש</string>
+    <string name="select">בחירה</string>
+    <string name="opacity">אטימות</string>
+    <string name="filled">מלא</string>
+    <string name="erases_heading">מוחק</string>
+    <string name="whole_strokes">קווים שלמים</string>
+    <string name="touched_part">מה שנוגעים בו</string>
+    <string name="shape_triangle">משולש</string>
+    <string name="shape_diamond">מעוין</string>
+    <string name="shape_star">כוכב</string>
+    <string name="paper_plain">חלק</string>
+    <string name="paper_lines">שורות</string>
+    <string name="paper_dots">נקודות</string>
+    <string name="paper_heading">נייר</string>
+    <string name="picture">תמונה</string>
+    <string name="drawings">ציורים</string>
+    <string name="new_drawing">ציור חדש</string>
+    <string name="duplicate">שכפול</string>
+    <string name="hint_select">הקיפו משהו כדי לבחור אותו</string>
+    <string name="custom_colour">כל צבע</string>
+    <string name="save_picture">שמירת תמונה</string>
+    <string name="picture_failed">אי אפשר לפתוח את התמונה</string>
+    <string name="document_failed">אי אפשר לפתוח את המסמך</string>
+    <plurals name="pages">
+        <item quantity="one">עמוד %1$d</item>
+        <item quantity="two">%1$d עמודים</item>
+        <item quantity="other">%1$d עמודים</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">פועל</string>

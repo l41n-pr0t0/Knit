@@ -188,6 +188,33 @@
     <string name="move_pointer">പോയിന്റർ നീക്കുക</string>
     <string name="ignored">അവഗണിക്കുക</string>
     <string name="place">സ്ഥാപിക്കുക</string>
+    <string name="highlighter">ഹൈലൈറ്റർ</string>
+    <string name="select">തിരഞ്ഞെടുക്കുക</string>
+    <string name="opacity">അതാര്യത</string>
+    <string name="filled">നിറച്ചത്</string>
+    <string name="erases_heading">മായ്ക്കുന്നത്</string>
+    <string name="whole_strokes">മുഴുവൻ വരകൾ</string>
+    <string name="touched_part">തൊടുന്ന ഭാഗം</string>
+    <string name="shape_triangle">ത്രികോണം</string>
+    <string name="shape_diamond">സമഭുജം</string>
+    <string name="shape_star">നക്ഷത്രം</string>
+    <string name="paper_plain">ശൂന്യം</string>
+    <string name="paper_lines">വരകൾ</string>
+    <string name="paper_dots">കുത്തുകൾ</string>
+    <string name="paper_heading">കടലാസ്</string>
+    <string name="picture">ചിത്രം</string>
+    <string name="drawings">വരച്ചവ</string>
+    <string name="new_drawing">പുതിയ വര</string>
+    <string name="duplicate">പകർപ്പ്</string>
+    <string name="hint_select">തിരഞ്ഞെടുക്കാൻ ചുറ്റും വരയ്ക്കുക</string>
+    <string name="custom_colour">ഏത് നിറവും</string>
+    <string name="save_picture">ചിത്രമായി സൂക്ഷിക്കുക</string>
+    <string name="picture_failed">ഈ ചിത്രം തുറക്കാനാവില്ല</string>
+    <string name="document_failed">ഈ രേഖ തുറക്കാനാവില്ല</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d പേജ്</item>
+        <item quantity="other">%1$d പേജുകൾ</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">പ്രവർത്തിക്കുന്നു</string>

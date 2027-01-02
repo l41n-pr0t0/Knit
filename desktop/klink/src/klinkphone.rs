@@ -23,6 +23,13 @@ pub struct PhoneSide {
     pipe: Option<PathBuf>,
     /// Where the picture of the computer's extra screen goes.
     monitor_pipe: Option<PathBuf>,
+    views: u8,
+}
+
+/// Where the board was moved to: scale, then x and y in the pad's units.
+fn camera(np: &NetworkPacket) -> String {
+    let f = |k: &str, or: f64| np.get_double(k, or) as f32;
+    format!("{} {} {}", f("s", 1.0), f("x", 0.0), f("y", 0.0))
 }
 
 fn request(kind: &str, action: &str) -> NetworkPacket {
@@ -54,16 +61,31 @@ impl Plugin for PhoneSide {
         if np.r#type == BOARD {
             // The drawing board's answers; a screenshot is announced once saved (payload_to).
             return match np.get_string("action", "").as_str() {
-                // An older computer does not say what is under the ink.
-                "page" => Out::event(format!(
-                    "draw-page {device} {} {}{}{}",
-                    np.get_int("page", 1),
-                    np.get_int("pages", 1),
-                    match np.get_string("background", "").as_str() {
+                "page" => {
+                    // An older computer does not say what is under the ink, or knows only a grid.
+                    let background = match np.get_string("background", "").as_str() {
                         b @ ("none" | "white" | "black" | "screen") => format!(" {b}"),
                         _ => String::new(),
-                    },
-                    if b("grid") { " grid" } else { "" }
+                    };
+                    let paper = match np.get_string("paper", "").as_str() {
+                        p @ ("grid" | "lines" | "dots") => format!(" {p}"),
+                        _ if b("grid") => " grid".into(),
+                        _ => String::new(),
+                    };
+                    let (page, pages) = (np.get_int("page", 1), np.get_int("pages", 1));
+                    let mut out = Out::event(format!("draw-page {device} {page} {pages}{background}{paper}"));
+                    if np.has("s") {
+                        let name = json(&np.get_string("name", ""));
+                        let pad = ["pad", "padX", "padY"].map(|k| np.get_double(k, 1.0) as f32);
+                        let [s, x, y] = pad;
+                        out.events.push(format!("draw-board {device} {} {s} {x} {y} {name}", camera(np)));
+                    }
+                    out
+                }
+                "selected" => Out::event(format!("draw-selected {device} {}", np.get_int("count", 0))),
+                "drawings" => Out::event(format!(
+                    "draw-drawings {device} {}",
+                    np.get_string("drawings", "[]").replace(['\n', '\r'], " ")
                 )),
                 "picked" => Out::event(format!("draw-picked {device} {}", np.get_string("color", ""))),
                 "saved" => Out::event(format!("draw-saved {device} {}", json(&np.get_string("path", "")))),
@@ -109,6 +131,15 @@ impl Plugin for PhoneSide {
         }
         if np.r#type == BOARD {
             // Next to the sound pipe, in the app's cache.
+            if np.get_string("action", "") == "view" {
+                // One of a few, as the app may still be reading the last one.
+                self.views = (self.views + 1) % 8;
+                let path = self.pipe.as_ref()?.with_file_name(format!("board-view-{}.png", self.views));
+                let at = json(&path.display().to_string());
+                let strokes = np.get_int("strokes", 0);
+                let made = np.get_double("made", 0.0) as u64;
+                return Some((path, format!("draw-view {device} {made} {strokes} {} {at}", camera(np))));
+            }
             let path = self.pipe.as_ref()?.with_file_name("board-screen.jpg");
             return Some((
                 path.clone(),
@@ -227,6 +258,11 @@ mod tests {
         np.set_string("background", "black");
         np.set_boolean("grid", true);
         assert_eq!(line(&np), ["draw-page dev 1 2 black grid"]);
+        np.set_string("paper", "dots");
+        np.set_boolean("grid", false);
+        np.set_double("s", 1.5);
+        np.set_string("name", "Map 1");
+        assert_eq!(line(&np), ["draw-page dev 1 2 black dots", "draw-board dev 1.5 0 0 1 1 1 \"Map 1\""]);
     }
 
     #[test]
@@ -248,7 +284,10 @@ mod tests {
         m.set_boolean("showing", true);
         assert_eq!(p.payload_to("dev", &m).unwrap().0, PathBuf::from("/x/m"));
         let t = p.command("monitor-touch", "dev scroll 0.10000 -0.20000").unwrap().unwrap().1;
-        assert_eq!((t.send[0].get_string("action", ""), t.send[0].get_double("y", 0.0)), ("scroll".into(), -0.2));
+        assert_eq!(
+            (t.send[0].get_string("action", ""), t.send[0].get_double("y", 0.0)),
+            ("scroll".into(), -0.2)
+        );
         assert!(p.command("monitor-touch", "dev jump 0 0").unwrap().is_err());
 
         let mut s = NetworkPacket::new(SOUND);

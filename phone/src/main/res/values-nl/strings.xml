@@ -188,6 +188,33 @@
     <string name="move_pointer">Aanwijzer</string>
     <string name="ignored">Genegeerd</string>
     <string name="place">Plaatsen</string>
+    <string name="highlighter">Markeerstift</string>
+    <string name="select">Selecteren</string>
+    <string name="opacity">Dekking</string>
+    <string name="filled">Gevuld</string>
+    <string name="erases_heading">WIST</string>
+    <string name="whole_strokes">Hele lijnen</string>
+    <string name="touched_part">Wat hij raakt</string>
+    <string name="shape_triangle">Driehoek</string>
+    <string name="shape_diamond">Ruit</string>
+    <string name="shape_star">Ster</string>
+    <string name="paper_plain">Leeg</string>
+    <string name="paper_lines">Lijnen</string>
+    <string name="paper_dots">Stippen</string>
+    <string name="paper_heading">PAPIER</string>
+    <string name="picture">Afbeelding</string>
+    <string name="drawings">Tekeningen</string>
+    <string name="new_drawing">Nieuwe tekening</string>
+    <string name="duplicate">Dupliceren</string>
+    <string name="hint_select">Teken ergens omheen om het te selecteren</string>
+    <string name="custom_colour">Elke kleur</string>
+    <string name="save_picture">Afbeelding opslaan</string>
+    <string name="picture_failed">Deze afbeelding kan niet worden geopend</string>
+    <string name="document_failed">Dit document kan niet worden geopend</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d pagina</item>
+        <item quantity="other">%1$d pagina\'s</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">Actief</string>

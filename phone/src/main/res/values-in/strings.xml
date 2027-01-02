@@ -188,6 +188,32 @@
     <string name="move_pointer">Gerakkan penunjuk</string>
     <string name="ignored">Diabaikan</string>
     <string name="place">Tempatkan</string>
+    <string name="highlighter">Stabilo</string>
+    <string name="select">Pilih</string>
+    <string name="opacity">Opasitas</string>
+    <string name="filled">Terisi</string>
+    <string name="erases_heading">MENGHAPUS</string>
+    <string name="whole_strokes">Seluruh goresan</string>
+    <string name="touched_part">Yang tersentuh</string>
+    <string name="shape_triangle">Segitiga</string>
+    <string name="shape_diamond">Belah ketupat</string>
+    <string name="shape_star">Bintang</string>
+    <string name="paper_plain">Polos</string>
+    <string name="paper_lines">Garis</string>
+    <string name="paper_dots">Titik</string>
+    <string name="paper_heading">KERTAS</string>
+    <string name="picture">Gambar</string>
+    <string name="drawings">Daftar gambar</string>
+    <string name="new_drawing">Gambar baru</string>
+    <string name="duplicate">Duplikat</string>
+    <string name="hint_select">Lingkari sesuatu untuk memilihnya</string>
+    <string name="custom_colour">Warna apa pun</string>
+    <string name="save_picture">Simpan gambar</string>
+    <string name="picture_failed">Gambar ini tidak dapat dibuka</string>
+    <string name="document_failed">Dokumen ini tidak dapat dibuka</string>
+    <plurals name="pages">
+        <item quantity="other">%1$d halaman</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">Berjalan</string>

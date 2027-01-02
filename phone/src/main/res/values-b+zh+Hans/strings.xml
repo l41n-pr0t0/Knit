@@ -188,6 +188,32 @@
     <string name="move_pointer">移动指针</string>
     <string name="ignored">忽略</string>
     <string name="place">放置</string>
+    <string name="highlighter">荧光笔</string>
+    <string name="select">选择</string>
+    <string name="opacity">不透明度</string>
+    <string name="filled">填充</string>
+    <string name="erases_heading">擦除</string>
+    <string name="whole_strokes">整个笔画</string>
+    <string name="touched_part">触及部分</string>
+    <string name="shape_triangle">三角形</string>
+    <string name="shape_diamond">菱形</string>
+    <string name="shape_star">星形</string>
+    <string name="paper_plain">空白</string>
+    <string name="paper_lines">横线</string>
+    <string name="paper_dots">点阵</string>
+    <string name="paper_heading">纸张</string>
+    <string name="picture">图片</string>
+    <string name="drawings">绘图</string>
+    <string name="new_drawing">新绘图</string>
+    <string name="duplicate">复制</string>
+    <string name="hint_select">圈出内容即可选中</string>
+    <string name="custom_colour">任意颜色</string>
+    <string name="save_picture">保存图片</string>
+    <string name="picture_failed">无法打开此图片</string>
+    <string name="document_failed">无法打开此文档</string>
+    <plurals name="pages">
+        <item quantity="other">%1$d 页</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">正在运行</string>

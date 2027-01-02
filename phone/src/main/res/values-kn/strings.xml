@@ -188,6 +188,33 @@
     <string name="move_pointer">ಪಾಯಿಂಟರ್ ಸರಿಸಿ</string>
     <string name="ignored">ನಿರ್ಲಕ್ಷಿಸಿ</string>
     <string name="place">ಇರಿಸಿ</string>
+    <string name="highlighter">ಹೈಲೈಟರ್</string>
+    <string name="select">ಆಯ್ಕೆ</string>
+    <string name="opacity">ಅಪಾರದರ್ಶಕತೆ</string>
+    <string name="filled">ತುಂಬಿದ</string>
+    <string name="erases_heading">ಅಳಿಸುವುದು</string>
+    <string name="whole_strokes">ಪೂರ್ಣ ಗೆರೆಗಳು</string>
+    <string name="touched_part">ಮುಟ್ಟಿದ ಭಾಗ</string>
+    <string name="shape_triangle">ತ್ರಿಕೋನ</string>
+    <string name="shape_diamond">ವಜ್ರಾಕೃತಿ</string>
+    <string name="shape_star">ನಕ್ಷತ್ರ</string>
+    <string name="paper_plain">ಖಾಲಿ</string>
+    <string name="paper_lines">ಗೆರೆಗಳು</string>
+    <string name="paper_dots">ಚುಕ್ಕೆಗಳು</string>
+    <string name="paper_heading">ಕಾಗದ</string>
+    <string name="picture">ಚಿತ್ರ</string>
+    <string name="drawings">ರೇಖಾಚಿತ್ರಗಳು</string>
+    <string name="new_drawing">ಹೊಸ ರೇಖಾಚಿತ್ರ</string>
+    <string name="duplicate">ನಕಲು ಮಾಡಿ</string>
+    <string name="hint_select">ಆಯ್ಕೆ ಮಾಡಲು ಸುತ್ತಲೂ ಗೆರೆ ಎಳೆಯಿರಿ</string>
+    <string name="custom_colour">ಯಾವುದೇ ಬಣ್ಣ</string>
+    <string name="save_picture">ಚಿತ್ರ ಉಳಿಸಿ</string>
+    <string name="picture_failed">ಈ ಚಿತ್ರವನ್ನು ತೆರೆಯಲಾಗದು</string>
+    <string name="document_failed">ಈ ದಾಖಲೆಯನ್ನು ತೆರೆಯಲಾಗದು</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d ಪುಟ</item>
+        <item quantity="other">%1$d ಪುಟಗಳು</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">ಚಾಲನೆಯಲ್ಲಿದೆ</string>

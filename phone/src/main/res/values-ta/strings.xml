@@ -188,6 +188,33 @@
     <string name="move_pointer">சுட்டியை நகர்த்து</string>
     <string name="ignored">புறக்கணி</string>
     <string name="place">வை</string>
+    <string name="highlighter">ஹைலைட்டர்</string>
+    <string name="select">தேர்ந்தெடு</string>
+    <string name="opacity">ஒளிபுகாமை</string>
+    <string name="filled">நிரப்பியது</string>
+    <string name="erases_heading">அழிப்பது</string>
+    <string name="whole_strokes">முழுக் கோடுகள்</string>
+    <string name="touched_part">தொடும் பகுதி</string>
+    <string name="shape_triangle">முக்கோணம்</string>
+    <string name="shape_diamond">சாய்சதுரம்</string>
+    <string name="shape_star">நட்சத்திரம்</string>
+    <string name="paper_plain">வெற்று</string>
+    <string name="paper_lines">கோடுகள்</string>
+    <string name="paper_dots">புள்ளிகள்</string>
+    <string name="paper_heading">தாள்</string>
+    <string name="picture">படம்</string>
+    <string name="drawings">வரைபடங்கள்</string>
+    <string name="new_drawing">புதிய வரைபடம்</string>
+    <string name="duplicate">நகலெடு</string>
+    <string name="hint_select">தேர்ந்தெடுக்க அதைச் சுற்றி வரையவும்</string>
+    <string name="custom_colour">எந்த நிறமும்</string>
+    <string name="save_picture">படத்தைச் சேமி</string>
+    <string name="picture_failed">இந்தப் படத்தைத் திறக்க முடியவில்லை</string>
+    <string name="document_failed">இந்த ஆவணத்தைத் திறக்க முடியவில்லை</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d பக்கம்</item>
+        <item quantity="other">%1$d பக்கங்கள்</item>
+    </plurals>
 
     <!-- Notifications -->
     <string name="channel_running">இயங்குகிறது</string>
