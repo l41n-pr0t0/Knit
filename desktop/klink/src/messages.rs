@@ -1,3 +1,11 @@
+// SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2018 Simon Redman <simon@ergotech.com>
+// SPDX-FileCopyrightText: 2020 Aniket Kumar <anikketkumar786@gmail.com>
+// SPDX-FileCopyrightText: 2021 Simon Redman <simon@ergotech.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! SMS and contacts, the phone side (Android's `SMSPlugin` and `ContactsPlugin`).
 //!
 //! A computer has no SMS database or address book, so this client keeps both itself:

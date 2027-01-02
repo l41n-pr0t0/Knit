@@ -1,3 +1,10 @@
+// SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2017 Matthijs Tijink <matthijstijink@gmail.com>
+// SPDX-FileCopyrightText: 2018 Nicolas Fella <nicolas.fella@gmx.de>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Media control and system volume, ported by reading (ADR-020).
 //!
 //! - `MprisPlugin`: this computer controls the other device's media players (`mpris`).

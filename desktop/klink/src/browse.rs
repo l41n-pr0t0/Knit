@@ -1,3 +1,9 @@
+// SPDX-FileCopyrightText: 2014 Samoilenko Yuri <kinnalru@gmail.com>
+// SPDX-FileCopyrightText: 2019 Piyush Aggarwal <piyushaggarwal002@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Browse the other device's files from here (ADR-023): the desktop side of the SFTP plugin
 //! (`plugins/sftp/sftpplugin.cpp` and `mounter.cpp`), ported by reading. `browse <device>` asks
 //! the device to start its SFTP server and mounts what it answers with sshfs, using the

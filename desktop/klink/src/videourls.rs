@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2024 TPJ Schikhof <kde@schikhof.eu>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! `helpers/VideoUrlsHelper.kt`, ported by reading: the "continue watching" link of a video
 //! that stopped playing on the other device, with the position it stopped at.
 

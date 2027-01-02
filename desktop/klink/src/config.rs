@@ -1,3 +1,11 @@
+// SPDX-FileCopyrightText: 2015 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2015 Vineet Garg <grg.vineet@gmail.com>
+// SPDX-FileCopyrightText: 2023 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2024 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! This device's identity, key and certificate, and the store of trusted devices.
 //!
 //! Ports `DeviceHelper.initializeDeviceId`, `RsaHelper.initialiseRsaKeys` (EC secp384r1) and

@@ -1,3 +1,14 @@
+// SPDX-FileCopyrightText: 2014 Ahmed I. Khalil <ahmedibrahimkhali@gmail.com>
+// SPDX-FileCopyrightText: 2014 Saikrishna Arcot <saiarcot895@gmail.com>
+// SPDX-FileCopyrightText: 2015 Martin Gräßlin <mgraesslin@kde.org>
+// SPDX-FileCopyrightText: 2018 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2019 Weixuan XIAO <veyx.shaw@gmail.com>
+// SPDX-FileCopyrightText: 2020 Aleix Pol Gonzalez <aleixpol@kde.org>
+// SPDX-FileCopyrightText: 2021 SohnyBohny <sohny.bean@streber24.de>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Remote input on this computer: what KDE Connect desktop's `MousepadPlugin` does with a
 //! `kdeconnect.mousepad.request` (and Android's `MouseReceiverPlugin`), on one of two backends:
 //!

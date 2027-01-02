@@ -64,7 +64,7 @@ The plan: paid features on Play, everything free on GitHub and F-Droid. Checked 
 
 - **GPL:** selling is allowed. The source of the paid features must be open too, and anyone may pass the app on. The KDE Connect ports belong to their authors, so Knit can't become closed source.
 - **No Play Billing Library inside Knit:** its licence is proprietary, and only all the copyright holders, KDE's authors among them, could allow that link. A separate paid "Knit Pro" key app that Knit looks for needs no such library.
-- **Before selling:** copyright notices in the files ported from KDE Connect, and Navya TS's written permission to use the logo commercially.
+- **Before selling:** Navya TS has agreed to the logo's commercial use (2027-01-02); get it in writing. The name needs clearing first: another open-source app called Knit is on F-Droid (`app.getknit.knit`), and KNIT was filed as a US trademark for file backup and sync (serial 90723551).
 - **Play build:** without the in-app updater, with a declaration for All files access, call log and contacts, and a link to the privacy policy in the app.
 - **The maintainer:** Play shows a seller's legal name and full address. See a CA about GST on Google's fee first.
 
