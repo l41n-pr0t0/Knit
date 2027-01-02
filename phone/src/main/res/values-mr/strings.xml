@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">नेम धरण्यासाठी फोन तिरका करा</string>
     <string name="full_screen_on_computer">संगणकावर फुल स्क्रीन</string>
     <string name="end_slideshow">स्लाइड शो संपवा</string>
+    <string name="laser">लेझर</string>
+    <string name="spotlight">स्पॉटलाइट</string>
+    <string name="magnifier">भिंग</string>
+    <string name="go_to_slide">स्लाइडवर जा</string>
+    <string name="slide_keys">पुढे आणि मागे दाबतात</string>
+    <string name="page_keys">पेज की</string>
+    <string name="arrow_keys">बाण की</string>
     <string name="up">वर</string>
     <string name="down">खाली</string>
     <string name="left">डावीकडे</string>

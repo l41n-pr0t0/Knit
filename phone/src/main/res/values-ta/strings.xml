@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">குறிவைக்க மொபைலைச் சாய்க்கவும்</string>
     <string name="full_screen_on_computer">கணினியில் முழுத்திரை</string>
     <string name="end_slideshow">ஸ்லைடு ஷோவை முடி</string>
+    <string name="laser">லேசர்</string>
+    <string name="spotlight">ஒளிவட்டம்</string>
+    <string name="magnifier">உருப்பெருக்கி</string>
+    <string name="go_to_slide">ஸ்லைடுக்குச் செல்</string>
+    <string name="slide_keys">அடுத்து, முந்தைய அழுத்துவது</string>
+    <string name="page_keys">பக்க விசைகள்</string>
+    <string name="arrow_keys">அம்பு விசைகள்</string>
     <string name="up">மேலே</string>
     <string name="down">கீழே</string>
     <string name="left">இடது</string>

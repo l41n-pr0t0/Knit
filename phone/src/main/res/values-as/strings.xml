@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">লক্ষ্য কৰিবলৈ ফ\'নটো হেলনীয়া কৰক</string>
     <string name="full_screen_on_computer">কম্পিউটাৰত সম্পূৰ্ণ স্ক্ৰীন</string>
     <string name="end_slideshow">শ্লাইড শ্ব\' শেষ কৰক</string>
+    <string name="laser">লেজাৰ</string>
+    <string name="spotlight">স্পটলাইট</string>
+    <string name="magnifier">বিবৰ্ধক</string>
+    <string name="go_to_slide">স্লাইডলৈ যাওক</string>
+    <string name="slide_keys">পৰৱৰ্তী আৰু পূৰ্বৱৰ্তীয়ে টিপে</string>
+    <string name="page_keys">পৃষ্ঠা কী</string>
+    <string name="arrow_keys">কাঁড় কী</string>
     <string name="up">ওপৰ</string>
     <string name="down">তল</string>
     <string name="left">বাওঁ</string>

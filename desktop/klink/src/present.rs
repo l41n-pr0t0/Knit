@@ -23,7 +23,7 @@ use klink_protocol::NetworkPacket;
 
 use crate::input;
 use crate::more::{Local, LocalMsg, Out, Plugin, Target, json, word};
-use crate::overlay::{self, Background, Msg, PageAction, Reply, Shape, Tool};
+use crate::overlay::{self, Background, Mark, Msg, PageAction, Reply, Shape, Tool};
 
 pub const PACKET_TYPE_MOUSEPAD_REQUEST: &str = "kdeconnect.mousepad.request";
 pub const PACKET_TYPE_MOUSEPAD_KEYBOARDSTATE: &str = "kdeconnect.mousepad.keyboardstate";
@@ -43,6 +43,7 @@ pub fn plugins() -> Vec<Box<dyn Plugin>> {
         Box::new(RemoteInputReceiver::default()),
         Box::new(PresenterReceiver::default()),
         Box::new(PresenterRemote),
+        Box::new(crate::slides::Slides::default()),
         Box::new(DigitizerReceiver::default()),
         Box::new(DigitizerRemote),
     ]
@@ -195,7 +196,13 @@ impl Plugin for PresenterReceiver {
         self.pos.0 = (self.pos.0 + np.get_double("dx", 0.0) as f32).clamp(0.0, 1.0);
         self.pos.1 = (self.pos.1 + np.get_double("dy", 0.0) as f32 * ratio).clamp(0.0, 1.0);
         self.last = Some(Instant::now());
-        let shown = overlay::send(Msg::Pointer { x: self.pos.0, y: self.pos.1 });
+        // Knit's own fields; KDE Connect sends neither and gets the dot.
+        let mark = match np.get_string("mark", "").as_str() {
+            "spot" => Mark::Spot,
+            "lens" => Mark::Lens((np.get_double("zoom", 2.0) as f32).clamp(1.5, 5.0)),
+            _ => Mark::Dot,
+        };
+        let shown = overlay::send(Msg::Pointer { x: self.pos.0, y: self.pos.1, mark });
         if fresh {
             Out::event(format!(
                 "pointer-shown {device} overlay={}",
@@ -492,13 +499,22 @@ impl Plugin for PresenterRemote {
                 }
             }
             "pointer" => {
-                let (dx, dy) = word(args);
-                let (Ok(dx), Ok(dy)) = (dx.parse::<f64>(), dy.trim().parse::<f64>()) else {
-                    return Some(Err("usage: pointer <device> <dx> <dy>".into()));
+                let mut w = args.split_whitespace();
+                let mut number = || w.next().and_then(|n| n.parse::<f64>().ok());
+                let (Some(dx), Some(dy)) = (number(), number()) else {
+                    return Some(Err("usage: pointer <device> <dx> <dy> [spot | lens <zoom>]".into()));
                 };
+                let mark = w.next();
+                let zoom = w.next().and_then(|n| n.parse::<f64>().ok());
                 let mut np = NetworkPacket::new(PACKET_TYPE_PRESENTER);
                 np.set_double("dx", dx);
                 np.set_double("dy", dy);
+                if let Some(mark) = mark {
+                    np.set_string("mark", mark);
+                }
+                if let Some(zoom) = zoom {
+                    np.set_double("zoom", zoom);
+                }
                 np
             }
             "pointer-stop" => {
@@ -516,7 +532,7 @@ impl Plugin for PresenterRemote {
     fn usage(&self) -> &'static [&'static str] {
         &[
             "present <device> next|previous|start|stop|zoom-in|zoom-out",
-            "pointer <device> <dx> <dy>   (fractions of the screen)",
+            "pointer <device> <dx> <dy> [spot | lens <zoom>]   (fractions of the screen)",
             "pointer-stop <device>",
         ]
     }

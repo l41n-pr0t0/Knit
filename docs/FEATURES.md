@@ -154,23 +154,47 @@ Control a computer that plays films on a TV: a big D-pad with **OK**, plus **Bac
 
 ## Presentation remote
 
-Change slides and point at the screen.
+Change slides and point at the screen. Works with any program that takes the keys: PowerPoint, LibreOffice, Google Slides, Canva, DeckCraft, PDFs.
 
 1. Open your slides on the computer.
 2. Tap **Presentation** on the phone.
 3. Tap the big area for the **next slide**, the smaller button for the **previous** one, or use the volume keys.
-4. Hold the **pointer** button and tilt the phone to aim a laser dot on the screen.
+4. Hold the **pointer** button and tilt the phone to aim.
+
+**What the pointer does**, chosen under the button:
+- **Laser:** a red dot.
+- **Spotlight:** everything but a circle goes dark.
+- **Magnifier:** what is under it, larger. Tap it again for 2×, 3×, 4× or 5×.
+
+**With your slides on the phone**
+- **The number** of the slide and how many there are, and a strip: drag along it and let go on a slide to show it.
+- **The next slide** as a picture, and **your notes** for this one.
+
+| Program | Number and strip | Next one as a picture | Notes |
+|---|---|---|---|
+| LibreOffice Impress | Yes | Yes | Yes |
+| DeckCraft | Yes | Yes | Yes |
+| Okular, for PDFs | Yes | Yes | |
+| LibreOffice Writer | Yes | | |
+| PowerPoint, Google Slides, Canva, Google Docs | | | |
+
+In Okular and Writer, **Next** and **Previous** go by whole pages.
 
 **Also on this screen**
 - A **timer**: Start, Pause and Reset.
-- **Full screen on the computer** starts the slideshow; **End the slideshow** stops it.
+- **Full screen on the computer** starts the slideshow: choose the program, as each has its own keys . In Canva, start it there. **End the slideshow** stops it.
 - Turn the phone sideways: Next fills the right half.
 
 **Settings**
 - *Volume keys change slides* (on by default).
 - *Pointer speed*: Slow, Normal or Fast.
+- *Next and Previous press*: *Page keys*, or *Arrow keys*, which Canva needs.
 
-**Needs:** nothing more: Knit draws the laser dot itself.
+**Needs:** nothing more for the laser and the spotlight. On Linux:
+- The magnifier: Spectacle or grim.
+- LibreOffice: its Python module (`python3-uno` on Debian and Ubuntu, `libreoffice-pyuno` on Fedora), and not its Flatpak or Snap.
+- PDF pictures: `pdftoppm`, from poppler.
+- DeckCraft: its control port, turned on once. Every program on your computer can then control DeckCraft. For the Flatpak: `flatpak override --user --env=DECKCRAFT_CONTROL_PORT=7979 ai.storyteller.deckcraft`, then open it again.
 
 ## Drawing board
 

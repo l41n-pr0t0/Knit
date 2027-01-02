@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">휴대전화를 기울여 조준하세요</string>
     <string name="full_screen_on_computer">컴퓨터에서 전체 화면</string>
     <string name="end_slideshow">슬라이드쇼 종료</string>
+    <string name="laser">레이저</string>
+    <string name="spotlight">스포트라이트</string>
+    <string name="magnifier">돋보기</string>
+    <string name="go_to_slide">슬라이드로 이동</string>
+    <string name="slide_keys">다음과 이전이 누르는 키</string>
+    <string name="page_keys">페이지 키</string>
+    <string name="arrow_keys">화살표 키</string>
     <string name="up">위</string>
     <string name="down">아래</string>
     <string name="left">왼쪽</string>

@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">Наклоняйте телефон, чтобы навести</string>
     <string name="full_screen_on_computer">Во весь экран на компьютере</string>
     <string name="end_slideshow">Завершить показ слайдов</string>
+    <string name="laser">Лазер</string>
+    <string name="spotlight">Прожектор</string>
+    <string name="magnifier">Лупа</string>
+    <string name="go_to_slide">Перейти к слайду</string>
+    <string name="slide_keys">«Далее» и «Назад» нажимают</string>
+    <string name="page_keys">Клавиши страниц</string>
+    <string name="arrow_keys">Стрелки</string>
     <string name="up">Вверх</string>
     <string name="down">Вниз</string>
     <string name="left">Влево</string>

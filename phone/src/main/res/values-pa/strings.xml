@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">ਨਿਸ਼ਾਨਾ ਲਾਉਣ ਲਈ ਫ਼ੋਨ ਝੁਕਾਓ</string>
     <string name="full_screen_on_computer">ਕੰਪਿਊਟਰ \'ਤੇ ਪੂਰੀ ਸਕ੍ਰੀਨ</string>
     <string name="end_slideshow">ਸਲਾਈਡ ਸ਼ੋਅ ਖਤਮ ਕਰੋ</string>
+    <string name="laser">ਲੇਜ਼ਰ</string>
+    <string name="spotlight">ਸਪੌਟਲਾਈਟ</string>
+    <string name="magnifier">ਵੱਡਦਰਸ਼ੀ</string>
+    <string name="go_to_slide">ਸਲਾਈਡ \'ਤੇ ਜਾਓ</string>
+    <string name="slide_keys">ਅਗਲਾ ਅਤੇ ਪਿਛਲਾ ਦਬਾਉਂਦੇ ਹਨ</string>
+    <string name="page_keys">ਪੇਜ ਕੁੰਜੀਆਂ</string>
+    <string name="arrow_keys">ਤੀਰ ਕੁੰਜੀਆਂ</string>
     <string name="up">ਉੱਪਰ</string>
     <string name="down">ਹੇਠਾਂ</string>
     <string name="left">ਖੱਬੇ</string>

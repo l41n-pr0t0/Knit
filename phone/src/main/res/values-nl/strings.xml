@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">Kantel de telefoon om te richten</string>
     <string name="full_screen_on_computer">Volledig scherm op de computer</string>
     <string name="end_slideshow">Diavoorstelling beëindigen</string>
+    <string name="laser">Laser</string>
+    <string name="spotlight">Spotlight</string>
+    <string name="magnifier">Vergrootglas</string>
+    <string name="go_to_slide">Naar dia gaan</string>
+    <string name="slide_keys">Volgende en Vorige drukken op</string>
+    <string name="page_keys">Paginatoetsen</string>
+    <string name="arrow_keys">Pijltoetsen</string>
     <string name="up">Omhoog</string>
     <string name="down">Omlaag</string>
     <string name="left">Links</string>

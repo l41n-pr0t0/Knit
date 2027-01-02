@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">निशाना लगाने के लिए फ़ोन झुकाएँ</string>
     <string name="full_screen_on_computer">कंप्यूटर पर फ़ुल स्क्रीन</string>
     <string name="end_slideshow">स्लाइड शो खत्म करें</string>
+    <string name="laser">लेज़र</string>
+    <string name="spotlight">स्पॉटलाइट</string>
+    <string name="magnifier">आवर्धक</string>
+    <string name="go_to_slide">स्लाइड पर जाएँ</string>
+    <string name="slide_keys">अगला और पिछला दबाते हैं</string>
+    <string name="page_keys">पेज कुंजियाँ</string>
+    <string name="arrow_keys">तीर कुंजियाँ</string>
     <string name="up">ऊपर</string>
     <string name="down">नीचे</string>
     <string name="left">बाएँ</string>

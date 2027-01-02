@@ -1240,3 +1240,15 @@ Sending was unclear: nothing said how far it was, each received file had a notif
 - **Cancel from either side** is `kdeconnect.share.request.cancel`, with the reason if it was a failure (a full disk).
 - **Older devices and KDE Connect** don't announce the new packets and don't get them: they receive everything as before, an interrupted file from its start.
 - Tests: `e2e/transfer.sh` (a batch, cancel each way, a receiver killed in the middle; with `OLD=` an older receiver). On a Galaxy S24 Ultra: progress, cancel, and a file that continued at 84% after Wi-Fi was off, with the same checksum (2027-01-02). Not covered: Bluetooth, the relay, Windows' own notifications.
+
+## ADR-081: Slides on the phone, a spotlight and a magnifier
+
+- **The program with the slides is asked, not guessed.** Counting key presses would be wrong after the first click on the computer. `slides.rs` asks three times a second, and only while a phone's presentation screen is open. A running show comes before an open document.
+- **LibreOffice:** its own interface (UNO), through a short Python script, as there is no other way in without changing its settings. The LibreOffice that runs is asked to listen on a pipe only the user can open; none is ever started. Its built-in remote needs a setting and a PIN, and listens on the network.
+- **DeckCraft:** its control port, which the user turns on. Knit does not, as it opens DeckCraft to every program on the computer. **Okular:** D-Bus.
+- **PowerPoint** has an interface on Windows only, for a later Windows version. **Google Slides and Canva** run in a page, which only the browser button's extension could read.
+- **The strip sends the slide on letting go,** so the audience does not see the ones between. Next stays a key in a show, so animations play; in a document it goes to the next page.
+- **Nothing known, nothing shown:** the phone's screen is then the one from before. An older computer gets no choice of pointer either, as it never answers `watch`.
+- **Spotlight and magnifier** are drawn by the overlay over any program. A spotlight's move draws its two circles again, not the screen. The magnifier enlarges a screenshot from when it came up.
+- **A still hand** kept the pointer silent for half a second, and it went out. The phone now repeats it every 200 ms.
+- Tests: `slides.rs` with a stand-in, and by hand with the real DeckCraft, Okular, Impress and Writer (`live`); `overlay.rs`; `e2e/presenter.sh`; `PresentTest`. On the emulator with DeckCraft: number, strip, notes, pictures, spotlight, magnifier (2027-01-02). Not covered: a real phone's tilt, two screens, Windows, PowerPoint, Google Slides and Canva themselves.

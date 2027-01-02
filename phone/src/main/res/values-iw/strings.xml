@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">יש להטות את הטלפון כדי לכוון</string>
     <string name="full_screen_on_computer">מסך מלא במחשב</string>
     <string name="end_slideshow">סיום המצגת</string>
+    <string name="laser">לייזר</string>
+    <string name="spotlight">זרקור</string>
+    <string name="magnifier">זכוכית מגדלת</string>
+    <string name="go_to_slide">מעבר לשקופית</string>
+    <string name="slide_keys">הבא והקודם לוחצים על</string>
+    <string name="page_keys">מקשי דפדוף</string>
+    <string name="arrow_keys">מקשי חצים</string>
     <string name="up">למעלה</string>
     <string name="down">למטה</string>
     <string name="left">שמאלה</string>

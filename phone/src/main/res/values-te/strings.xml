@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">గురి పెట్టడానికి ఫోన్‌ను పక్కకు వంచండి</string>
     <string name="full_screen_on_computer">కంప్యూటర్‌లో ఫుల్ స్క్రీన్</string>
     <string name="end_slideshow">స్లయిడ్ షోను ముగించండి</string>
+    <string name="laser">లేజర్</string>
+    <string name="spotlight">స్పాట్‌లైట్</string>
+    <string name="magnifier">భూతద్దం</string>
+    <string name="go_to_slide">స్లైడ్‌కు వెళ్లండి</string>
+    <string name="slide_keys">తదుపరి, మునుపటి నొక్కేవి</string>
+    <string name="page_keys">పేజీ కీలు</string>
+    <string name="arrow_keys">బాణం కీలు</string>
     <string name="up">పైకి</string>
     <string name="down">కిందికి</string>
     <string name="left">ఎడమ</string>

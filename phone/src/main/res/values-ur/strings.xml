@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">نشانہ لینے کے لیے فون جھکائیں</string>
     <string name="full_screen_on_computer">کمپیوٹر پر پوری اسکرین</string>
     <string name="end_slideshow">سلائیڈ شو ختم کریں</string>
+    <string name="laser">لیزر</string>
+    <string name="spotlight">اسپاٹ لائٹ</string>
+    <string name="magnifier">عدسہ</string>
+    <string name="go_to_slide">سلائیڈ پر جائیں</string>
+    <string name="slide_keys">اگلا اور پچھلا دباتے ہیں</string>
+    <string name="page_keys">صفحے کی کلیدیں</string>
+    <string name="arrow_keys">تیر کی کلیدیں</string>
     <string name="up">اوپر</string>
     <string name="down">نیچے</string>
     <string name="left">بائیں</string>

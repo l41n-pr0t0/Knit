@@ -4,10 +4,6 @@ import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.widget.Toast
@@ -45,11 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +66,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -80,8 +73,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -94,8 +85,8 @@ class ControlActivity : AppCompatActivity() {
     /** Presentation: the volume keys change slides (Settings › Plugins › Presentation). */
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
         if (mode == "present" && Opt.bool(device, "present_volume_keys", true)) when (keyCode) {
-            android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> { Link.send("present $device next"); return true }
-            android.view.KeyEvent.KEYCODE_VOLUME_UP -> { Link.send("present $device previous"); return true }
+            android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> { Slides.step(device, 1); return true }
+            android.view.KeyEvent.KEYCODE_VOLUME_UP -> { Slides.step(device, -1); return true }
         }
         return super.onKeyDown(keyCode, event)
     }
@@ -243,7 +234,7 @@ private fun Pad(label: String, modifier: Modifier, fontSize: Int = 16, onClick: 
     ) { Text(label, color = Fg, fontSize = fontSize.sp, fontWeight = FontWeight.Medium) }
 }
 
-private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.waitForUp() {
+internal suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.waitForUp() {
     while (awaitPointerEvent().changes.any { it.pressed }) Unit
 }
 
@@ -286,109 +277,6 @@ private fun TypeScreen(id: String, onBack: () -> Unit) {
             Primary(stringResource(R.string.send_to_computer), Modifier.fillMaxWidth(), onClick = ::send)
         }
     }
-}
-
-// ---- presentation ----------------------------------------------------------------------------
-
-@Composable
-private fun PresentScreen(id: String, onBack: () -> Unit) {
-    val context = LocalContext.current
-    val laser = remember { Laser(context, id) }
-    DisposableEffect(Unit) { onDispose { laser.stop() } }
-    // The talk starts when the user says so, not when the screen opens.
-    var running by rememberSaveable { mutableStateOf(false) }
-    var seconds by rememberSaveable { mutableLongStateOf(0L) }
-    LaunchedEffect(running) { while (running) { delay(1000); seconds++ } }
-
-    @Composable
-    fun Timer() = Row(Modifier.padding(start = 8.dp, top = 4.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60), color = Fg, fontFamily = FontFamily.Monospace,
-            fontSize = 40.sp, fontWeight = FontWeight.Medium, letterSpacing = (-1).sp)
-        Spacer(Modifier.size(12.dp))
-        Text(if (running) stringResource(R.string.pause) else if (seconds == 0L) stringResource(R.string.start) else stringResource(R.string.resume), color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { running = !running }.padding(8.dp))
-        Text(stringResource(R.string.reset), color = Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { seconds = 0; running = false }.padding(8.dp))
-    }
-
-    @Composable
-    fun Next(modifier: Modifier) = Box(
-        modifier.clip(RoundedCornerShape(28.dp)).background(Fg).describe(stringResource(R.string.next_slide)).clickable { Link.send("present $id next") },
-        contentAlignment = Alignment.Center,
-    ) { Glyph(Icons.NEXT, Bg, 56.dp) }
-
-    @Composable
-    fun Small(modifier: Modifier) = Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(
-            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(Surface).border(1.dp, Line, RoundedCornerShape(24.dp))
-                .describe(stringResource(R.string.previous_slide)).clickable { Link.send("present $id previous") },
-            contentAlignment = Alignment.Center,
-        ) { Glyph(Icons.PREVIOUS, Fg, 32.dp) }
-        Column(
-            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(Accent.copy(alpha = 0.08f))
-                .border(1.5.dp, Accent, RoundedCornerShape(24.dp)).describe(stringResource(R.string.hold_to_point))
-                // finally: a cancelled gesture (finger slid off, screen left) still stops the laser.
-                .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(); laser.start(); try { waitForUp() } finally { laser.stop() } } },
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
-        ) {
-            Glyph(Icons.POINTER, Accent, 26.dp)
-            Text(stringResource(R.string.tilt_to_aim), color = Muted, fontSize = 12.sp)
-        }
-    }
-
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > maxHeight
-        Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
-            TopBar(stringResource(R.string.presentation), onBack) {
-                IconButton(Icons.FULLSCREEN, stringResource(R.string.full_screen_on_computer), { Link.send("present $id start") })
-                IconButton(Icons.STOP, stringResource(R.string.end_slideshow), { Link.send("present $id stop") })
-            }
-            if (wide) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) { Timer(); Small(Modifier.weight(1f)) }
-                Next(Modifier.weight(1f).fillMaxHeight())
-            } else {
-                Timer()
-                Next(Modifier.weight(1f).fillMaxWidth())
-                Small(Modifier.padding(top = 10.dp).height(120.dp))
-            }
-        }
-    }
-}
-
-/** While held, the phone's turning moves a pointer on the computer's screen. */
-private class Laser(context: Context, private val id: String) : SensorEventListener {
-    private val sensors = context.getSystemService(SensorManager::class.java)
-    private var last = 0L
-    private var on = false
-
-    fun start() {
-        val gyro = sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE) ?: return
-        on = true; last = 0L
-        sensors.registerListener(this, gyro, SensorManager.SENSOR_DELAY_GAME)
-    }
-
-    fun stop() {
-        if (!on) return
-        on = false
-        sensors.unregisterListener(this)
-        Link.send("pointer-stop $id")
-    }
-
-    override fun onSensorChanged(e: SensorEvent) {
-        // A reading delivered after stop() would show the pointer again on the computer.
-        if (!on) return
-        if (last != 0L) {
-            val dt = (e.timestamp - last) / 1e9f
-            // Turning left/right (z) and tilting up/down (x), as fractions of the screen; 0.6 rad crosses it.
-            val dx = -e.values[2] * dt / 0.6f * Opt.laserFactor(id)
-            val dy = -e.values[0] * dt / 0.6f * Opt.laserFactor(id)
-            if (abs(dx) + abs(dy) > 0.0005f) Link.send("pointer $id ${num(dx)} ${num(dy)}")
-        }
-        last = e.timestamp
-    }
-
-    override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 }
 
 // ---- TV remote -------------------------------------------------------------------------------

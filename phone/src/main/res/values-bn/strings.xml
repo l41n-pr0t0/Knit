@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">তাক করতে ফোন কাত করুন</string>
     <string name="full_screen_on_computer">কম্পিউটারে ফুল স্ক্রিন</string>
     <string name="end_slideshow">স্লাইড শো শেষ করুন</string>
+    <string name="laser">লেজার</string>
+    <string name="spotlight">স্পটলাইট</string>
+    <string name="magnifier">বিবর্ধক</string>
+    <string name="go_to_slide">স্লাইডে যান</string>
+    <string name="slide_keys">পরবর্তী ও পূর্ববর্তী চাপে</string>
+    <string name="page_keys">পেজ কী</string>
+    <string name="arrow_keys">তীর কী</string>
     <string name="up">উপরে</string>
     <string name="down">নিচে</string>
     <string name="left">বামে</string>

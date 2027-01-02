@@ -112,6 +112,7 @@ fun FeatureSettingsPage(device: String, key: String, onBack: () -> Unit) {
             "presentation" -> {
                 Switch(device, stringResource(R.string.volume_changes_slides), "present_volume_keys", true)
                 Choice(device, stringResource(R.string.pointer_speed), "laser_speed", Opt.SPEEDS.map { stringResource(it) }, 1)
+                Choice(device, stringResource(R.string.slide_keys), "slide_keys", listOf(stringResource(R.string.page_keys), stringResource(R.string.arrow_keys)), 0)
             }
             "drawing" -> {
                 val draw = remember { context.getSharedPreferences("draw-$device", Context.MODE_PRIVATE) }
