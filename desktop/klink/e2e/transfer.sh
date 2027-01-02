@@ -95,6 +95,8 @@ expect a "^transfer-end $B out waiting 2 " 20
 had=$(find "$WORK/b.dl" -name '.knit-*' -printf '%s')
 start 4 b "${OLD:-$BIN}" --peer "$PEER"
 expect a "^transfer-end $B out done 2 " 40
+# The last of it is still on its way when the sender is done.
+[ -n "$OLD" ] || expect b "^transfer-end $A in done 2 " 20
 # 0.5 and older leave the half file under its own name.
 whole="$WORK/b.dl/big.bin"; [ -z "$OLD" ] || whole="$WORK/b.dl/big (1).bin"
 cmp "$WORK/big.bin" "$whole" || fail "the file differs"
