@@ -131,6 +131,8 @@
     <string name="spotlight">સ્પોટલાઇટ</string>
     <string name="magnifier">બિલોરી કાચ</string>
     <string name="go_to_slide">સ્લાઇડ પર જાઓ</string>
+    <string name="choose_slides">સ્લાઇડ પસંદ કરો</string>
+    <string name="no_slides">ડાઉનલોડ્સમાં પ્રેઝન્ટેશન અથવા PDF મૂકો</string>
     <string name="slide_keys">આગળ અને પાછળ દબાવે છે</string>
     <string name="page_keys">પેજ કી</string>
     <string name="arrow_keys">તીર કી</string>

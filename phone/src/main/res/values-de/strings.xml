@@ -131,6 +131,8 @@
     <string name="spotlight">Scheinwerfer</string>
     <string name="magnifier">Lupe</string>
     <string name="go_to_slide">Zu Folie gehen</string>
+    <string name="choose_slides">Folien auswählen</string>
+    <string name="no_slides">Lege eine Präsentation oder PDF in „Downloads“</string>
     <string name="slide_keys">Weiter und Zurück drücken</string>
     <string name="page_keys">Bildtasten</string>
     <string name="arrow_keys">Pfeiltasten</string>

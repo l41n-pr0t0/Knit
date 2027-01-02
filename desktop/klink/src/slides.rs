@@ -3,25 +3,30 @@
 //! LibreOffice (Impress and Writer) tells it through its own interface (`slides_lo.py`), Okular
 //! over D-Bus, and DeckCraft over its control port: JSON lines on 127.0.0.1, which it opens when
 //! started with `DECKCRAFT_CONTROL_PORT=7979`. Nothing is asked until a phone's presentation
-//! screen is open (`watch`), and with other programs the phone shows nothing new.
+//! screen is open (`watch`). Any other program is followed through its file (`deckfile.rs`).
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::path::PathBuf;
 use std::process::Child;
+use std::sync::atomic::Ordering;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use klink_protocol::NetworkPacket;
 use serde_json::{Value, json};
 
+use crate::deckfile::{self, Opened, READING};
 use crate::more::{Local, LocalMsg, Out, Plugin, Target};
 
-/// Phone to computer: `action` watch, unwatch, go or picture, the last two with `slide` (from 1).
+/// Phone to computer: `action` watch, unwatch, files, or with `slide`: go and picture (from 1),
+/// step (1 or -1) and open (which of the files, from 0).
 pub const REQUEST: &str = "kdeconnect.klink.slides.request";
 /// Computer to phone: `slide` of `count` (0: nothing is open), `title`, `notes`, `next` (0: the last
-/// one), and `pages` for a document, which has no show; or `picture`, a slide's number, with a PNG of it as payload.
+/// one), and `pages` for a document, which has no show; or `files`, names to choose from as
+/// JSON; or `picture`, a slide's number, with a PNG of it as payload.
 pub const SLIDES: &str = "kdeconnect.klink.slides";
 
 const PORT: u16 = 7979;
@@ -34,30 +39,34 @@ const MAX_REPLY: u64 = 32 << 20;
 
 #[derive(Debug, PartialEq)]
 enum Ask {
+    /// Next (1) or previous (-1) was pressed; the key itself went its own way.
+    Step(i32),
     Go(usize),
     Picture(usize),
 }
 
 #[derive(Debug, Default, Clone, PartialEq)]
-struct Place {
-    slide: usize,
-    count: usize,
-    next: usize,
-    pages: bool,
-    title: String,
-    notes: String,
+pub struct Place {
+    pub slide: usize,
+    pub count: usize,
+    pub next: usize,
+    pub pages: bool,
+    pub title: String,
+    pub notes: String,
 }
 
 /// A slide or page (from 0), after how likely it is the one people look at: a running show, then
 /// the document in front, then any.
-type At = (u8, usize);
+pub type At = (u8, usize);
 
 /// What can show slides or pages. `None` when it was closed or does not answer.
-trait Program: Send {
+pub trait Program: Send {
     fn at(&mut self) -> Option<Option<At>>;
     fn place(&mut self, at: At) -> Option<Place>;
     fn go(&mut self, n: usize) -> Option<()>;
     fn picture(&mut self, n: usize) -> Option<Vec<u8>>;
+    /// For one that cannot tell by itself.
+    fn step(&mut self, _by: i32) {}
 }
 
 enum News {
@@ -98,7 +107,7 @@ impl Deck {
     fn libreoffice() -> Option<Deck> {
         use std::process::{Command, Stdio};
         let running = Command::new("pgrep").args(["-x", "soffice.bin"]).stdout(Stdio::null()).status();
-        if !running.is_ok_and(|s| s.success()) {
+        if READING.load(Ordering::Relaxed) || !running.is_ok_and(|s| s.success()) {
             return None;
         }
         let mut script = Command::new("python3")
@@ -207,13 +216,8 @@ impl Program for Okular {
     }
     fn picture(&mut self, n: usize) -> Option<Vec<u8>> {
         let file: String = self.ask("currentDocument", &())?;
-        let n = n.to_string();
         // Fails for what is not a PDF, and is then left out.
-        let out = std::process::Command::new("pdftoppm")
-            .args(["-png", "-scale-to", "720", "-f", &n, "-l", &n, "--", &file])
-            .output()
-            .ok()?;
-        (out.status.success() && !out.stdout.is_empty()).then_some(out.stdout)
+        deckfile::page_png(file.as_ref(), n)
     }
 }
 
@@ -233,14 +237,14 @@ fn place(doc: &Value, at: usize) -> Option<Place> {
 }
 
 /// Follows the slides until the phone stops watching, which closes [asks]. [open] tries one of the
-/// three programs.
+/// ways to them: three programs that answer, then the file itself.
 fn watch(
     open: &dyn Fn(usize) -> Option<Box<dyn Program>>,
     device: &str,
     asks: &Receiver<Ask>,
     news: &dyn Fn(News) -> bool,
 ) {
-    let (mut programs, mut tried, mut pictures) = ([None, None, None], None::<Instant>, 0);
+    let (mut programs, mut tried, mut pictures) = ([None, None, None, None], None::<Instant>, 0);
     let mut told = Place::default();
     // Told even without slides: the phone then knows that this computer has the rest of it too.
     let mut greeted = false;
@@ -262,6 +266,7 @@ fn watch(
         if let Some(program) = now.and_then(|(_, i)| programs[i].as_mut()) {
             match ask {
                 // One that fails is noticed below.
+                Some(Ask::Step(by)) => program.step(by),
                 Some(Ask::Go(n)) => {
                     program.go(n.clamp(1, told.count));
                 }
@@ -283,7 +288,7 @@ fn watch(
         let mut best = None;
         for (i, program) in programs.iter_mut().enumerate() {
             match program.as_mut().map(|p| p.at()) {
-                Some(Some(Some(at))) => best = Some(best.map_or((at, i), |b: (At, usize)| b.min((at, i)))),
+                Some(Some(Some(at))) => best = Some(best.map_or((at, i), |b: (At, usize)| if (at.0, i) < (b.0.0, b.1) { (at, i) } else { b })),
                 Some(None) => *program = None,
                 _ => {}
             }
@@ -309,6 +314,9 @@ pub struct Slides {
     local: Option<Local>,
     /// By device; dropping one ends its thread.
     watching: HashMap<String, Sender<Ask>>,
+    /// The file picked on a phone, in place of the one a program has open.
+    chosen: Arc<Mutex<Option<PathBuf>>>,
+    offered: Vec<PathBuf>,
 }
 
 impl Plugin for Slides {
@@ -352,6 +360,7 @@ impl Plugin for Slides {
                 self.watching.insert(device.into(), tx);
                 let device = device.to_string();
                 let port = std::env::var("DECKCRAFT_CONTROL_PORT").ok().and_then(|p| p.parse().ok());
+                let chosen = self.chosen.clone();
                 #[cfg(target_os = "linux")]
                 let runtime = tokio::runtime::Handle::current();
                 std::thread::spawn(move || {
@@ -361,6 +370,7 @@ impl Plugin for Slides {
                             1 => Box::new(Deck::libreoffice()?),
                             #[cfg(target_os = "linux")]
                             2 => Box::new(Okular::open(&runtime)?),
+                            3 => Box::new(Opened::open(&chosen)?),
                             _ => return None,
                         })
                     };
@@ -372,6 +382,21 @@ impl Plugin for Slides {
                 self.watching.remove(device);
                 return Out::default();
             }
+            "files" => {
+                self.offered = deckfile::files();
+                let names: Vec<_> =
+                    self.offered.iter().filter_map(|p| Some(p.file_name()?.to_string_lossy())).collect();
+                let mut np = NetworkPacket::new(SLIDES);
+                np.set_string("files", &json!(names).to_string());
+                return Out::send(np);
+            }
+            "open" => {
+                if let Some(path) = self.offered.get(slide) {
+                    *self.chosen.lock().unwrap() = Some(path.clone());
+                }
+                return Out::default();
+            }
+            "step" => Ask::Step(np.get_int("slide", 0).signum()),
             "go" => Ask::Go(slide),
             "picture" => Ask::Picture(slide),
             _ => return Out::default(),

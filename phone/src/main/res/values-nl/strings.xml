@@ -131,6 +131,8 @@
     <string name="spotlight">Spotlight</string>
     <string name="magnifier">Vergrootglas</string>
     <string name="go_to_slide">Naar dia gaan</string>
+    <string name="choose_slides">Dia\'s kiezen</string>
+    <string name="no_slides">Zet een presentatie of pdf in Downloads</string>
     <string name="slide_keys">Volgende en Vorige drukken op</string>
     <string name="page_keys">Paginatoetsen</string>
     <string name="arrow_keys">Pijltoetsen</string>

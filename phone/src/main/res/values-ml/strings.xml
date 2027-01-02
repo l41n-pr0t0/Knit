@@ -131,6 +131,8 @@
     <string name="spotlight">സ്പോട്ട്‌ലൈറ്റ്</string>
     <string name="magnifier">ഭൂതക്കണ്ണാടി</string>
     <string name="go_to_slide">സ്ലൈഡിലേക്ക് പോകുക</string>
+    <string name="choose_slides">സ്ലൈഡുകൾ തിരഞ്ഞെടുക്കുക</string>
+    <string name="no_slides">ഡൗൺലോഡുകളിൽ ഒരു അവതരണമോ PDF-ഓ ഇടുക</string>
     <string name="slide_keys">അടുത്തതും മുമ്പത്തേതും അമർത്തുന്നത്</string>
     <string name="page_keys">പേജ് കീകൾ</string>
     <string name="arrow_keys">അമ്പടയാള കീകൾ</string>

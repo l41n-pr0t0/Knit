@@ -858,7 +858,7 @@ const POINTER_TIMEOUT: Duration = Duration::from_millis(500);
 
 /// A screenshot of the primary monitor (what the overlay covers), as PNG whatever the file's name.
 #[cfg(windows)]
-fn screenshot(path: &std::path::Path) -> Result<(), String> {
+pub fn screenshot(path: &std::path::Path) -> Result<(), String> {
     let (w, h, rgba) = klink_win::screen::capture()?;
     let size = tiny_skia::IntSize::from_wh(w, h).ok_or("no screen")?;
     let shot = Pixmap::from_vec(rgba, size).ok_or("the screenshot failed")?;
@@ -867,7 +867,7 @@ fn screenshot(path: &std::path::Path) -> Result<(), String> {
 
 /// A screenshot of the whole desktop (what the overlay covers), with KDE's Spectacle, else grim.
 #[cfg(not(windows))]
-fn screenshot(path: &std::path::Path) -> Result<(), String> {
+pub fn screenshot(path: &std::path::Path) -> Result<(), String> {
     let _ = std::fs::remove_file(path);
     let spectacle = std::process::Command::new("spectacle").args(["-b", "-n", "-f", "-o"]).arg(path).output();
     if !path.exists() {

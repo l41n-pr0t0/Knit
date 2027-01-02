@@ -131,6 +131,8 @@
     <string name="spotlight">זרקור</string>
     <string name="magnifier">זכוכית מגדלת</string>
     <string name="go_to_slide">מעבר לשקופית</string>
+    <string name="choose_slides">בחירת שקופיות</string>
+    <string name="no_slides">יש לשים מצגת או PDF בתיקיית ההורדות</string>
     <string name="slide_keys">הבא והקודם לוחצים על</string>
     <string name="page_keys">מקשי דפדוף</string>
     <string name="arrow_keys">מקשי חצים</string>

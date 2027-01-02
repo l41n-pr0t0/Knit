@@ -131,6 +131,8 @@
     <string name="spotlight">ਸਪੌਟਲਾਈਟ</string>
     <string name="magnifier">ਵੱਡਦਰਸ਼ੀ</string>
     <string name="go_to_slide">ਸਲਾਈਡ \'ਤੇ ਜਾਓ</string>
+    <string name="choose_slides">ਸਲਾਈਡਾਂ ਚੁਣੋ</string>
+    <string name="no_slides">ਡਾਊਨਲੋਡ ਵਿੱਚ ਕੋਈ ਪੇਸ਼ਕਾਰੀ ਜਾਂ PDF ਰੱਖੋ</string>
     <string name="slide_keys">ਅਗਲਾ ਅਤੇ ਪਿਛਲਾ ਦਬਾਉਂਦੇ ਹਨ</string>
     <string name="page_keys">ਪੇਜ ਕੁੰਜੀਆਂ</string>
     <string name="arrow_keys">ਤੀਰ ਕੁੰਜੀਆਂ</string>

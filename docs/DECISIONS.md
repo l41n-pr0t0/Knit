@@ -1252,3 +1252,15 @@ Sending was unclear: nothing said how far it was, each received file had a notif
 - **Spotlight and magnifier** are drawn by the overlay over any program. A spotlight's move draws its two circles again, not the screen. The magnifier enlarges a screenshot from when it came up.
 - **A still hand** kept the pointer silent for half a second, and it went out. The phone now repeats it every 200 ms.
 - Tests: `slides.rs` with a stand-in, and by hand with the real DeckCraft, Okular, Impress and Writer (`live`); `overlay.rs`; `e2e/presenter.sh`; `PresentTest`. On the emulator with DeckCraft: number, strip, notes, pictures, spotlight, magnifier (2027-01-02). Not covered: a real phone's tilt, two screens, Windows, PowerPoint, Google Slides and Canva themselves.
+
+## ADR-084: Slides of any program, from its file
+
+ADR-081 showed the number, the strip and the notes only for programs that answer. In all others they were missing, without a word, even in DeckCraft as it is installed.
+
+- **The file tells what the slides are** (`deckfile.rs`): the newest presentation, else PDF, that a program of this user was started with or holds open. Our own LibreOffice, with its own profile, turns a copy into a PDF and its notes. Kept in the runtime folder, the last file only.
+- **The screen tells where the show is:** the window in front is compared with every slide as 32 x 18 colours, every 3 seconds and after each press. Nothing of it is kept or sent. Without a match, presses are counted.
+- **Going to a slide** types its number and Enter, only while a slide is seen on the screen, as it would be typed into any other window. What the program did not do is done with Page Down and Page Up.
+- **Slides in a browser** have no file here, so the phone offers the newest ones in Downloads, Documents and Desktop.
+- Programs that answer (LibreOffice, Okular, DeckCraft's port) still come first, as they know exactly. Nothing depends on them.
+- shortcut: 300 slides at most, and finding the open file is for Linux only.
+- Tests: `deckfile.rs`. On a Galaxy S24 Ultra with a deck open in DeckCraft, and with a stand-in slide show in Chrome, with and without number keys: next, previous, the strip, and a change on the computer.

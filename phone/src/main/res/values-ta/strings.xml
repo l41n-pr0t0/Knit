@@ -131,6 +131,8 @@
     <string name="spotlight">ஒளிவட்டம்</string>
     <string name="magnifier">உருப்பெருக்கி</string>
     <string name="go_to_slide">ஸ்லைடுக்குச் செல்</string>
+    <string name="choose_slides">ஸ்லைடுகளைத் தேர்ந்தெடு</string>
+    <string name="no_slides">பதிவிறக்கங்களில் ஒரு விளக்கக்காட்சி அல்லது PDF வைக்கவும்</string>
     <string name="slide_keys">அடுத்து, முந்தைய அழுத்துவது</string>
     <string name="page_keys">பக்க விசைகள்</string>
     <string name="arrow_keys">அம்பு விசைகள்</string>

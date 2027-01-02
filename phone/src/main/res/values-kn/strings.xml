@@ -131,6 +131,8 @@
     <string name="spotlight">ಸ್ಪಾಟ್‌ಲೈಟ್</string>
     <string name="magnifier">ಭೂತಗನ್ನಡಿ</string>
     <string name="go_to_slide">ಸ್ಲೈಡ್‌ಗೆ ಹೋಗಿ</string>
+    <string name="choose_slides">ಸ್ಲೈಡ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="no_slides">ಡೌನ್‌ಲೋಡ್‌ಗಳಲ್ಲಿ ಪ್ರಸ್ತುತಿ ಅಥವಾ PDF ಇರಿಸಿ</string>
     <string name="slide_keys">ಮುಂದೆ ಮತ್ತು ಹಿಂದೆ ಒತ್ತುವುದು</string>
     <string name="page_keys">ಪುಟ ಕೀಗಳು</string>
     <string name="arrow_keys">ಬಾಣದ ಕೀಗಳು</string>

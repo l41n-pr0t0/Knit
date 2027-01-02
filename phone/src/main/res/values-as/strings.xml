@@ -131,6 +131,8 @@
     <string name="spotlight">স্পটলাইট</string>
     <string name="magnifier">বিবৰ্ধক</string>
     <string name="go_to_slide">স্লাইডলৈ যাওক</string>
+    <string name="choose_slides">স্লাইড বাছক</string>
+    <string name="no_slides">ডাউনল’ডছত এটা উপস্থাপন বা PDF ৰাখক</string>
     <string name="slide_keys">পৰৱৰ্তী আৰু পূৰ্বৱৰ্তীয়ে টিপে</string>
     <string name="page_keys">পৃষ্ঠা কী</string>
     <string name="arrow_keys">কাঁড় কী</string>

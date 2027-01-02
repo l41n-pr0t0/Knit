@@ -131,6 +131,8 @@
     <string name="spotlight">スポットライト</string>
     <string name="magnifier">拡大鏡</string>
     <string name="go_to_slide">スライドへ移動</string>
+    <string name="choose_slides">スライドを選ぶ</string>
+    <string name="no_slides">ダウンロードにプレゼンテーションか PDF を入れてください</string>
     <string name="slide_keys">「次へ」「前へ」で押すキー</string>
     <string name="page_keys">ページキー</string>
     <string name="arrow_keys">矢印キー</string>

@@ -131,6 +131,8 @@
     <string name="spotlight">स्पॉटलाइट</string>
     <string name="magnifier">आवर्धक</string>
     <string name="go_to_slide">स्लाइड पर जाएँ</string>
+    <string name="choose_slides">स्लाइड चुनें</string>
+    <string name="no_slides">डाउनलोड में कोई प्रेज़ेंटेशन या PDF रखें</string>
     <string name="slide_keys">अगला और पिछला दबाते हैं</string>
     <string name="page_keys">पेज कुंजियाँ</string>
     <string name="arrow_keys">तीर कुंजियाँ</string>

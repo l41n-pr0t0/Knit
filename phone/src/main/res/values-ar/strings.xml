@@ -131,6 +131,8 @@
     <string name="spotlight">بقعة ضوء</string>
     <string name="magnifier">مكبّر</string>
     <string name="go_to_slide">الانتقال إلى شريحة</string>
+    <string name="choose_slides">اختر الشرائح</string>
+    <string name="no_slides">ضع عرضًا تقديميًا أو PDF في مجلد التنزيلات</string>
     <string name="slide_keys">التالي والسابق يضغطان</string>
     <string name="page_keys">مفتاحي الصفحة</string>
     <string name="arrow_keys">مفتاحي الأسهم</string>

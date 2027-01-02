@@ -131,6 +131,8 @@
     <string name="spotlight">Riflettore</string>
     <string name="magnifier">Lente</string>
     <string name="go_to_slide">Vai alla diapositiva</string>
+    <string name="choose_slides">Scegli le diapositive</string>
+    <string name="no_slides">Metti una presentazione o un PDF in Download</string>
     <string name="slide_keys">Avanti e Indietro premono</string>
     <string name="page_keys">Tasti pagina</string>
     <string name="arrow_keys">Tasti freccia</string>

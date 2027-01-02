@@ -131,6 +131,8 @@
     <string name="spotlight">Lampu sorot</string>
     <string name="magnifier">Kaca pembesar</string>
     <string name="go_to_slide">Buka slide</string>
+    <string name="choose_slides">Pilih slide</string>
+    <string name="no_slides">Taruh presentasi atau PDF di Unduhan</string>
     <string name="slide_keys">Berikutnya dan Sebelumnya menekan</string>
     <string name="page_keys">Tombol halaman</string>
     <string name="arrow_keys">Tombol panah</string>

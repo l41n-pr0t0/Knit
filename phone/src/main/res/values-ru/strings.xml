@@ -131,6 +131,8 @@
     <string name="spotlight">Прожектор</string>
     <string name="magnifier">Лупа</string>
     <string name="go_to_slide">Перейти к слайду</string>
+    <string name="choose_slides">Выбрать слайды</string>
+    <string name="no_slides">Поместите презентацию или PDF в «Загрузки»</string>
     <string name="slide_keys">«Далее» и «Назад» нажимают</string>
     <string name="page_keys">Клавиши страниц</string>
     <string name="arrow_keys">Стрелки</string>

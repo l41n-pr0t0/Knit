@@ -11,6 +11,7 @@ pub mod clips;
 pub mod config;
 pub mod control;
 pub mod core;
+pub mod deckfile;
 pub mod deskphone;
 pub mod discovery;
 pub mod failure;

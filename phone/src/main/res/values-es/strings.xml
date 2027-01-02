@@ -131,6 +131,8 @@
     <string name="spotlight">Foco</string>
     <string name="magnifier">Lupa</string>
     <string name="go_to_slide">Ir a la diapositiva</string>
+    <string name="choose_slides">Elegir diapositivas</string>
+    <string name="no_slides">Pon una presentación o un PDF en Descargas</string>
     <string name="slide_keys">Siguiente y Anterior pulsan</string>
     <string name="page_keys">Teclas de página</string>
     <string name="arrow_keys">Teclas de flecha</string>

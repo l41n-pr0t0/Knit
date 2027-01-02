@@ -131,6 +131,8 @@
     <string name="spotlight">స్పాట్‌లైట్</string>
     <string name="magnifier">భూతద్దం</string>
     <string name="go_to_slide">స్లైడ్‌కు వెళ్లండి</string>
+    <string name="choose_slides">స్లైడ్‌లను ఎంచుకోండి</string>
+    <string name="no_slides">డౌన్‌లోడ్‌లలో ప్రెజెంటేషన్ లేదా PDF ఉంచండి</string>
     <string name="slide_keys">తదుపరి, మునుపటి నొక్కేవి</string>
     <string name="page_keys">పేజీ కీలు</string>
     <string name="arrow_keys">బాణం కీలు</string>

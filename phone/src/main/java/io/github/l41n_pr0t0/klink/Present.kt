@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
@@ -80,9 +81,17 @@ object Slides {
     /** Pictures of the slides that came so far, by number. */
     val pictures = MutableStateFlow<Map<Int, ImageBitmap>>(emptyMap())
 
-    fun reset() { place.value = null; pictures.value = emptyMap() }
+    /** What the computer offers to choose from; `null` until asked. */
+    val files = MutableStateFlow<List<String>?>(null)
+
+    fun reset() { place.value = null; pictures.value = emptyMap(); files.value = null }
 
     fun onLine(line: String) {
+        if (line.startsWith("slide-files ")) {
+            val names = runCatching { JSONArray(line.split(' ', limit = 3)[2]) }.getOrNull() ?: return
+            files.value = List(names.length()) { names.optString(it) }
+            return
+        }
         parseSlides(line)?.let {
             if (it.count != place.value?.count) pictures.value = emptyMap()
             place.value = it
@@ -103,6 +112,7 @@ object Slides {
             Opt.int(id, "slide_keys", 0) == 1 -> Link.send("key $id ${if (by > 0) "right" else "left"}")
             else -> Link.send("present $id ${if (by > 0) "next" else "previous"}")
         }
+        if (at == null && place.value != null) Link.send("slides $id step $by")
     }
 
     fun go(id: String, slide: Int) { Link.send("slides $id go $slide") }
@@ -153,6 +163,10 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
     var mark by remember { mutableIntStateOf(Opt.int(id, "point_mark", 0).coerceIn(0, 2)) }
     var zoom by remember { mutableIntStateOf(Opt.int(id, "lens_zoom", 2).coerceIn(2, 5)) }
 
+    val files by Slides.files.collectAsState()
+    var choosing by remember { mutableStateOf(false) }
+    val choose = { Slides.files.value = null; Link.send("slides $id files"); choosing = true }
+
     @Composable
     fun Timer() = Row(Modifier.padding(start = 8.dp, top = 4.dp, bottom = if (open == null) 16.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60), color = Fg, fontFamily = FontFamily.Monospace,
@@ -172,6 +186,14 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
     /** Drag to a slide, let go to show it. */
     @Composable
     fun Strip() {
+        if (place != null && open == null) {
+            Box(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(16.dp)).background(Surface).clickable { choose() }.padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+                ) { Glyph(Icons.FILE, Muted, 20.dp); Text(stringResource(R.string.choose_slides), color = Fg, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+            }
+        }
         val at = open?.takeIf { it.count > 1 } ?: return
         Slider(
             (dragged ?: at.slide).toFloat(), { dragged = it.roundToInt() },
@@ -258,6 +280,15 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
         val wide = maxWidth > maxHeight
         Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 20.dp)) {
             TopBar(stringResource(R.string.presentation), onBack) {
+                Box {
+                    if (open != null) IconButton(Icons.FILE, stringResource(R.string.choose_slides), { choose() })
+                    DropdownMenu(choosing && files != null, { choosing = false }, containerColor = Raised) {
+                        files.orEmpty().forEachIndexed { i, name ->
+                            DropdownMenuItem({ Text(name, color = Fg, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) }, { choosing = false; Link.send("slides $id open $i") })
+                        }
+                        if (files?.isEmpty() == true) DropdownMenuItem({ Text(stringResource(R.string.no_slides), color = Muted) }, { choosing = false })
+                    }
+                }
                 Box {
                     var menu by remember { mutableStateOf(false) }
                     IconButton(Icons.FULLSCREEN, stringResource(R.string.full_screen_on_computer), { menu = true })

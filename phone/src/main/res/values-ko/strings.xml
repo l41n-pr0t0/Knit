@@ -131,6 +131,8 @@
     <string name="spotlight">스포트라이트</string>
     <string name="magnifier">돋보기</string>
     <string name="go_to_slide">슬라이드로 이동</string>
+    <string name="choose_slides">슬라이드 선택</string>
+    <string name="no_slides">다운로드 폴더에 프레젠테이션이나 PDF를 넣으세요</string>
     <string name="slide_keys">다음과 이전이 누르는 키</string>
     <string name="page_keys">페이지 키</string>
     <string name="arrow_keys">화살표 키</string>

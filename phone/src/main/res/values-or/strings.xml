@@ -131,6 +131,8 @@
     <string name="spotlight">ସ୍ପଟଲାଇଟ</string>
     <string name="magnifier">ବର୍ଦ୍ଧକ କାଚ</string>
     <string name="go_to_slide">ସ୍ଲାଇଡକୁ ଯାଆନ୍ତୁ</string>
+    <string name="choose_slides">ସ୍ଲାଇଡ ବାଛନ୍ତୁ</string>
+    <string name="no_slides">ଡାଉନଲୋଡରେ ଏକ ଉପସ୍ଥାପନା କିମ୍ବା PDF ରଖନ୍ତୁ</string>
     <string name="slide_keys">ପରବର୍ତ୍ତୀ ଓ ପୂର୍ବବର୍ତ୍ତୀ ଦବାଏ</string>
     <string name="page_keys">ପୃଷ୍ଠା କୀ</string>
     <string name="arrow_keys">ତୀର କୀ</string>

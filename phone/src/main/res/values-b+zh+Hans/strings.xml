@@ -131,6 +131,8 @@
     <string name="spotlight">聚光灯</string>
     <string name="magnifier">放大镜</string>
     <string name="go_to_slide">转到幻灯片</string>
+    <string name="choose_slides">选择幻灯片</string>
+    <string name="no_slides">请将演示文稿或 PDF 放入“下载”文件夹</string>
     <string name="slide_keys">“下一张”和“上一张”按下</string>
     <string name="page_keys">翻页键</string>
     <string name="arrow_keys">方向键</string>

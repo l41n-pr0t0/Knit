@@ -131,6 +131,8 @@
     <string name="spotlight">Projecteur</string>
     <string name="magnifier">Loupe</string>
     <string name="go_to_slide">Aller à la diapositive</string>
+    <string name="choose_slides">Choisir les diapositives</string>
+    <string name="no_slides">Placez une présentation ou un PDF dans Téléchargements</string>
     <string name="slide_keys">Suivant et Précédent appuient sur</string>
     <string name="page_keys">Touches de page</string>
     <string name="arrow_keys">Touches fléchées</string>

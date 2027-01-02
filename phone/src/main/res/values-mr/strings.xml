@@ -131,6 +131,8 @@
     <string name="spotlight">स्पॉटलाइट</string>
     <string name="magnifier">भिंग</string>
     <string name="go_to_slide">स्लाइडवर जा</string>
+    <string name="choose_slides">स्लाइड निवडा</string>
+    <string name="no_slides">डाउनलोडमध्ये सादरीकरण किंवा PDF ठेवा</string>
     <string name="slide_keys">पुढे आणि मागे दाबतात</string>
     <string name="page_keys">पेज की</string>
     <string name="arrow_keys">बाण की</string>

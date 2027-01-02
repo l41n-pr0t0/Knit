@@ -131,6 +131,8 @@
     <string name="spotlight">Holofote</string>
     <string name="magnifier">Lupa</string>
     <string name="go_to_slide">Ir para o slide</string>
+    <string name="choose_slides">Escolher slides</string>
+    <string name="no_slides">Coloque uma apresentação ou um PDF em Downloads</string>
     <string name="slide_keys">Próximo e Anterior pressionam</string>
     <string name="page_keys">Teclas de página</string>
     <string name="arrow_keys">Teclas de seta</string>
