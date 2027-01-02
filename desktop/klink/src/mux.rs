@@ -1,3 +1,9 @@
+// SPDX-FileCopyrightText: 2019 Matthijs Tijink <matthijstijink@gmail.com>
+// SPDX-FileCopyrightText: 2024 Rob Emery <git@mintsoft.net>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Port of `ConnectionMultiplexer.kt`: KDE Connect's multiplexing protocol, version 1, which
 //! splits one Bluetooth connection into channels (see the desktop's "Multiplexing protocol.md").
 //!

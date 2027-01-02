@@ -1,3 +1,10 @@
+// SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2021 Ilmaz Gumerov <ilmaz1309@gmail.com>
+// SPDX-FileCopyrightText: 2021 Philip Cohn-Cort <cliabhach@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! The wave-1 plugins: `PingPlugin`, `BatteryPlugin` and `ClipboardPlugin`, with
 //! `ClipboardListener` reduced to the client's own clipboard; what the other device sends is also
 //! put on this computer's clipboard (`session::set_clipboard`).

@@ -1,3 +1,11 @@
+// SPDX-FileCopyrightText: 2014 Ahmed I. Khalil <ahmedibrahimkhali@gmail.com>
+// SPDX-FileCopyrightText: 2021 SohnyBohny <sohny.bean@streber24.de>
+// SPDX-FileCopyrightText: 2025 Martin Sh <hemisputnik@proton.me>
+// SPDX-FileCopyrightText: 2026 Johann Specht <sajeg.dev@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Remote presentation and drawing, both ends.
 //!
 //! This computer as the presentation screen (what KDE Connect desktop does):

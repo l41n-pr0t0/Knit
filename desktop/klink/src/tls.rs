@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2015 Vineet Garg <grg.vineet@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! `SslHelper`'s TLS setup on rustls: TLS 1.2 only, our self-signed certificate on both
 //! sides, and peers' certificates accepted as presented. Like the original's trust-all
 //! manager for untrusted devices, identity comes from the certificate the peer shows; for a

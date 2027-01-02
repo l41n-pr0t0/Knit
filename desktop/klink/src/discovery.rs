@@ -1,3 +1,9 @@
+// SPDX-FileCopyrightText: 2023 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Finding devices without a working broadcast (ADR-019).
 //!
 //! - mDNS, as `MdnsDiscovery.kt` and the desktop's `MdnshDiscovery` do it: this device is
