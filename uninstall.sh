@@ -58,7 +58,7 @@ SHARE=${XDG_DATA_HOME:-$HOME/.local/share}
 if have kpackagetool6; then
     kpackagetool6 -t Plasma/Applet -r io.github.l41n_pr0t0.klink >/dev/null 2>&1 || true
 fi
-rm -f "$SHARE/applications/io.github.l41n_pr0t0.klink.desktop" "$SHARE/icons/hicolor/scalable/apps/klink.svg"
+rm -f "$SHARE/applications/io.github.l41n_pr0t0.klink.desktop" "$SHARE/applications/io.github.l41n_pr0t0.klink-slides.desktop" "$SHARE/icons/hicolor/scalable/apps/klink.svg"
 say "removed the Knit panel"
 
 # Only the firewall rules install.sh added (it records them).

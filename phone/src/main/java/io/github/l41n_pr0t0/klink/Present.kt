@@ -94,14 +94,32 @@ object Slides {
         }
         parseSlides(line)?.let {
             if (it.count != place.value?.count) pictures.value = emptyMap()
-            place.value = it
+            // Answers to earlier taps come while the newer ones are already shown.
+            if (SystemClock.elapsedRealtime() < settle && it.slide != place.value?.slide) late = it
+            else { late = null; place.value = it }
         }
         if (line.startsWith("slide-picture ")) {
             val p = line.split(' ', limit = 4)
             val n = p.getOrNull(2)?.toIntOrNull() ?: return
             val path = runCatching { JSONTokener(p[3]).nextValue() as String }.getOrNull() ?: return
-            BitmapFactory.decodeFile(path)?.let { pictures.value += n to it.asImageBitmap() }
+            BitmapFactory.decodeFile(path)?.let { it.prepareToDraw(); pictures.value += n to it.asImageBitmap() }
+            // Someone's slides: kept in memory only, until the screen closes.
+            java.io.File(path).delete()
         }
+    }
+
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var settle = 0L
+    private var late: SlidePlace? = null
+
+    /** Shows [slide] at once; what the computer says counts again a moment later. */
+    private fun expect(slide: Int) {
+        val at = place.value?.takeIf { it.count > 0 } ?: return
+        val to = slide.coerceIn(1, at.count)
+        place.value = at.copy(slide = to, next = if (to < at.count) to + 1 else 0)
+        settle = SystemClock.elapsedRealtime() + SETTLE
+        main.removeCallbacksAndMessages(null)
+        main.postDelayed({ late?.let { place.value = it }; late = null }, SETTLE + 20)
     }
 
     /** One forward (1) or back (-1): a key, so that a slide's animations play; a document goes by whole pages. */
@@ -112,11 +130,20 @@ object Slides {
             Opt.int(id, "slide_keys", 0) == 1 -> Link.send("key $id ${if (by > 0) "right" else "left"}")
             else -> Link.send("present $id ${if (by > 0) "next" else "previous"}")
         }
-        if (at == null && place.value != null) Link.send("slides $id step $by")
+        if (at == null && place.value != null) {
+            Link.send("slides $id step $by")
+            place.value?.let { expect(it.slide + by) }
+        }
     }
 
-    fun go(id: String, slide: Int) { Link.send("slides $id go $slide") }
+    fun go(id: String, slide: Int) { Link.send("slides $id go $slide"); expect(slide) }
 }
+
+/** How long a program may take to change its slide and the computer to see it. */
+private const val SETTLE = 1200L
+
+/** Slides whose pictures are fetched ahead; those of longer shows come when they are near. */
+private const val AHEAD = 40
 
 fun parseSlides(line: String): SlidePlace? {
     val p = line.split(' ', limit = 7)
@@ -125,13 +152,6 @@ fun parseSlides(line: String): SlidePlace? {
     val text = runCatching { JSONArray(p[6]) }.getOrNull() ?: return null
     return SlidePlace(n[0], n[1], n[2], p[5] == "pages", text.optString(0), text.optString(1))
 }
-
-/** What starts the full screen in each program; product names, in no need of translation. */
-private val STARTS = listOf(
-    "PowerPoint, LibreOffice" to "present %s start",
-    "Google Slides" to "key %s ctrl+f5",
-    "Okular" to "key %s ctrl+shift+p",
-)
 
 /** How holding the button points: the word for the core, and its name. */
 private val MARKS = listOf("" to R.string.laser, "spot" to R.string.spotlight, "lens" to R.string.magnifier)
@@ -144,7 +164,7 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
     DisposableEffect(Unit) {
         Slides.reset()
         Link.send("slides $id watch")
-        onDispose { laser.stop(); Link.send("slides $id unwatch") }
+        onDispose { laser.stop(); Link.send("slides $id unwatch"); Slides.reset() }
     }
     LaunchedEffect(Unit) { Link.events.collect { if (it.startsWith("connected $id ")) Link.send("slides $id watch") } }
     val place by Slides.place.collectAsState()
@@ -156,6 +176,9 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
     LaunchedEffect(ahead, open?.count) {
         if (ahead > 0 && ahead !in pictures) { if (dragged != null) delay(120); Link.send("slides $id picture $ahead") }
     }
+    // All the others, the nearest first, one at a time.
+    val missing = open?.let { o -> (1..o.count).filter { it !in pictures && abs(it - o.slide) <= AHEAD }.minByOrNull { abs(it - o.next) } } ?: 0
+    LaunchedEffect(missing, pictures.size, open?.count) { if (missing > 0) { delay(60); Link.send("slides $id picture $missing"); delay(3000); Link.send("slides $id picture $missing") } }
     // The talk starts when the user says so, not when the screen opens.
     var running by rememberSaveable { mutableStateOf(false) }
     var seconds by rememberSaveable { mutableLongStateOf(0L) }
@@ -195,13 +218,7 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
             }
         }
         val at = open?.takeIf { it.count > 1 } ?: return
-        Slider(
-            (dragged ?: at.slide).toFloat(), { dragged = it.roundToInt() },
-            Modifier.padding(start = 8.dp, end = 8.dp, bottom = 12.dp).height(40.dp).describe(stringResource(R.string.go_to_slide)),
-            valueRange = 1f..at.count.toFloat(),
-            onValueChangeFinished = { dragged?.let { Slides.go(id, it) }; dragged = null },
-            colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent, inactiveTrackColor = Line),
-        )
+        SlideStrip(at.slide, at.count, { dragged = it }, { Slides.go(id, it); dragged = null })
     }
 
     /** All of it is the Next button. With slides it shows the one to come, and this one's notes. */
@@ -289,13 +306,7 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
                         if (files?.isEmpty() == true) DropdownMenuItem({ Text(stringResource(R.string.no_slides), color = Muted) }, { choosing = false })
                     }
                 }
-                Box {
-                    var menu by remember { mutableStateOf(false) }
-                    IconButton(Icons.FULLSCREEN, stringResource(R.string.full_screen_on_computer), { menu = true })
-                    DropdownMenu(menu, { menu = false }, containerColor = Raised) {
-                        for ((name, line) in STARTS) DropdownMenuItem({ Text(name, color = Fg) }, { menu = false; Link.send(line.format(id)) })
-                    }
-                }
+                IconButton(Icons.FULLSCREEN, stringResource(R.string.full_screen_on_computer), { Link.send(if (place == null) "present $id start" else "slides $id start") })
                 IconButton(Icons.STOP, stringResource(R.string.end_slideshow), { Link.send("present $id stop") })
             }
             if (wide) Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -309,6 +320,20 @@ internal fun PresentScreen(id: String, onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** Follows the finger smoothly; only crossing to another slide concerns the rest of the screen. */
+@Composable
+private fun SlideStrip(slide: Int, count: Int, onDrag: (Int) -> Unit, onGo: (Int) -> Unit) {
+    var finger by remember { mutableStateOf<Float?>(null) }
+    Slider(
+        finger ?: slide.toFloat(),
+        { if (finger?.roundToInt() != it.roundToInt()) onDrag(it.roundToInt()); finger = it },
+        Modifier.padding(start = 8.dp, end = 8.dp, bottom = 12.dp).height(40.dp).describe(stringResource(R.string.go_to_slide)),
+        valueRange = 1f..count.toFloat(),
+        onValueChangeFinished = { finger?.let { onGo(it.roundToInt()) }; finger = null },
+        colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent, inactiveTrackColor = Line),
+    )
 }
 
 /** While held, the phone's turning moves a pointer on the computer's screen. */

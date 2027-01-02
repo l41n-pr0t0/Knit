@@ -176,7 +176,7 @@ This works with **any program** that has a presentation or PDF file open: Knit r
 
 **Also on this screen**
 - A **timer**: Start, Pause and Reset.
-- **Full screen on the computer** starts the slideshow: choose the program, as each has its own keys. In Canva, start it there. **End the slideshow** stops it.
+- **Full screen on the computer** starts the slideshow in the window in front. In Canva, start it there. **End the slideshow** stops it.
 - Turn the phone sideways: Next fills the right half.
 
 **Settings**

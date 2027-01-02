@@ -13,15 +13,17 @@ use klink_protocol::NetworkPacket;
 use tiny_skia::Pixmap;
 
 use crate::input;
-use crate::slides::{At, Place, Program};
+use crate::slides::{At, F5, Place, Program};
 
 /// While our own LibreOffice reads a file: it is not one to look for slides in.
 pub static READING: AtomicBool = AtomicBool::new(false);
 
 /// Presentations before PDFs, which are often something else.
 const KINDS: [&str; 7] = ["pptx", "ppt", "ppsx", "odp", "key", "pps", "pdf"];
-/// How often the screen is looked at; a screenshot costs half a second of one core.
-const LOOK: Duration = Duration::from_secs(3);
+/// How often the screen is looked at, when the compositor is asked and when a screenshot program is:
+/// that costs half a second of one core.
+const LOOK: Duration = Duration::from_secs(1);
+const LOOK_SLOW: Duration = Duration::from_secs(3);
 /// How long a slide may take to change, its transition included.
 const SETTLE: Duration = Duration::from_millis(700);
 /// shortcut: no slides after this one in a PDF; read them in parts when people present longer ones.
@@ -48,8 +50,12 @@ pub struct Opened {
     /// The slide, from 0, and whether it was seen on the screen.
     at: usize,
     showing: bool,
+    /// Whether this program goes to a slide by its number.
+    numbers: bool,
     look: Instant,
     search: Instant,
+    #[cfg(target_os = "linux")]
+    kwin: Option<Kwin>,
 }
 
 fn kind(path: &Path) -> Option<usize> {
@@ -258,6 +264,82 @@ fn seen(shot: &Pixmap, looks: &[Look], ratio: f32, near: usize) -> Option<usize>
     same.min_by_key(|i| i.abs_diff(near)).filter(|_| best < ALIKE)
 }
 
+/// KWin itself, which hands over the window in front in a few milliseconds.
+#[cfg(target_os = "linux")]
+struct Kwin {
+    bus: zbus::Connection,
+    runtime: tokio::runtime::Handle,
+}
+
+#[cfg(target_os = "linux")]
+impl Kwin {
+    fn open(runtime: &tokio::runtime::Handle) -> Option<Kwin> {
+        allow();
+        let bus = runtime.block_on(zbus::Connection::session()).ok()?;
+        Some(Kwin { bus, runtime: runtime.clone() })
+    }
+
+    fn shot(&self) -> Option<Pixmap> {
+        use std::collections::HashMap;
+        use std::io::Read;
+        use zbus::zvariant::{Fd, OwnedValue, Value};
+        let (mut from, to) = std::io::pipe().ok()?;
+        let options: HashMap<&str, Value> =
+            ["include-decoration", "include-shadow", "include-cursor", "native-resolution"]
+                .map(|k| (k, Value::from(false)))
+                .into();
+        let reply = {
+            let body = (options, Fd::from(&to));
+            let call = self.bus.call_method(
+                Some("org.kde.KWin.ScreenShot2"),
+                "/org/kde/KWin/ScreenShot2",
+                Some("org.kde.KWin.ScreenShot2"),
+                "CaptureActiveWindow",
+                &body,
+            );
+            self.runtime.block_on(async { tokio::time::timeout(Duration::from_secs(1), call).await }).ok()?.ok()?
+        };
+        // Ours must be closed for the end of KWin's to be seen.
+        drop(to);
+        let about: HashMap<String, OwnedValue> = reply.body().deserialize().ok()?;
+        let n = |k: &str| about.get(k).and_then(|v| u32::try_from(v).ok());
+        let (w, h, stride, format) = (n("width")?, n("height")?, n("stride")? as usize, n("format")?);
+        let mut raw = Vec::new();
+        from.read_to_end(&mut raw).ok()?;
+        // QImage's formats with 8 bits each: blue first, or red first.
+        let order = match format {
+            4..=6 => [2, 1, 0],
+            16..=18 => [0, 1, 2],
+            _ => return None,
+        };
+        if raw.len() < stride * h as usize || stride < w as usize * 4 {
+            return None;
+        }
+        let mut rgba = Vec::with_capacity(w as usize * h as usize * 4);
+        for row in raw.chunks_exact(stride).take(h as usize) {
+            rgba.extend(row[..w as usize * 4].chunks_exact(4).flat_map(|p| [p[order[0]], p[order[1]], p[order[2]], 255]));
+        }
+        Pixmap::from_vec(rgba, tiny_skia::IntSize::from_wh(w, h)?)
+    }
+}
+
+/// KWin lets only programs look at windows that say so in a desktop file with their exact path.
+#[cfg(target_os = "linux")]
+fn allow() {
+    let (Ok(exe), Some(home)) = (std::env::current_exe(), std::env::var_os("HOME")) else { return };
+    let data = std::env::var_os("XDG_DATA_HOME").map_or_else(|| Path::new(&home).join(".local/share"), PathBuf::from);
+    let file = data.join("applications/io.github.l41n_pr0t0.klink-slides.desktop");
+    let text = format!(
+        "[Desktop Entry]\nType=Application\nName=Knit slides\nExec={}\nNoDisplay=true\nX-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2\n",
+        exe.display()
+    );
+    if std::fs::read_to_string(&file).is_ok_and(|old| old == text) {
+        return;
+    }
+    let _ = file.parent().map(std::fs::create_dir_all);
+    let _ = std::fs::write(&file, text);
+}
+
 /// The window in front, which a slide show fills, on whichever screen it is.
 fn shot() -> Option<Pixmap> {
     let path = folder().join("window.png");
@@ -272,12 +354,18 @@ fn shot() -> Option<Pixmap> {
     shot
 }
 
-/// Presses a key as the phone would: text, or one of the protocol's special keys.
-fn press(key: Result<&str, i32>) {
+/// Presses a key as the phone would: text after its modifiers, or one of the protocol's [special]
+/// keys.
+pub fn press(keys: &str, special: i32) {
     let mut np = NetworkPacket::new(crate::present::PACKET_TYPE_MOUSEPAD_REQUEST);
-    match key {
-        Ok(text) => np.set_string("key", text),
-        Err(special) => np.set_int("specialKey", special),
+    for key in keys.split(' ').filter(|k| !k.is_empty()) {
+        match key {
+            "ctrl" | "shift" => np.set_boolean(key, true),
+            text => np.set_string("key", text),
+        }
+    }
+    if special > 0 {
+        np.set_int("specialKey", special);
     }
     let _ = input::perform(&input::action(&np));
 }
@@ -286,22 +374,53 @@ const PAGE_DOWN: i32 = 9;
 const ENTER: i32 = 12;
 
 impl Opened {
-    pub fn open(chosen: &Arc<Mutex<Option<PathBuf>>>) -> Option<Opened> {
+    pub fn open(
+        chosen: &Arc<Mutex<Option<PathBuf>>>,
+        #[cfg(target_os = "linux")] runtime: &tokio::runtime::Handle,
+    ) -> Option<Opened> {
         let path = wanted(chosen)?;
         let into = Arc::new(Mutex::new(Read::default()));
         let (from, to) = (path.clone(), into.clone());
         std::thread::spawn(move || {
             if read(&from, &to).is_none() {
                 eprintln!("slides: could not read the open file; LibreOffice and pdftoppm are needed");
+                return;
+            }
+            // Every picture ahead of time, so that none is waited for. Ends when the folder is gone.
+            let (pdf, count) = { let r = to.lock().unwrap(); (r.pdf.clone(), r.looks.len()) };
+            for n in 1..=count {
+                let (part, whole) = (pdf.with_file_name("part"), pdf.with_file_name(format!("{n}.png")));
+                if whole.exists() {
+                    continue;
+                }
+                let Some(png) = page_png(&pdf, n) else { return };
+                if std::fs::write(&part, png).and_then(|()| std::fs::rename(&part, &whole)).is_err() {
+                    return;
+                }
             }
         });
         let now = Instant::now();
-        Some(Opened { path, chosen: chosen.clone(), read: into, at: 0, showing: false, look: now, search: now + LOOK })
+        Some(Opened {
+            path,
+            chosen: chosen.clone(),
+            read: into,
+            at: 0,
+            showing: false,
+            numbers: true,
+            look: now,
+            search: now + LOOK_SLOW,
+            #[cfg(target_os = "linux")]
+            kwin: Kwin::open(runtime),
+        })
     }
 
     fn check(&mut self) {
-        self.look = Instant::now() + LOOK;
-        let Some(shot) = shot() else { return };
+        #[cfg(target_os = "linux")]
+        let quick = self.kwin.as_ref().and_then(Kwin::shot);
+        #[cfg(not(target_os = "linux"))]
+        let quick = None;
+        self.look = Instant::now() + if quick.is_some() { LOOK } else { LOOK_SLOW };
+        let Some(shot) = quick.or_else(shot) else { return };
         let read = self.read.lock().unwrap();
         let seen = seen(&shot, &read.looks, read.ratio, self.at);
         self.showing = seen.is_some();
@@ -310,8 +429,20 @@ impl Opened {
 
     fn walk(&self, to: usize) {
         for _ in 0..self.at.abs_diff(to) {
-            press(Err(if to > self.at { PAGE_DOWN } else { PAGE_UP }));
-            std::thread::sleep(Duration::from_millis(60));
+            press("", if to > self.at { PAGE_DOWN } else { PAGE_UP });
+            std::thread::sleep(Duration::from_millis(40));
+        }
+    }
+
+    /// Looks until [to] is on the screen, for as long as a slide may take to change.
+    fn arrived(&mut self, to: usize) -> bool {
+        let end = Instant::now() + SETTLE;
+        loop {
+            self.check();
+            if self.at == to || Instant::now() > end {
+                return self.at == to;
+            }
+            std::thread::sleep(Duration::from_millis(40));
         }
     }
 }
@@ -319,7 +450,7 @@ impl Opened {
 impl Program for Opened {
     fn at(&mut self) -> Option<Option<At>> {
         if self.search < Instant::now() {
-            self.search = Instant::now() + LOOK;
+            self.search = Instant::now() + LOOK_SLOW;
             if wanted(&self.chosen).as_ref() != Some(&self.path) {
                 return None;
             }
@@ -339,23 +470,40 @@ impl Program for Opened {
         Some(Place { slide, count, next: if slide < count { slide + 1 } else { 0 }, notes, ..Place::default() })
     }
     /// The number and Enter, which most programs take, and only while the slides are on the
-    /// screen: anywhere else they would be typed into something. Then whatever is missing, key by key.
+    /// screen: anywhere else they would be typed into something. Then whatever is missing, key by
+    /// key, again where a slide's animations took some of them.
     fn go(&mut self, n: usize) -> Option<()> {
+        let to = n - 1;
         self.check();
-        if self.showing {
-            press(Ok(&n.to_string()));
-            press(Err(ENTER));
-            std::thread::sleep(SETTLE);
-            self.check();
+        if self.showing && self.numbers && self.at != to {
+            press(&n.to_string(), 0);
+            press("", ENTER);
+            self.numbers = self.arrived(to);
         }
-        self.walk(n - 1);
-        self.at = n - 1;
+        for _ in 0..5 {
+            if self.at == to {
+                break;
+            }
+            self.walk(to);
+            if !self.showing || self.arrived(to) {
+                break;
+            }
+        }
+        self.at = to;
         self.look = Instant::now() + SETTLE;
         Some(())
     }
     fn picture(&mut self, n: usize) -> Option<Vec<u8>> {
         let pdf = self.read.lock().unwrap().pdf.clone();
-        page_png(&pdf, n)
+        std::fs::read(pdf.with_file_name(format!("{n}.png"))).ok().or_else(|| page_png(&pdf, n))
+    }
+    /// A file no program here has open is one in a browser, where F5 alone loads the page again.
+    fn start(&mut self) {
+        self.check();
+        if !self.showing {
+            press(if opened().as_ref() == Some(&self.path) { "" } else { "ctrl" }, F5);
+        }
+        self.look = Instant::now() + SETTLE * 2;
     }
     fn step(&mut self, by: i32) {
         let last = self.read.lock().unwrap().looks.len().saturating_sub(1);

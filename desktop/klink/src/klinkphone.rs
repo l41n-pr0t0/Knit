@@ -158,10 +158,10 @@ impl Plugin for PhoneSide {
                 let (action, slide) = word(action);
                 let slide = slide.trim().parse::<i32>();
                 if device.is_empty()
-                    || !(matches!(action, "watch" | "unwatch" | "files")
+                    || !(matches!(action, "watch" | "unwatch" | "files" | "start")
                         || matches!(action, "go" | "picture" | "step" | "open") && slide.is_ok())
                 {
-                    return Some(Err("usage: slides <device> watch|unwatch|files|open <n>|step 1|-1|go <n>|picture <n>".into()));
+                    return Some(Err("usage: slides <device> watch|unwatch|files|start|open <n>|step 1|-1|go <n>|picture <n>".into()));
                 }
                 let mut np = request(SLIDES_REQUEST, action);
                 if let Ok(n) = slide {
@@ -245,7 +245,7 @@ impl Plugin for PhoneSide {
             "sound-send <device> <named pipe> [rate] [channels]   (this phone's sound on the computer)",
             "monitor <device> start <named pipe>|stop   (this phone as an extra screen of the computer)",
             "monitor-touch <device> down|move|up|scroll <x> <y>",
-            "slides <device> watch|unwatch|files|open <n>|step 1|-1|go <n>|picture <n>   (the slide show on the computer)",
+            "slides <device> watch|unwatch|files|start|open <n>|step 1|-1|go <n>|picture <n>   (the slide show on the computer)",
             "sound-pipe <named pipe>   (where that sound is written)",
         ]
     }

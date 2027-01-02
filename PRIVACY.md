@@ -21,6 +21,7 @@ Only what a feature needs, only to devices you have paired, and only while its p
 | Clipboard | Copied text and pictures, and a shared history of the last 50 copies. What apps mark as sensitive is skipped, unless you turn that setting off |
 | Links | A page you share from the phone, or send with Knit's browser button. The button reads the address of the page only when you click it |
 | Photos on request | A photo you take after pressing Take a photo on the computer |
+| Presentation | The number, notes and pictures of the slides in the presentation or PDF that is open on the computer, while the phone's presentation screen is open |
 | Photos and wallpaper | Your photos and videos as small pictures, larger ones when you open them, and the phone's wallpaper |
 | Browse files | The phone's storage, for the computer; the computer's home folder without hidden files, for the phone |
 | Calls | That a call comes in, is taken or ends, with the number and name |
@@ -62,7 +63,7 @@ As with any connection, each of these sees your IP address.
 - **Your Windows password** is kept only if you choose *Fingerprint or face*. It is encrypted with a key held by Android's keystore that needs your fingerprint or face each time, and is left out of backups.
 - **Android's backup.** Knit has no backup of its own. If you use Android's, it includes only Knit's settings, such as the theme, each computer's options and saved addresses. It goes to your own Google account, not to us. Version 0.2.0 and earlier did not limit it, so there it can also include the other private data listed above, except the Windows password.
 
-**On the computer**, in `~/.config/klink` (Linux) or `%APPDATA%\klink` (Windows): settings, commands, paired devices and their addresses, this computer's encryption key, the clipboard history, contacts from the phone, and the wallpaper. Small copies of photos are deleted after a day. Cover art is kept in the cache folder. If you pair a phone running an app that shares text messages, such as KDE Connect, those messages are kept there too. The Windows password is never stored.
+**On the computer**, in `~/.config/klink` (Linux) or `%APPDATA%\klink` (Windows): settings, commands, paired devices and their addresses, this computer's encryption key, the clipboard history, contacts from the phone, and the wallpaper. Small copies of photos are deleted after a day. Cover art is kept in the cache folder. If you pair a phone running an app that shares text messages, such as KDE Connect, those messages are kept there too. The Windows password is never stored. While you present, Knit looks at the window in front about once a second to see which slide is showing; it keeps and sends nothing of it. A copy of the last slides stays in the computer's memory until you sign out. The phone keeps slides in memory only, until you leave the screen.
 
 - **The Linux system log.** On Linux, the Knit service writes technical messages about connections to the system log (`journalctl --user -u klink`). In version 0.2.0 and earlier it also wrote what passed through it: text you copied, links you shared, names and numbers of contacts and calls, and what was playing. Update with the installer to stop that; what is already there stays until the system clears it.
 

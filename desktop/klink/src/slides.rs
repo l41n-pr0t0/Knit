@@ -10,7 +10,6 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::path::PathBuf;
 use std::process::Child;
-use std::sync::atomic::Ordering;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -18,10 +17,10 @@ use std::time::{Duration, Instant};
 use klink_protocol::NetworkPacket;
 use serde_json::{Value, json};
 
-use crate::deckfile::{self, Opened, READING};
+use crate::deckfile::{self, Opened};
 use crate::more::{Local, LocalMsg, Out, Plugin, Target};
 
-/// Phone to computer: `action` watch, unwatch, files, or with `slide`: go and picture (from 1),
+/// Phone to computer: `action` watch, unwatch, files, start, or with `slide`: go and picture (from 1),
 /// step (1 or -1) and open (which of the files, from 0).
 pub const REQUEST: &str = "kdeconnect.klink.slides.request";
 /// Computer to phone: `slide` of `count` (0: nothing is open), `title`, `notes`, `next` (0: the last
@@ -39,6 +38,8 @@ const MAX_REPLY: u64 = 32 << 20;
 
 #[derive(Debug, PartialEq)]
 enum Ask {
+    /// Start the show, full screen.
+    Start,
     /// Next (1) or previous (-1) was pressed; the key itself went its own way.
     Step(i32),
     Go(usize),
@@ -67,7 +68,13 @@ pub trait Program: Send {
     fn picture(&mut self, n: usize) -> Option<Vec<u8>>;
     /// For one that cannot tell by itself.
     fn step(&mut self, _by: i32) {}
+    fn start(&mut self) {
+        deckfile::press("", F5);
+    }
 }
+
+/// The protocol's number for the key that starts a show in most programs.
+pub const F5: i32 = 25;
 
 enum News {
     Place(String, Place),
@@ -107,7 +114,7 @@ impl Deck {
     fn libreoffice() -> Option<Deck> {
         use std::process::{Command, Stdio};
         let running = Command::new("pgrep").args(["-x", "soffice.bin"]).stdout(Stdio::null()).status();
-        if READING.load(Ordering::Relaxed) || !running.is_ok_and(|s| s.success()) {
+        if deckfile::READING.load(std::sync::atomic::Ordering::Relaxed) || !running.is_ok_and(|s| s.success()) {
             return None;
         }
         let mut script = Command::new("python3")
@@ -219,6 +226,9 @@ impl Program for Okular {
         // Fails for what is not a PDF, and is then left out.
         deckfile::page_png(file.as_ref(), n)
     }
+    fn start(&mut self) {
+        deckfile::press("ctrl shift p", 0);
+    }
 }
 
 /// What `document.inspect` says about the slide at [at] (from 0).
@@ -263,9 +273,13 @@ fn watch(
                 *program = open(i);
             }
         }
+        if ask == Some(Ask::Start) && now.is_none() {
+            deckfile::press("", F5);
+        }
         if let Some(program) = now.and_then(|(_, i)| programs[i].as_mut()) {
             match ask {
                 // One that fails is noticed below.
+                Some(Ask::Start) => program.start(),
                 Some(Ask::Step(by)) => program.step(by),
                 Some(Ask::Go(n)) => {
                     program.go(n.clamp(1, told.count));
@@ -370,7 +384,11 @@ impl Plugin for Slides {
                             1 => Box::new(Deck::libreoffice()?),
                             #[cfg(target_os = "linux")]
                             2 => Box::new(Okular::open(&runtime)?),
-                            3 => Box::new(Opened::open(&chosen)?),
+                            3 => Box::new(Opened::open(
+                                &chosen,
+                                #[cfg(target_os = "linux")]
+                                &runtime,
+                            )?),
                             _ => return None,
                         })
                     };
@@ -396,6 +414,7 @@ impl Plugin for Slides {
                 }
                 return Out::default();
             }
+            "start" => Ask::Start,
             "step" => Ask::Step(np.get_int("slide", 0).signum()),
             "go" => Ask::Go(slide),
             "picture" => Ask::Picture(slide),

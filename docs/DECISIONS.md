@@ -1258,7 +1258,9 @@ Sending was unclear: nothing said how far it was, each received file had a notif
 ADR-081 showed the number, the strip and the notes only for programs that answer. In all others they were missing, without a word, even in DeckCraft as it is installed.
 
 - **The file tells what the slides are** (`deckfile.rs`): the newest presentation, else PDF, that a program of this user was started with or holds open. Our own LibreOffice, with its own profile, turns a copy into a PDF and its notes. Kept in the runtime folder, the last file only.
-- **The screen tells where the show is:** the window in front is compared with every slide as 32 x 18 colours, every 3 seconds and after each press. Nothing of it is kept or sent. Without a match, presses are counted.
+- **The screen tells where the show is:** the window in front is compared with every slide as 32 x 18 colours, every second and after each press. KWin hands it over in 45 ms (a desktop file of ours asks for that right); elsewhere Spectacle or grim take most of a second, so every 3 seconds. Nothing of it is kept or sent. Without a match, presses are counted.
+- **No waiting on the phone:** a tap shows its slide at once and the computer corrects it if need be; the pictures of the 40 slides on either side are fetched ahead. The slider redraws only itself. Measured on a Galaxy S24 Ultra: 1% of frames late, and a slide on the screen 0.1 s after letting go of the strip, 0.5 to 1 s where a program takes no numbers.
+- **One button starts the show:** F5, or Ctrl+F5 for slides in a browser, or Okular's own keys.
 - **Going to a slide** types its number and Enter, only while a slide is seen on the screen, as it would be typed into any other window. What the program did not do is done with Page Down and Page Up.
 - **Slides in a browser** have no file here, so the phone offers the newest ones in Downloads, Documents and Desktop.
 - Programs that answer (LibreOffice, Okular, DeckCraft's port) still come first, as they know exactly. Nothing depends on them.
