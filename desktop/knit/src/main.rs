@@ -384,10 +384,15 @@ impl App {
             #[cfg(not(windows))]
             self.state.say("The new name shows once the klink service is started again");
         }
-        if let Some(id) = self.state.just_paired.take()
-            && self.shown() == Page::Add
-        {
-            (self.current, self.page) = (Some(id), Page::Device);
+        if let Some(id) = self.state.just_paired.take() {
+            // Its code is used up, or no longer shown.
+            if matches!(self.ask, Some(Ask::Qr)) {
+                self.ask = None;
+                self.send("pair-qr-cancel");
+            }
+            if self.shown() == Page::Add {
+                (self.current, self.page) = (Some(id), Page::Device);
+            }
         }
         // The current device: the one picked, else the first paired one, reachable first.
         if self.current.as_ref().is_none_or(|c| self.state.device(c).is_none_or(|d| !d.paired)) {
@@ -1350,9 +1355,7 @@ impl App {
                 }
             });
         let is_qr = matches!(ask, Ask::Qr);
-        if is_qr && self.state.just_paired.is_some() {
-            self.state.qr = None;
-        } else if let Some(line) = line {
+        if let Some(line) = line {
             self.send(&line);
         } else if !modal.should_close() {
             self.ask = Some(ask);
