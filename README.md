@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.0-E0218A">
+  <img alt="version" src="https://img.shields.io/badge/version-0.5.0-E0218A">
   <img alt="desktop" src="https://img.shields.io/badge/desktop-Linux-333">
   <img alt="windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4">
   <img alt="phone" src="https://img.shields.io/badge/phone-Android-333">
@@ -78,7 +78,6 @@ Finished, in the [next releases](docs/RELEASES.md):
 
 - **The browser button** sends the page you are on to the phone.
 - **Take a photo**: press it on the computer, take it with the phone, paste it on the computer.
-- **QR-code pairing**: scan the computer's code and it is paired.
 - **The second monitor on Windows**: the phone as an extra screen, turned on once in Knit's settings.
 
 ## Knit and KDE Connect

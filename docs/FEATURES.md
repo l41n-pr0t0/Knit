@@ -2,7 +2,7 @@
 
 Every feature, what it does, how to use it, its settings and what it needs. For installing Knit, see the [README](../README.md#set-up).
 
-What is marked **(later)** is finished on `main` and not in 0.4.0; [RELEASES.md](RELEASES.md) says when it comes. Windows is at 0.3.0, without what is new in 0.4.0.
+What is marked **(later)** is finished on `main` and not in 0.5.0; [RELEASES.md](RELEASES.md) says when it comes. Windows is at 0.3.0, without what is new since then.
 
 **Where things are on the phone:** tap your computer in Knit to open its page. Each feature is a tile there. The ⚙ at the top holds that computer's plugins: turn features on or off, and open a feature's own settings. Every paired computer keeps its own settings.
 
@@ -351,7 +351,7 @@ The phone's battery, charging state and network show on the computer: in the Kni
 **The Knit window** has your devices on the left:
 
 - **Paired** devices with their battery. Click one for its page. **Overview:** send files, a folder, photos, the clipboard or a text; mirror its screen, use its camera, hear its sound, find it, browse its files; recent activity below (click **Recent** to fold it). **Photos**, **Clipboard** and **Folders** have their own tabs, and **⋯** the rest, such as **Unpair**.
-- **Available** devices, found nearby by themselves. Click **Pair** and compare the key on both, or use **Pair with QR code** (later, see [Connections](#connections)). A pairing request from a phone shows here, and in the tray too. The arrows at the top look again. **Add device** has links to the Android app and an address field for a device on another network.
+- **Available** devices, found nearby by themselves. Click **Pair** and compare the key on both, or use **Pair with QR code** (see [Connections](#connections)). A pairing request from a phone shows here, and in the tray too. The arrows at the top look again. **Add device** has links to the Android app and an address field for a device on another network.
 - **Settings** at the bottom has this computer's: its name, the folder for received files, the appearance (AMOLED black, Dark, Light or the system's, and any accent colour), the commands paired phones can run, Unlock from phone on Windows, links to the project, and **Check for updates**.
 
 **The tray** (Linux and Windows): one line like "Galaxy S24 · Connected · USB · 80%", plus **Open Knit**, other devices and **Quit**.
@@ -366,9 +366,9 @@ The phone's battery, charging state and network show on the computer: in the Kni
 - **Hotspot:** they also find each other when the computer is on the phone's hotspot.
 - **USB cable:** for mirroring, and to set up Wi-Fi mirroring.
 - **Bluetooth:** a fallback when there is no network.
-- **QR code (later):** in the Knit window click **Pair with QR code**, then on the phone **Scan QR code**, in Settings, or on the home screen while nothing is paired. It pairs in one step, without comparing keys, also where the network blocks discovery, as long as the phone can reach the computer: the same Wi-Fi, a VPN or a relay. A code works once and for two minutes; **Refresh** makes a new one. The phone asks for the camera the first time.
+- **QR code:** in the Knit window click **Pair with QR code**, then on the phone **Scan QR code**, in Settings, or on the home screen while nothing is paired. It pairs in one step, without comparing keys, also where the network blocks discovery, as long as the phone can reach the computer: the same Wi-Fi, a VPN or a relay. A code works once and for two minutes; **Refresh** makes a new one. The phone asks for the camera the first time.
 - **Add device by IP:** Settings › Connections, for networks that block discovery. Saved addresses can be removed with a swipe, with Undo.
-- **Relay:** when the phone and computer are not on the same network, connect through your own relay server. See [No shared Wi-Fi](../README.md#set-up) in the README. Later, the QR code of a computer that uses a relay sets it up on the phone too, key included, so don't share a picture of it. The phone keeps it only once that computer has paired; if they are paired already, unpair first and then scan. **Settings › Relay** on the phone shows it and removes it.
+- **Relay:** when the phone and computer are not on the same network, connect through your own relay server. See [No shared Wi-Fi](../README.md#set-up) in the README. The QR code of a computer that uses a relay sets it up on the phone too, key included, so don't share a picture of it. The phone keeps it only once that computer has paired; if they are paired already, unpair first and then scan. **Settings › Relay** on the phone shows it and removes it.
 
 **Security:** only paired devices connect. Pairing shows the same six-digit key on both sides; with a QR code, the phone checks the computer's certificate against the code instead. A request that reaches the phone while Knit is not open comes as a notification with the key, **Accept** and **Reject**; Accept works only once the phone is unlocked. Everything is encrypted with TLS. No account and no cloud.
 
