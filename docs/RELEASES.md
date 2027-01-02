@@ -13,6 +13,7 @@ Decided 2027-01-02: about one release every two weeks, each with one main thing.
 | **1.0.0** | after 0.9.0 | No new features | Fixes | Everything under "To try on real hardware" in [NEXT.md](NEXT.md) | |
 
 - **Without a date:** the browser button, which is built but needs the browser stores to install easily, and the rest of Knit Canvas (notebooks and folders, drawing on the computer, layers, handwriting to text).
+- **Being built, without a date:** the presentation remote with slide number, notes, next slide, spotlight and magnifier.
 - **After 1.0.0:** Knit goes on [AlternativeTo](https://alternativeto.net).
 - **A date is the earliest day.** What is not tested by then waits, and the later ones move.
 - **Fixes do not wait:** they go out as 0.4.1 and so on.
