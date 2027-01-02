@@ -20,6 +20,7 @@ What is marked **(later)** is finished on `main` and not in 0.5.0; [RELEASES.md]
 - [Presentation remote](#presentation-remote)
 - [Drawing board](#drawing-board)
 - [Sound](#sound)
+- [Microphone](#microphone-later)
 - [Media](#media)
 - [Screen mirroring and the camera](#screen-mirroring-and-the-camera)
 - [Second monitor](#second-monitor)
@@ -239,6 +240,20 @@ Play sound across devices. Tap **Sound** on the computer's page and choose:
 **Needs**
 - Linux with PipeWire, or Windows. On Windows the *Computer delay* has no effect: with *Both*, the computer plays slightly ahead of the phone.
 - *Phone → computer* needs Android 10 or later, and Android asks you to allow it the first time.
+
+## Microphone (later)
+
+Use the phone as a wireless microphone: in Discord, OBS, Zoom, a browser, or any program that records.
+
+1. Tap **Microphone** on the computer's page. Android asks for the microphone the first time.
+2. In the program on the computer, choose the input with your phone's name and **(Knit)**.
+3. Tap **Microphone** again, or **Stop** in the notification, to end it.
+
+- It goes on with the phone locked, and ends when the computer disconnects.
+- Your usual microphone stays the default: only the programs you choose it in hear the phone.
+- It works together with **Sound**, so you can hear a call on the phone and speak into it.
+
+**Needs:** Linux with PipeWire, and `pactl` (`pulseaudio-utils`). Not on Windows: an input there needs a driver of its own.
 
 ## Media
 

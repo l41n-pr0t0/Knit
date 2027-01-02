@@ -20,6 +20,7 @@ pub const FEATURES: &[(&str, &[&str])] = &[
     // Media's page has the volume too.
     ("media", &["kdeconnect.mpris", "kdeconnect.systemvolume"]),
     ("sound", &["kdeconnect.klink.sound"]),
+    ("mic", &["kdeconnect.klink.mic"]),
     ("monitor", &["kdeconnect.klink.monitor"]),
     ("mirror", &["kdeconnect.klink.usb"]),
     ("share", &["kdeconnect.share"]),

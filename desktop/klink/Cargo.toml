@@ -50,6 +50,7 @@ futures = { version = "0.3", optional = true }
 # Linux only: serve multiple MIME types (plain + HTML) on Wayland clipboard.
 [target.'cfg(target_os = "linux")'.dependencies]
 wl-clipboard-rs = { version = "0.9.5", default-features = false }
+rustix = { version = "1", features = ["pipe"] }
 
 # Windows, through safe crates (unsafe code is forbidden here; klink-win holds what needs it): input
 # (SendInput), the clipboard, the overlay and sound, gamepads (the ViGEmBus driver).

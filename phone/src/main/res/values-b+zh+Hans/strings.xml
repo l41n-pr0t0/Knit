@@ -77,6 +77,7 @@
     <string name="over_wifi">通过 Wi-Fi</string>
     <string name="camera">摄像头</string>
     <string name="sound_on_computer">在电脑上</string>
+    <string name="microphone">麦克风</string>
     <string name="sound_both">两者</string>
     <string name="sound_on_phone">在手机上</string>
     <string name="off">关闭</string>

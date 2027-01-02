@@ -14,6 +14,9 @@ use crate::present::PACKET_TYPE_DIGITIZER_BOARD_STATE as BOARD;
 use crate::slides::{REQUEST as SLIDES_REQUEST, SLIDES};
 use crate::sound::{SOUND, SOUND_REQUEST};
 
+/// mic.rs, which only Linux has.
+const MIC: &str = "kdeconnect.klink.mic";
+
 pub fn plugins() -> Vec<Box<dyn Plugin>> {
     vec![Box::new(PhoneSide::default())]
 }
@@ -51,7 +54,7 @@ impl Plugin for PhoneSide {
         &[USB_STATE, SOUND, BOARD, MONITOR, SLIDES]
     }
     fn outgoing(&self) -> &'static [&'static str] {
-        &[USB_REQUEST, SOUND_REQUEST, MONITOR_REQUEST, SLIDES_REQUEST]
+        &[USB_REQUEST, SOUND_REQUEST, MONITOR_REQUEST, SLIDES_REQUEST, MIC]
     }
     fn loaded(&mut self, _device: &str) -> Vec<NetworkPacket> {
         // No action: each asks for the current state.
@@ -228,6 +231,14 @@ impl Plugin for PhoneSide {
                     Out { files: vec![(np, PathBuf::from(pipe))], ..Out::default() },
                 )))
             }
+            // This phone's microphone, an input device there: 48 kHz, mono.
+            "mic-send" => {
+                if device.is_empty() || action.is_empty() {
+                    return Some(Err("usage: mic-send <device> <named pipe>".into()));
+                }
+                let files = vec![(NetworkPacket::new(MIC), PathBuf::from(action))];
+                Some(Ok((Target::Device(device.into()), Out { files, ..Out::default() })))
+            }
             // `monitor <device> start <named pipe>`: the computer's extra screen, as H.264.
             "monitor" => {
                 let (what, pipe) = word(action);
@@ -268,6 +279,7 @@ impl Plugin for PhoneSide {
             "usb-action <device> mirror|camera|audio|wifi|stop|state   (asks the computer)",
             "sound-here <device> phone|both [ms]|stop|state   (the computer's sound on this phone; both: there too)",
             "sound-send <device> <named pipe> [rate] [channels]   (this phone's sound on the computer)",
+            "mic-send <device> <named pipe>   (this phone's microphone as an input there)",
             "monitor <device> start <named pipe>|stop   (this phone as an extra screen of the computer)",
             "monitor-touch <device> down|move|up|scroll <x> <y>",
             "slides <device> watch|unwatch|go <n>|picture <n>   (the slide show on the computer)",

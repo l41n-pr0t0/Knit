@@ -60,6 +60,7 @@ object Features {
         Triple("media", R.string.media, "M8 5v14l11-7z"),
         Triple("monitor", R.string.second_monitor, Icons.MONITOR),
         Triple("sound", R.string.sound, Icons.SPEAKER),
+        Triple("mic", R.string.microphone, Icons.MIC),
         Triple("mirror", R.string.mirror, Icons.MIRROR),
         Triple("share", R.string.share, "M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"),
         Triple("files", R.string.files, "M3 6h6l2 2h10v11H3z"),

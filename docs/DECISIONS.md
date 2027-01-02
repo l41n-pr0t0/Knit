@@ -1266,3 +1266,13 @@ The board forgot everything when it closed, and the phone showed only the last s
 - **Spotlight and magnifier** are drawn by the overlay over any program. A spotlight's move draws its two circles again, not the screen. The magnifier enlarges a screenshot from when it came up.
 - **A still hand** kept the pointer silent for half a second, and it went out. The phone now repeats it every 200 ms.
 - Tests: `slides.rs` with a stand-in, and by hand with the real DeckCraft, Okular, Impress and Writer (`live`); `overlay.rs`; `e2e/presenter.sh`; `PresentTest`. On the emulator with DeckCraft: number, strip, notes, pictures, spotlight, magnifier (2027-01-02). Not covered: a real phone's tilt, two screens, Windows, PowerPoint, Google Slides and Canva themselves.
+
+## ADR-082: The phone as a microphone
+
+- **A pipe input** (`module-pipe-source`) per phone, named after it, there only while the phone sends. It is not made the default: the user chooses it in the program. A virtual sink fed by `pacat` was tried first: `pacat` cannot be aimed at it and played on the speakers instead, which for a microphone means howling. A pipe input has no way to a speaker.
+- **Its own packet,** `kdeconnect.klink.mic`, and not one more kind of `klink.sound`: an older computer would play the voice aloud. Without the packet among what the computer takes, the phone shows no tile, which also leaves out Windows, where an input needs a driver.
+- **Late sound is dropped.** The pipe holds 85 ms; what does not fit, because nobody listens or the Wi-Fi caught up, goes. Otherwise each pause would make the voice later for good.
+- **Raw PCM,** mono at 48 kHz, 0.8 Mbit/s: nothing to encode, and no delay from it.
+- **It ends with the connection** and does not come back by itself: a microphone must not turn on unasked.
+- **A Knit that is stopped while the phone sends** leaves a silent input behind; the next start removes it.
+- Tests: `mic.rs`, and on the emulator with this computer's PipeWire: on, off, locked, a killed Knit (2027-01-02). Not covered: a real voice, a real phone over Wi-Fi, Discord, OBS and Zoom themselves.

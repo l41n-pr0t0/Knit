@@ -77,6 +77,7 @@
     <string name="over_wifi">वाय-फायवरून</string>
     <string name="camera">कॅमेरा</string>
     <string name="sound_on_computer">संगणकावर</string>
+    <string name="microphone">मायक्रोफोन</string>
     <string name="sound_both">दोन्ही</string>
     <string name="sound_on_phone">फोनवर</string>
     <string name="off">बंद</string>

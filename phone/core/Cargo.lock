@@ -1388,6 +1388,7 @@ dependencies = [
  "regex",
  "russh",
  "russh-sftp",
+ "rustix",
  "rustls",
  "serde",
  "serde_json",

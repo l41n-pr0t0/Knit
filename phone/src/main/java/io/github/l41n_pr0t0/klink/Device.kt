@@ -79,6 +79,8 @@ fun DevicePage(d: Device, onBack: () -> Unit, onSend: () -> Unit, onClips: () ->
     val both by MediaScreen.soundBoth.collectAsState()
     val sending by PhoneSoundService.sending.collectAsState()
     var soundMenu by remember { mutableStateOf(false) }
+    val micOn by MicService.on.collectAsState()
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) MicService.start(context, d.id, d.name) }
     val players by MediaScreen.players.collectAsState()
     val commands by Control.commands.collectAsState()
     LaunchedEffect(d.id, d.reachable) { if (d.reachable) Link.send("commands ${d.id}") }
@@ -114,6 +116,11 @@ fun DevicePage(d: Device, onBack: () -> Unit, onSend: () -> Unit, onClips: () ->
             here -> stringResource(R.string.sound_on_phone)
             else -> stringResource(R.string.off)
         }) { soundMenu = true })
+        if (has("mic")) add(Small(stringResource(R.string.microphone), Icons.MIC, stringResource(if (micOn == d.id) R.string.sound_on_computer else R.string.off)) {
+            if (micOn == d.id) MicService.stop(context)
+            else if (context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) MicService.start(context, d.id, d.name)
+            else askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+        })
         if (has("find")) add(Small(stringResource(R.string.ring_computer), Icons.BELL) { Link.send("find ${d.id}") })
         val playing = players.values.firstOrNull { it.device == d.id && it.playing }
         if (has("media")) add(Small(stringResource(R.string.media), Icons.MUSIC, playing?.title?.ifBlank { null } ?: stringResource(R.string.nothing_playing)) {

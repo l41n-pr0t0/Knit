@@ -77,6 +77,7 @@
     <string name="over_wifi">Lewat Wi-Fi</string>
     <string name="camera">Kamera</string>
     <string name="sound_on_computer">Di komputer</string>
+    <string name="microphone">Mikrofon</string>
     <string name="sound_both">Keduanya</string>
     <string name="sound_on_phone">Di ponsel</string>
     <string name="off">Nonaktif</string>

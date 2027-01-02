@@ -77,6 +77,7 @@
     <string name="over_wifi">Over Wi-Fi</string>
     <string name="camera">Camera</string>
     <string name="sound_on_computer">On computer</string>
+    <string name="microphone">Microphone</string>
     <string name="sound_both">Both</string>
     <string name="sound_on_phone">On phone</string>
     <string name="off">Off</string>

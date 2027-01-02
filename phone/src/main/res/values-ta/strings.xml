@@ -77,6 +77,7 @@
     <string name="over_wifi">வைஃபை வழியாக</string>
     <string name="camera">கேமரா</string>
     <string name="sound_on_computer">கணினியில்</string>
+    <string name="microphone">மைக்ரோஃபோன்</string>
     <string name="sound_both">இரண்டிலும்</string>
     <string name="sound_on_phone">மொபைலில்</string>
     <string name="off">முடக்கம்</string>

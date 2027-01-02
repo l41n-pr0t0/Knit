@@ -29,6 +29,8 @@ pub mod klinkphone;
 pub mod lan;
 pub mod media;
 pub mod messages;
+#[cfg(target_os = "linux")]
+pub mod mic;
 pub mod mirror;
 pub mod monitor;
 pub mod more;

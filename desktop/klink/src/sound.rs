@@ -67,7 +67,7 @@ pub fn resolve(paired: &[PairedDevice], q: &str) -> Result<String, String> {
     }
 }
 
-fn pactl(args: &[&str]) -> Result<String, String> {
+pub(crate) fn pactl(args: &[&str]) -> Result<String, String> {
     let out = Command::new("pactl")
         .args(args)
         .output()

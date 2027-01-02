@@ -77,6 +77,7 @@
     <string name="over_wifi">ವೈ-ಫೈ ಮೂಲಕ</string>
     <string name="camera">ಕ್ಯಾಮರಾ</string>
     <string name="sound_on_computer">ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ</string>
+    <string name="microphone">ಮೈಕ್ರೊಫೋನ್</string>
     <string name="sound_both">ಎರಡರಲ್ಲೂ</string>
     <string name="sound_on_phone">ಫೋನ್‌ನಲ್ಲಿ</string>
     <string name="off">ಆಫ್</string>

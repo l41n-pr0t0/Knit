@@ -60,6 +60,7 @@ class KlinkService : Service() {
         Core.start(config.path, controlPath(), downloads.path)
         Link.connect(scope, controlPath())
         scope.launch { delay(1500); Addresses.connectAll(this@KlinkService) }
+        scope.launch { Features.off.collect { off -> if (MicService.on.value?.let { "mic" in off[it].orEmpty() } == true) MicService.stop(this@KlinkService) } }
         scope.launch {
             val listing = mutableListOf<Device>()
             Link.events.collect { line ->
@@ -81,6 +82,7 @@ class KlinkService : Service() {
                     else -> {}
                 }
                 val word = line.substringBefore(' ')
+                if (word == "disconnected" && MicService.on.value == line.split(' ').getOrNull(1)) MicService.stop(this@KlinkService)
                 if (word in setOf("link-up", "paired", "unpaired", "connected", "disconnected")) Link.send("devices")
                 if (word in setOf("connected", "paired")) everyday.resendBattery()
                 if (e is Event.Ping) {

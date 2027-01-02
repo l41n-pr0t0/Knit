@@ -245,6 +245,11 @@
             android:name=".PhoneSoundService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <!-- This phone's microphone as an input of the computer. -->
+        <service
+            android:name=".MicService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <!-- Before Android 13, AppCompat remembers the chosen language. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

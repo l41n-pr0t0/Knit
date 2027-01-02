@@ -77,6 +77,7 @@
     <string name="over_wifi">ওয়াই-ফাইয়ের মাধ্যমে</string>
     <string name="camera">ক্যামেরা</string>
     <string name="sound_on_computer">কম্পিউটারে</string>
+    <string name="microphone">মাইক্রোফোন</string>
     <string name="sound_both">দুটিতেই</string>
     <string name="sound_on_phone">ফোনে</string>
     <string name="off">বন্ধ</string>

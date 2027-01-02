@@ -77,6 +77,7 @@
     <string name="over_wifi">Wi-Fi 사용</string>
     <string name="camera">카메라</string>
     <string name="sound_on_computer">컴퓨터에서</string>
+    <string name="microphone">마이크</string>
     <string name="sound_both">둘 다</string>
     <string name="sound_on_phone">휴대전화에서</string>
     <string name="off">꺼짐</string>
