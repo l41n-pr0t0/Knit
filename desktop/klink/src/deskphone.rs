@@ -1,3 +1,11 @@
+// SPDX-FileCopyrightText: 2013 Albert Vaca <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2018 Simon Redman <simon@ergotech.com>
+// SPDX-FileCopyrightText: 2019 Piyush Aggarwal <piyushaggarwal002@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! SMS, contacts and calls, the desktop side (the desktop's `sms`, `contacts`, `telephony` and
 //! `pausemusic` plugins): what a computer does with a paired phone's messages, address book and
 //! calls. `messages.rs` and `phone.rs` are the other side, so two copies of this client can

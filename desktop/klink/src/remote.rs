@@ -1,3 +1,12 @@
+// SPDX-FileCopyrightText: 2014 Ahmed I. Khalil <ahmedibrahimkhali@gmail.com>
+// SPDX-FileCopyrightText: 2014 Saikrishna Arcot <saiarcot895@gmail.com>
+// SPDX-FileCopyrightText: 2015 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2015 Aleix Pol Gonzalez <aleixpol@kde.org>
+// SPDX-FileCopyrightText: 2026 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Controlling another device: Android's `RunCommandPlugin` (run the commands a computer
 //! offers) and `MousePadPlugin` (its touchpad, keyboard and TV remote), driven by commands.
 //!

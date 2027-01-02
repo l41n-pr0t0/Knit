@@ -316,10 +316,10 @@ Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md). Design decisions: [`docs/D
 
 Parts of Knit's Rust core are ports of KDE Connect for Android and its desktop app (GPL): the network connection and discovery, encryption, pairing, Bluetooth and its multiplexing, sending files, the file server, browsing files, media control and volume, video links, Run command and remote input.
 
-Thanks to their authors, among them Albert Vaca Cintora, Matthijs Tijink, Rob Emery, Saikrishna Arcot, Erik Duisters, Samoilenko Yuri, ShellWen Chen, Aleix Pol Gonzalez, Ahmed I. Khalil, Nicolas Fella, Vineet Garg and TPJ Schikhof.
+Thanks to their authors, among them Albert Vaca Cintora, Matthijs Tijink, Rob Emery, Saikrishna Arcot, Erik Duisters, Samoilenko Yuri, ShellWen Chen, Aleix Pol Gonzalez, Ahmed I. Khalil, Nicolas Fella, Vineet Garg, TPJ Schikhof, Simon Redman, David Edmundson, Martin Gräßlin, Weixuan Xiao, SohnyBohny, Martin Sh, Johann Specht, Piyush Aggarwal, Ilmaz Gumerov, Aniket Kumar and Philip Cohn-Cort. Each ported file names the authors of its original.
 
 App logo designed by Navya TS ([@NavyaTs22](https://github.com/NavyaTs22)).
 
 ## License
 
-GPL-2.0-only or GPL-3.0-only. Knit is heavily inspired by [KDE Connect](https://kdeconnect.kde.org/) and speaks its protocol; it is not made or endorsed by KDE.
+The source is under GPL-2.0-only or GPL-3.0-only, your choice; the Knit window and the KDE widget are GPL-2.0-or-later. The programs and the app you download also contain libraries under Apache-2.0, which does not go with version 2, so those as a whole are under GPL-3.0. Knit is heavily inspired by [KDE Connect](https://kdeconnect.kde.org/) and speaks its protocol; it is not made or endorsed by KDE.

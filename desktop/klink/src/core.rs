@@ -1,3 +1,12 @@
+// SPDX-FileCopyrightText: 2014 Samoilenko Yuri <kinnalru@gmail.com>
+// SPDX-FileCopyrightText: 2023 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2024 ShellWen Chen <me@shellwen.com>
+// SPDX-FileCopyrightText: 2025 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! The client's devices: the parts of `Device.kt` and `KdeConnect.kt` that route packets to
 //! pairing and plugins, driven by link events, pairing timers and user commands on one task.
 
