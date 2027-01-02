@@ -80,6 +80,10 @@ The plan: paid features on Play, everything free on GitHub and F-Droid. Checked 
 
 ## Later
 
+- **Sharing the slides** (the maintainer is thinking about it, 2027-01-02): a QR code at the end of a talk, for people without Knit. They scan it with the phone's camera and download the PDF in the browser.
+  - *A link of your own* (Google Drive, GitHub) shown as the code: works on any network, and is the smaller part. First.
+  - *Straight from the computer*, without internet: only where devices can reach each other, which college and company Wi-Fi often block. Off until Share is tapped, stops with the presentation, gives out that one PDF without the notes, and has a random code in its address. Some browsers will warn that it is not secure.
+- **More for Presentation** (proposed 2027-01-02, not decided): a time limit with vibrations, a black screen, an overview of all slides, larger notes, drawing on the slide, and a practice run with the time per slide.
 - **Ideas from Phone Link** (the user's, not now): making and taking calls on the computer (the sound would have to go over Bluetooth hands-free, as Android gives apps no call sound); messages, which wait for Play Protect.
 - macOS (free to build on GitHub's macOS runners) and Flathub.
 - Open issues, such as **#15** received files on Android 8 and 9, and **#17** volume shows on the phone at once.
