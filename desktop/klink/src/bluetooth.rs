@@ -1,3 +1,9 @@
+// SPDX-FileCopyrightText: 2016 Saikrishna Arcot <saiarcot895@gmail.com>
+// SPDX-FileCopyrightText: 2024 Rob Emery <git@mintsoft.net>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Port of `BluetoothLinkProvider.kt` and `BluetoothLink.kt` on BlueZ (through `bluer`), so
 //! a computer and a phone talk over Bluetooth with no network at all (ADR-021).
 //!

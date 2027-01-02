@@ -1,3 +1,12 @@
+// SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2016 Saikrishna Arcot <saiarcot895@gmail.com>
+// SPDX-FileCopyrightText: 2024 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2024 Rob Emery <git@mintsoft.net>
+// SPDX-FileCopyrightText: 2026 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Port of `LanLinkProvider.kt` and `LanLink.kt` on tokio: UDP identity broadcasts on port
 //! 1716, a TCP listener on the first free port from 1716 to 1764, the identity handshake,
 //! TLS with the right side as client, the protocol-8 identity exchange inside TLS, and one

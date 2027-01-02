@@ -1,3 +1,11 @@
+// SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2015 David Edmundson <david@davidedmundson.co.uk>
+// SPDX-FileCopyrightText: 2025 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Wave 4: the phone-side plugins. Their rules are in `klink_protocol::phone`; here
 //! they are driven by commands, since a computer has no notification shade, modem or SIM.
 //!

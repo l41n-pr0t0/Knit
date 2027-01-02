@@ -1,3 +1,8 @@
+// SPDX-FileCopyrightText: 2018 Nicolas Fella <nicolas.fella@gmx.de>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! This computer's media players, for the MPRIS receiver plugin: what Android reads from its
 //! `MediaSessionManager` (`MprisReceiverPlugin`, `MprisReceiverPlayer`), a computer has on the
 //! D-Bus session bus as `org.mpris.MediaPlayer2.*` services.

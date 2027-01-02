@@ -1,3 +1,11 @@
+// SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2018 Erik Duisters <e.duisters1@gmail.com>
+// SPDX-FileCopyrightText: 2019 Erik Duisters <e.duisters1@gmail.com>
+// SPDX-FileCopyrightText: 2026 Albert Vaca Cintora <albertvaka@gmail.com>
+// SPDX-FileCopyrightText: 2026 l41n-pr0t0
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+// Ported to Rust from KDE Connect, and changed, for Knit since December 2026.
+
 //! Port of `SharePlugin` with `CompositeUploadFileJob` and `CompositeReceiveFileJob` reduced to
 //! a client without notifications: text, URLs and files both ways. Which branch a packet takes,
 //! the batch rule and the received file's name are in `klink_protocol::share`.
