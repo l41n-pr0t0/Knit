@@ -33,6 +33,16 @@ class LinesTest {
     }
 
     @Test
+    fun transfers() {
+        val t = Transfer("a78b", true, 1, 20, 45, 12_000_000, "a \"b\".jpg", "My PC")
+        assertEquals(Event.Moving(t), parseEvent("""transfer a78b out 1 20 45 900 2000 12000000 "a \"b\".jpg" "My PC""""))
+        assertEquals("2/20 · 45% · 12 MB/s", t.detail { "${it / 1_000_000} MB" })
+        assertEquals("0%", t.copy(all = 1, percent = 0, speed = 0).detail { "" })
+        assertEquals(Event.TransferEnd("a78b", false, "done", 3, "/x/c d.jpg", "My PC"), parseEvent("""transfer-end a78b in done 3 "/x/c d.jpg" "My PC""""))
+        assertEquals(Event.Other("transfer a78b out 1"), parseEvent("transfer a78b out 1"))
+    }
+
+    @Test
     fun queuedBatchesAreKept() {
         val queue = """[{"id":1,"device":"a","what":{"file":"/data/user/0/x/cache/outgoing/170/a.jpg"}}]"""
         assertEquals(listOf(true, false, false), listOf("170", "17", "171").map { isQueued(queue, it) })

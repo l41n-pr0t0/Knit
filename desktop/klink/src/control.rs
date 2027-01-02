@@ -23,6 +23,11 @@ fn events() -> &'static broadcast::Sender<String> {
     TX.get_or_init(|| broadcast::channel(1024).0)
 }
 
+/// The event lines from now on.
+pub fn subscribe() -> broadcast::Receiver<String> {
+    events().subscribe()
+}
+
 /// Hands an event line to every connected control client.
 pub fn publish(line: &str) {
     let _ = events().send(line.to_string());

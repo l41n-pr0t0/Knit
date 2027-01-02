@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">ஒலியின்றிப் பெறப்பட்டது</string>
     <string name="text_copied">உரை நகலெடுக்கப்பட்டது</string>
     <string name="link_received">இணைப்பு வந்தது</string>
+    <string name="channel_transfers">கோப்பு பரிமாற்றங்கள்</string>
+    <string name="receiving_from">%1$s இலிருந்து பெறப்படுகிறது</string>
+    <string name="file_sent">%1$s அனுப்பப்பட்டது</string>
+    <string name="waiting_for">%1$s க்காகக் காத்திருக்கிறது</string>
+    <string name="open">திற</string>
     <string name="file_received">வந்தது: %1$s</string>
     <string name="phone_sound_playing">மொபைலின் ஒலி கணினியில்</string>
     <string name="your_computer">உங்கள் கணினி</string>

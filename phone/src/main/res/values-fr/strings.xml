@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">Reçu en silence</string>
     <string name="text_copied">Texte copié</string>
     <string name="link_received">Lien reçu</string>
+    <string name="channel_transfers">Transferts de fichiers</string>
+    <string name="receiving_from">Réception depuis %1$s</string>
+    <string name="file_sent">%1$s envoyé</string>
+    <string name="waiting_for">En attente de %1$s</string>
+    <string name="open">Ouvrir</string>
     <string name="file_received">Reçu : %1$s</string>
     <string name="phone_sound_playing">Son du téléphone sur l\'ordinateur</string>
     <string name="your_computer">Votre ordinateur</string>

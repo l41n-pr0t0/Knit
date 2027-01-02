@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">受信（通知音なし）</string>
     <string name="text_copied">テキストをコピーしました</string>
     <string name="link_received">リンクを受信しました</string>
+    <string name="channel_transfers">ファイル転送</string>
+    <string name="receiving_from">%1$sから受信中</string>
+    <string name="file_sent">%1$sを送信しました</string>
+    <string name="waiting_for">%1$sを待っています</string>
+    <string name="open">開く</string>
     <string name="file_received">%1$s を受信しました</string>
     <string name="phone_sound_playing">スマートフォンの音声をパソコンで再生中</string>
     <string name="your_computer">パソコン</string>

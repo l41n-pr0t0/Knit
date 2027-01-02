@@ -60,14 +60,14 @@ pub struct PeerInfo {
     pub endpoint: String,
 }
 
-/// A payload being received: the bytes the sender streams over its payload socket.
+/// A payload's bytes, on their way in or out.
 pub type IncomingPayload = Box<dyn AsyncRead + Send + Unpin>;
 
 pub(crate) enum LinkMsg {
     Send(String),
     SendWithPayload {
         np: Box<NetworkPacket>,
-        payload: tokio::fs::File,
+        payload: IncomingPayload,
         done: oneshot::Sender<Result<(), String>>,
     },
     Close,
@@ -162,11 +162,11 @@ impl Link {
     pub fn send_with_payload(
         &self,
         np: NetworkPacket,
-        payload: tokio::fs::File,
+        payload: impl AsyncRead + Send + Unpin + 'static,
     ) -> oneshot::Receiver<Result<(), String>> {
         let (done, rx) = oneshot::channel();
         if let Err(mpsc::error::SendError(LinkMsg::SendWithPayload { done, .. })) =
-            self.tx.send(LinkMsg::SendWithPayload { np: Box::new(np), payload, done })
+            self.tx.send(LinkMsg::SendWithPayload { np: Box::new(np), payload: Box::new(payload), done })
         {
             let _ = done.send(Err("link closed".into()));
         }
@@ -1001,7 +1001,7 @@ impl LanLinkProvider {
     async fn send_payload(
         &self,
         source: PayloadSource,
-        mut payload: tokio::fs::File,
+        mut payload: IncomingPayload,
         peer_certificate: &[u8],
     ) -> io::Result<()> {
         let timed_out = |_| io::Error::new(io::ErrorKind::TimedOut, "nobody connected for the payload");

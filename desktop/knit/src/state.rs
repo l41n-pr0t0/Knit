@@ -157,11 +157,73 @@ pub struct Run {
     pub locked: bool,
 }
 
-/// Files on their way to a device.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Sending {
-    pub done: usize,
-    pub all: usize,
+pub enum Stage {
+    #[default]
+    Running,
+    Done,
+    /// The device is away: the rest goes on when it is back.
+    Waiting,
+    Failed,
+}
+
+/// Files on their way to a device or from it, and how it ended.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Transfer {
+    pub device: String,
+    /// To the device.
+    pub out: bool,
+    pub stage: Stage,
+    pub done: u64,
+    pub all: u64,
+    pub percent: u32,
+    /// Bytes a second, and bytes to go.
+    pub speed: u64,
+    pub left: u64,
+    /// The file on its way, or the last one's path.
+    pub file: String,
+    pub ended_at: u64,
+}
+
+impl Transfer {
+    pub fn title(&self, device: &str) -> String {
+        let name = self.file.rsplit(['/', '\\']).next().unwrap_or_default();
+        let what = match self.all {
+            0 | 1 if !name.is_empty() => name.to_string(),
+            0 | 1 => "1 file".into(),
+            n => format!("{n} files"),
+        };
+        match (self.stage, self.out) {
+            (Stage::Running, true) => format!("Sending {what} to {device}"),
+            (Stage::Running, false) => format!("Receiving {what} from {device}"),
+            (Stage::Done, true) => format!("Sent {what} to {device}"),
+            (Stage::Done, false) => format!("Received {what} from {device}"),
+            (Stage::Waiting, true) => format!("{what} will go when {device} is back"),
+            (Stage::Waiting, false) => format!("{device} is gone, the rest comes when it is back"),
+            (Stage::Failed, true) => format!("Couldn't send {what} to {device}"),
+            (Stage::Failed, false) => format!("Couldn't receive {what} from {device}"),
+        }
+    }
+
+    /// "2 of 20 · 45% · 12 MB/s · 8 s left"
+    pub fn detail(&self) -> String {
+        let mut parts = Vec::new();
+        if self.all > 1 {
+            parts.push(format!("{} of {}", (self.done + 1).min(self.all), self.all));
+        }
+        parts.push(format!("{}%", self.percent));
+        if self.speed > 0 {
+            parts.push(match self.speed {
+                s @ 1_000_000.. => format!("{:.1} MB/s", s as f64 / 1e6),
+                s => format!("{} kB/s", s / 1000),
+            });
+            parts.push(match self.left / self.speed {
+                s @ 0..60 => format!("{} s left", s + 1),
+                s => format!("{} min left", s / 60 + 1),
+            });
+        }
+        parts.join(" · ")
+    }
 }
 
 /// The objects of a `<word> [{...}]` line.
@@ -218,7 +280,8 @@ pub struct State {
     pub notice_at: u64,
     /// The file the notice is about, to show in its folder.
     pub notice_file: Option<String>,
-    pub sending: HashMap<String, Sending>,
+    /// At most one each way for a device.
+    pub transfers: Vec<Transfer>,
     pub commands: Vec<Run>,
     /// A phone's + asked for the form that adds a command.
     pub add_command: bool,
@@ -322,20 +385,21 @@ impl State {
         self.device(id).map_or_else(|| "the phone".into(), |d| d.name.clone())
     }
 
-    /// `n` files go to a device now.
-    pub fn send_files(&mut self, id: &str, n: usize) {
-        self.sending.entry(id.into()).or_default().all += n;
+    fn transfer(&mut self, id: &str, out: bool) -> &mut Transfer {
+        let at = self.transfers.iter().position(|t| t.device == id && t.out == out).unwrap_or_else(|| {
+            self.transfers.push(Transfer { device: id.into(), out, ..Default::default() });
+            self.transfers.len() - 1
+        });
+        &mut self.transfers[at]
     }
 
-    /// One of them arrived, or (`sent` false) will not go. True once none is left.
-    fn file_done(&mut self, id: &str, sent: bool) -> bool {
-        let Some(s) = self.sending.get_mut(id) else { return true };
-        if sent { s.done += 1 } else { s.all = s.all.saturating_sub(1) }
-        let left = s.done < s.all;
-        if !left {
-            self.sending.remove(id);
+    /// `n` files go to a device now: shown before the service says anything.
+    pub fn send_files(&mut self, id: &str, n: usize) {
+        let t = self.transfer(id, true);
+        if t.stage != Stage::Running {
+            *t = Transfer { device: id.into(), out: true, ..Default::default() };
         }
-        !left
+        t.all += n as u64;
     }
 
     fn end_pairing(&mut self, id: &str) {
@@ -528,31 +592,52 @@ impl State {
             }
             // `<event> <device> <code> "<file>" "<detail>"`
             "send-failed" | "file-failed" if ws.len() >= 5 => {
-                if head == "send-failed" {
-                    self.file_done(&arg, false);
-                }
                 self.say(format!("{}: {}", unquote(&ws[3]), unquote(&ws[4])));
             }
-            // `sent file <device> "<name>"`, `sent text|url <device>`
-            "sent" if arg == "file" && ws.len() >= 4 => {
-                let all = self.sending.get(&ws[2]).map_or(1, |s| s.all);
-                if self.file_done(&ws[2], true) {
-                    let what = if all > 1 { format!("{all} files") } else { unquote(&ws[3]) };
-                    self.say(format!("Sent {what} to {}", self.name(&ws[2])));
-                }
+            // `transfer <device> in|out <done> <all> <percent> <bytes> <total> <speed> "<file>" "<device's name>"`
+            "transfer" if ws.len() >= 10 => {
+                let n = |i: usize| ws[i].parse::<u64>().unwrap_or(0);
+                *self.transfer(&arg, ws[2] == "out") = Transfer {
+                    out: ws[2] == "out",
+                    stage: Stage::Running,
+                    done: n(3),
+                    all: n(4),
+                    percent: n(5) as u32,
+                    speed: n(8),
+                    left: n(7).saturating_sub(n(6)),
+                    file: unquote(&ws[9]),
+                    ended_at: 0,
+                    device: arg.clone(),
+                };
+            }
+            // `transfer-end <device> in|out done|canceled|failed|waiting <files> "<last file>" "<device's name>"`
+            "transfer-end" if ws.len() >= 6 => {
+                let out = ws[2] == "out";
+                let stage = match ws[3].as_str() {
+                    "done" => Stage::Done,
+                    "waiting" => Stage::Waiting,
+                    "failed" => Stage::Failed,
+                    _ => {
+                        self.transfers.retain(|t| t.device != arg || t.out != out);
+                        return vec![];
+                    }
+                };
+                let t = self.transfer(&arg, out);
+                (t.stage, t.ended_at) = (stage, now());
+                (t.all, t.file) = (ws[4].parse().unwrap_or(0), unquote(&ws[5]));
             }
             "sent" if matches!(arg.as_str(), "text" | "url") && ws.len() >= 3 => self.say(format!("Sent to {}", self.name(&ws[2]))),
-            "queued" if ws.len() >= 4 => {
-                self.sending.remove(&arg);
-                self.say(format!("Goes out when {} is back", self.name(&arg)));
+            // `queued <device> <n> file|text|url "<what>"`
+            "queued" if ws.len() >= 5 && ws[3] == "file" => {
+                let t = self.transfer(&arg, true);
+                if t.stage != Stage::Waiting {
+                    (t.stage, t.all) = (Stage::Waiting, 0);
+                }
+                t.ended_at = now();
+                t.all += 1;
+                t.file = unquote(&ws[4]);
             }
-            // `file-received <device> <bytes> "<path>"`
-            "file-received" if ws.len() >= 4 => {
-                let path = unquote(&ws[3]);
-                let file = path.rsplit(['/', '\\']).next().unwrap_or(&path).to_string();
-                self.say(format!("Got {file} from {}", self.name(&arg)));
-                self.notice_file = Some(path);
-            }
+            "queued" if ws.len() >= 4 => self.say(format!("Goes out when {} is back", self.name(&arg))),
             "browse-mounted" if ws.len() >= 3 => self.open = Some(unquote(&ws[2])),
             "ok" if arg == "clip-send" => self.say(format!("Now on {}'s clipboard", self.name(ws.get(2).map_or("", |w| w)))),
             "ok" if arg.starts_with("command-") => return vec!["command-list".into()],
@@ -831,20 +916,22 @@ mod tests {
         assert_eq!((s.clips[0].text.as_deref(), s.clips[0].html.as_deref(), s.clips[1].text.as_deref()), (Some("a\nb"), Some("<b>a</b>"), None));
         assert_eq!(s.clips[1].image.as_deref(), Some("/c/k2.png"));
 
-        // Files going out: the count, the ones that fail, and the word at the end.
+        // Files going out: shown at once, then as the service tells, then how it ended.
+        let title = |s: &State| s.transfers[0].title("S24");
         s.send_files("ba1c", 3);
-        s.apply(r#"sent file ba1c "a.jpg""#);
-        assert_eq!(s.sending["ba1c"], Sending { done: 1, all: 3 });
-        s.apply(r#"send-failed ba1c unreadable "b.jpg" "gone""#);
-        s.apply(r#"sent file ba1c "c d.jpg""#);
-        assert!(s.sending.is_empty());
-        assert_eq!(s.notice.as_deref(), Some("Sent 2 files to Galaxy \"S24\" Ultra"));
-        s.apply(r#"file-received ba1c 12 "C:\\Users\\n\\Downloads\\x y.pdf""#);
-        assert_eq!(s.notice.as_deref(), Some("Got x y.pdf from Galaxy \"S24\" Ultra"));
-        assert_eq!(s.notice_file.as_deref(), Some(r"C:\Users\n\Downloads\x y.pdf"));
+        assert_eq!((title(&s), s.transfers[0].detail()), ("Sending 3 files to S24".into(), "1 of 3 · 0%".into()));
+        s.apply(r#"transfer ba1c out 1 3 45 45000000 100000000 11000000 "b \"c\".jpg" "S24""#);
+        assert_eq!(s.transfers[0].detail(), "2 of 3 · 45% · 11.0 MB/s · 6 s left");
+        s.apply(r#"transfer-end ba1c out done 3 "/x/c.jpg" "S24""#);
+        assert_eq!((title(&s), s.transfers.len()), ("Sent 3 files to S24".into(), 1));
         s.send_files("ba1c", 1);
+        assert_eq!((s.transfers[0].stage, s.transfers[0].all), (Stage::Running, 1));
         s.apply(r#"queued ba1c 1 file "/x/y.jpg""#);
-        assert!(s.sending.is_empty() && s.notice_file.is_none());
+        assert_eq!(title(&s), "y.jpg will go when S24 is back");
+        s.apply(r#"transfer-end ba1c out canceled 0 "" "S24""#);
+        assert!(s.transfers.is_empty());
+        s.apply(r#"transfer-end ba1c in done 1 "C:\\Users\\n\\x y.pdf" "S24""#);
+        assert_eq!((title(&s), s.transfers[0].file.as_str()), ("Received x y.pdf from S24".into(), r"C:\Users\n\x y.pdf"));
         s.apply(r#"browse-mounted ba1c "K:\\""#);
         s.apply(r#"downloads "C:\\My files" missing"#);
         assert_eq!(s.downloads, Some(("C:\\My files".into(), "missing".into())));

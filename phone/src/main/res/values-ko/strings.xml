@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">무음으로 받음</string>
     <string name="text_copied">텍스트를 복사했습니다</string>
     <string name="link_received">링크를 받았습니다</string>
+    <string name="channel_transfers">파일 전송</string>
+    <string name="receiving_from">%1$s에서 받는 중</string>
+    <string name="file_sent">%1$s 보냄</string>
+    <string name="waiting_for">%1$s 기다리는 중</string>
+    <string name="open">열기</string>
     <string name="file_received">%1$s 받음</string>
     <string name="phone_sound_playing">컴퓨터에서 휴대전화 소리 재생 중</string>
     <string name="your_computer">내 컴퓨터</string>

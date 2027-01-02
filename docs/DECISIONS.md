@@ -1228,3 +1228,15 @@ Both stuttered: the phone queued 60 ms at most, so a longer Wi-Fi pause was hear
 
 - The computer asks with `kdeconnect.klink.insert`. The phone shows a notification that opens its camera app, and answers with what was there: a shared file and `clip-send`. The picture on the clipboard is at most 3000 pixels wide or high; the file is the original.
 - **No document scanning:** Google's scanner is closed source, which F-Droid does not take.
+
+## ADR-079: One transfer, one notification
+
+Sending was unclear: nothing said how far it was, each received file had a notification of its own, and a lost connection ended everything.
+
+- **The core tells, every client shows.** `transfer` about twice a second and one `transfer-end`, each way. Plasma gets its own job with Cancel (`org.kde.JobViewServerV2`), other desktops one notification that is rewritten, the phone one notification, and both apps a card.
+- **One upload job per device** for what is shared directly and what waited in the queue. `share-more <device> <n>` tells it how many files follow, so a batch the phone is still copying counts "3 of 20" from the start and ends once.
+- **What a lost connection left over goes back to the front of the queue**, file by file, and is sent when the device is back. Until then it is in memory only: if Knit itself ends in the middle of files shared directly, they are lost, as before.
+- **Files continue where they stopped.** The receiver writes to a hidden `.knit-….part`, named after device, path, size and modification time, so a changed file starts anew. For files from 1 MB the sender asks how much is there (`kdeconnect.share.request.resume`), and both compare a fingerprint of the last megabyte before going on with `offset`. Parts nobody continued go after a week.
+- **Cancel from either side** is `kdeconnect.share.request.cancel`, with the reason if it was a failure (a full disk).
+- **Older devices and KDE Connect** don't announce the new packets and don't get them: they receive everything as before, an interrupted file from its start.
+- Tests: `e2e/transfer.sh` (a batch, cancel each way, a receiver killed in the middle; with `OLD=` an older receiver). On a Galaxy S24 Ultra: progress, cancel, and a file that continued at 84% after Wi-Fi was off, with the same checksum (2027-01-02). Not covered: Bluetooth, the relay, Windows' own notifications.

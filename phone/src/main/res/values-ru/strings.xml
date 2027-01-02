@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">Получено без звука</string>
     <string name="text_copied">Текст скопирован</string>
     <string name="link_received">Получена ссылка</string>
+    <string name="channel_transfers">Передача файлов</string>
+    <string name="receiving_from">Получение от %1$s</string>
+    <string name="file_sent">Отправлено: %1$s</string>
+    <string name="waiting_for">Ожидание %1$s</string>
+    <string name="open">Открыть</string>
     <string name="file_received">Получено: %1$s</string>
     <string name="phone_sound_playing">Звук телефона на компьютере</string>
     <string name="your_computer">Ваш компьютер</string>

@@ -25,6 +25,9 @@ object Send {
     /** Paired devices as last listed, kept by the service, for sending without the UI. */
     @Volatile var paired: List<Device> = emptyList()
 
+    /** Computers whose batch was canceled while it was still being copied. */
+    val canceled: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
     /** One PC and one phone: the reachable paired computer, else the first paired one (the core queues for it). */
     fun target(): Device? = paired.firstOrNull { it.reachable } ?: paired.firstOrNull()
 
@@ -32,7 +35,17 @@ object Send {
     fun files(context: Context, device: String, uris: List<Uri>): Int {
         val dir = batch(context)
         var unread = 0
-        for (uri in uris) copy(context, uri, dir)?.let { Link.send("share $device ${it.path}") } ?: unread++
+        // The core counts all of them from the start, and each goes as soon as it is copied.
+        canceled -= device
+        Link.send("share-more $device ${uris.size}")
+        for ((i, uri) in uris.withIndex()) {
+            if (device in canceled) {
+                Link.send("share-more $device ${i - uris.size}")
+                break
+            }
+            val file = copy(context, uri, dir)
+            if (file != null) Link.send("share $device ${file.path}") else { unread++; Link.send("share-more $device -1") }
+        }
         report(context, unread)
         return unread
     }
@@ -42,6 +55,7 @@ object Send {
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val name = safe(query(context, root, DocumentsContract.Document.COLUMN_DISPLAY_NAME) ?: context.localized().getString(R.string.folder))
         val dir = File(batch(context), name).apply { mkdirs() }
+        Link.send("share-more $device 1")
         report(context, copyTree(context, tree, DocumentsContract.getTreeDocumentId(tree), dir))
         Link.send("share $device ${dir.path}")
     }
@@ -187,7 +201,7 @@ class ShareActivity : Activity() {
             else -> emptyList()
         }
         val text = i.getStringExtra(Intent.EXTRA_TEXT)
-        Toast.makeText(this, localized().getString(R.string.sending_to, device.name), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, localized().getString(if (device.reachable) R.string.sending_to else R.string.waiting_for, device.name), Toast.LENGTH_SHORT).show()
         // The read grant on the shared items lasts while this activity does: finish after copying.
         Thread {
             if (uris.isNotEmpty()) Send.files(this, device.id, uris) else if (text != null) Send.text(device.id, Send.link(text) ?: text)

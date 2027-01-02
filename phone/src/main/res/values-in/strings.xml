@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">Diterima tanpa suara</string>
     <string name="text_copied">Teks disalin</string>
     <string name="link_received">Tautan diterima</string>
+    <string name="channel_transfers">Transfer file</string>
+    <string name="receiving_from">Menerima dari %1$s</string>
+    <string name="file_sent">%1$s terkirim</string>
+    <string name="waiting_for">Menunggu %1$s</string>
+    <string name="open">Buka</string>
     <string name="file_received">%1$s diterima</string>
     <string name="phone_sound_playing">Suara ponsel di komputer</string>
     <string name="your_computer">Komputer Anda</string>

@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">ಸದ್ದಿಲ್ಲದೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ</string>
     <string name="text_copied">ಪಠ್ಯ ನಕಲಿಸಲಾಗಿದೆ</string>
     <string name="link_received">ಲಿಂಕ್ ಬಂದಿದೆ</string>
+    <string name="channel_transfers">ಫೈಲ್ ವರ್ಗಾವಣೆಗಳು</string>
+    <string name="receiving_from">%1$s ನಿಂದ ಸ್ವೀಕರಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="file_sent">%1$s ಕಳುಹಿಸಲಾಗಿದೆ</string>
+    <string name="waiting_for">%1$s ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ</string>
+    <string name="open">ತೆರೆಯಿರಿ</string>
     <string name="file_received">ಬಂದಿದೆ: %1$s</string>
     <string name="phone_sound_playing">ಫೋನ್ ಧ್ವನಿ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ</string>
     <string name="your_computer">ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್</string>

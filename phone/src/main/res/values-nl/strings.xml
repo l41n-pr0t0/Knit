@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">Stil ontvangen</string>
     <string name="text_copied">Tekst gekopieerd</string>
     <string name="link_received">Link ontvangen</string>
+    <string name="channel_transfers">Bestandsoverdrachten</string>
+    <string name="receiving_from">Ontvangen van %1$s</string>
+    <string name="file_sent">%1$s verzonden</string>
+    <string name="waiting_for">Wachten op %1$s</string>
+    <string name="open">Openen</string>
     <string name="file_received">%1$s ontvangen</string>
     <string name="phone_sound_playing">Telefoongeluid op de computer</string>
     <string name="your_computer">Je computer</string>

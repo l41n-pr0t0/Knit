@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">تم الاستلام بصمت</string>
     <string name="text_copied">تم نسخ النص</string>
     <string name="link_received">تم استلام رابط</string>
+    <string name="channel_transfers">نقل الملفات</string>
+    <string name="receiving_from">جارٍ الاستلام من %1$s</string>
+    <string name="file_sent">تم إرسال %1$s</string>
+    <string name="waiting_for">في انتظار %1$s</string>
+    <string name="open">فتح</string>
     <string name="file_received">تم استلام %1$s</string>
     <string name="phone_sound_playing">صوت الهاتف على الكمبيوتر</string>
     <string name="your_computer">كمبيوترك</string>

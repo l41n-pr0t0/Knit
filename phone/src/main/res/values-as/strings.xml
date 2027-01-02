@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">নীৰৱে পোৱা গৈছে</string>
     <string name="text_copied">পাঠ কপি হ\'ল</string>
     <string name="link_received">লিংক পোৱা গ\'ল</string>
+    <string name="channel_transfers">ফাইল স্থানান্তৰ</string>
+    <string name="receiving_from">%1$s ৰ পৰা গ্ৰহণ কৰি আছে</string>
+    <string name="file_sent">%1$s পঠিওৱা হ\'ল</string>
+    <string name="waiting_for">%1$s ৰ বাবে অপেক্ষা কৰি আছে</string>
+    <string name="open">খোলক</string>
     <string name="file_received">পোৱা গ\'ল: %1$s</string>
     <string name="phone_sound_playing">ফ\'নৰ ধ্বনি কম্পিউটাৰত</string>
     <string name="your_computer">আপোনাৰ কম্পিউটাৰ</string>

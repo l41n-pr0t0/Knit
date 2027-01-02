@@ -26,6 +26,11 @@ pub fn open(url: &str) -> Result<(), String> {
     if !is_web(url) {
         return Err("not a web link".into());
     }
+    launch(url)
+}
+
+/// Opens a link, or a file the user asked for, in its usual program.
+pub(crate) fn launch(what: &str) -> Result<(), String> {
     let mut cmd = if cfg!(windows) {
         let mut c = Command::new("rundll32");
         c.arg("url.dll,FileProtocolHandler");
@@ -39,12 +44,12 @@ pub fn open(url: &str) -> Result<(), String> {
         Command::new("xdg-open")
     };
     let mut child = cmd
-        .arg(url)
+        .arg(what)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|e| format!("cannot open the browser: {e}"))?;
+        .map_err(|e| format!("cannot open it: {e}"))?;
     std::thread::spawn(move || child.wait());
     Ok(())
 }

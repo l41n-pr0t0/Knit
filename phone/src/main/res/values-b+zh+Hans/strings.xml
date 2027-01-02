@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">静音接收</string>
     <string name="text_copied">文字已复制</string>
     <string name="link_received">已收到链接</string>
+    <string name="channel_transfers">文件传输</string>
+    <string name="receiving_from">正在从 %1$s 接收</string>
+    <string name="file_sent">已发送 %1$s</string>
+    <string name="waiting_for">正在等待 %1$s</string>
+    <string name="open">打开</string>
     <string name="file_received">已收到 %1$s</string>
     <string name="phone_sound_playing">正在电脑上播放手机声音</string>
     <string name="your_computer">您的电脑</string>

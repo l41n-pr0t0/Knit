@@ -25,7 +25,7 @@ use eframe::egui::{
     Stroke, StrokeKind, Ui, Vec2, pos2, vec2,
 };
 use look::{Look, pal};
-use state::{Feature, State};
+use state::{Feature, Stage, State};
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -352,6 +352,7 @@ impl App {
                         self.state.say("There are no files in it");
                     } else if !good.is_empty() {
                         self.state.send_files(&id, n);
+                        replies.push(format!("share-more {id} {}", good.len()));
                         replies.extend(good.iter().map(|p| format!("share {id} {}", p.display())));
                     }
                 }
@@ -719,6 +720,7 @@ impl eframe::App for App {
                     if page.of_device() {
                         self.header(ui, page);
                     }
+                    self.transfers(ui);
                     match page {
                         Page::Device => {
                             self.send_row(ui);
@@ -1138,15 +1140,79 @@ impl App {
         }
     }
 
+    /// Files on their way, each with its bar and Cancel, and for a while how it ended.
+    fn transfers(&mut self, ui: &mut Ui) {
+        let now = state::now();
+        self.state.transfers.retain(|t| t.stage != Stage::Done || now < t.ended_at + DONE_SECS);
+        if self.state.transfers.iter().any(|t| t.stage == Stage::Done) {
+            ui.ctx().request_repaint_after(Duration::from_secs(1));
+        }
+        let (mut send, mut close) = (None, None);
+        for (i, t) in self.state.transfers.iter().enumerate() {
+            let device = self.state.device(&t.device).map_or("the phone", |d| d.name.as_str());
+            let way = if t.out { "out" } else { "in" };
+            card().stroke(Stroke::new(1.0, pal().accent)).inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.spacing_mut().item_spacing.y = 8.0;
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        match t.stage {
+                            Stage::Running => {
+                                if ui.add(button("Cancel", false)).clicked() {
+                                    send = Some(format!("share-cancel {} {way}", t.device));
+                                }
+                            }
+                            _ => {
+                                if ui.add(button("OK", false)).clicked() {
+                                    close = Some(i);
+                                }
+                            }
+                        }
+                        if t.stage == Stage::Waiting && t.out && ui.add(button("Don't send", false)).clicked() {
+                            send = Some(format!("share-cancel {} out", t.device));
+                        }
+                        if t.stage == Stage::Done && !t.out && ui.add(button("Show in folder", false)).clicked() {
+                            open_folder(&t.file, true);
+                        }
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.add(egui::Label::new(egui::RichText::new(t.title(device)).font(semibold(14.0))).truncate());
+                        });
+                    });
+                });
+                if t.stage == Stage::Running {
+                    let (bar, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 8.0), Sense::hover());
+                    resp.widget_info(|| {
+                        let mut info = egui::WidgetInfo::labeled(egui::Role::ProgressIndicator, true, t.title(device));
+                        info.value = Some(f64::from(t.percent));
+                        info
+                    });
+                    ui.painter().rect_filled(bar, 4, look::wash(0.12));
+                    let full = bar.width() * t.percent as f32 / 100.0;
+                    ui.painter().rect_filled(Rect::from_min_size(bar.min, vec2(full.max(8.0), 8.0)), 4, pal().accent);
+                    ui.horizontal(|ui| {
+                        ui.label(egui::RichText::new(t.detail()).font(regular(12.0)).color(pal().soft));
+                        if t.all > 1 {
+                            ui.add(egui::Label::new(egui::RichText::new(&t.file).font(regular(12.0)).color(pal().muted)).truncate());
+                        }
+                    });
+                }
+            });
+        }
+        if let Some(line) = send {
+            self.send(&line);
+        }
+        if let Some(i) = close {
+            self.state.transfers.remove(i);
+        }
+    }
+
     /// What can go to the phone. While it is away, files and texts wait in the service.
     fn send_row(&mut self, ui: &mut Ui) {
         let Some(id) = self.current.clone() else { return };
         let reachable = self.state.device(&id).is_some_and(|d| d.reachable);
         ui.horizontal(|ui| {
             caption(ui, "Send");
-            if let Some(s) = self.state.sending.get(&id) {
-                ui.label(egui::RichText::new(format!("Sending {} of {}", (s.done + 1).min(s.all), s.all)).font(semibold(12.0)).color(pal().accent_text));
-            } else if can_drop() {
+            if can_drop() {
                 ui.label(egui::RichText::new("or drop files on this window").font(regular(12.0)).color(pal().soft));
             }
         });
@@ -1771,6 +1837,8 @@ fn about(d: &state::Device, cable: bool) -> String {
     parts.join(", ")
 }
 
+/// How long "Sent" stays on the page.
+const DONE_SECS: u64 = 15;
 /// How long a message stays at the bottom of the window.
 const NOTICE_SECS: u64 = 12;
 /// Between two looks for devices while none is there.

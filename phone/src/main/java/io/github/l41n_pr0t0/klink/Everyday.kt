@@ -31,6 +31,7 @@ import java.io.File
 class Everyday(private val context: Context, private val downloads: File) {
     private val nm = context.getSystemService(NotificationManager::class.java)
     private var lastBattery = ""
+    private val transfers = Transfers(context)
     private val words get() = context.localized()
 
     init {
@@ -56,6 +57,7 @@ class Everyday(private val context: Context, private val downloads: File) {
 
     fun stop() {
         context.unregisterReceiver(batteryReceiver)
+        transfers.stop()
         stopRinging()
     }
 
@@ -76,6 +78,8 @@ class Everyday(private val context: Context, private val downloads: File) {
                 val view = Intent(Intent.ACTION_VIEW, Uri.parse(e.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 notify(e.url.hashCode(), words.getString(R.string.link_received), e.url, view)
             }
+            is Event.Moving -> transfers.on(e.transfer)
+            is Event.TransferEnd -> transfers.end(e)
             is Event.FileReceived -> received(e.id, File(e.path))
             is Event.FileFailed -> failed(e)
             is Event.FindMyPhone -> main { ring(e.id, Send.paired.find { it.id == e.id }?.name) }
@@ -95,9 +99,7 @@ class Everyday(private val context: Context, private val downloads: File) {
         val there = chosen?.let { runCatching { Received.put(context, it, inside, file, mime) }.onFailure { e -> Log.w("Knit", "cannot use the chosen folder", e) }.getOrNull() }
         val uri = there ?: if (Build.VERSION.SDK_INT >= 29) publish(file, inside, mime) else null
         val missing = if (chosen != null && there == null) words.getString(R.string.folder_missing, Received.name(chosen), Received.USUAL) else null
-        val view = Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            .also { if (uri != null) it.setDataAndType(uri, mime) }
-        notify(file.path.hashCode(), words.getString(R.string.file_received, file.name), missing, view.takeIf { uri != null }, device)
+        transfers.arrived(device, Transfers.Arrived(file.name, uri, mime, missing))
     }
 
     private var failures = 0

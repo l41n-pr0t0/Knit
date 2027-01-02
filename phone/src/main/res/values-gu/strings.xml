@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">અવાજ વિના મળ્યું</string>
     <string name="text_copied">ટેક્સ્ટ કૉપિ થયું</string>
     <string name="link_received">લિંક મળી</string>
+    <string name="channel_transfers">ફાઇલ ટ્રાન્સફર</string>
+    <string name="receiving_from">%1$s પાસેથી મેળવી રહ્યા છીએ</string>
+    <string name="file_sent">%1$s મોકલ્યું</string>
+    <string name="waiting_for">%1$s ની રાહ જોઈ રહ્યા છીએ</string>
+    <string name="open">ખોલો</string>
     <string name="file_received">મળી: %1$s</string>
     <string name="phone_sound_playing">ફોનનો અવાજ કમ્પ્યુટર પર</string>
     <string name="your_computer">તમારું કમ્પ્યુટર</string>

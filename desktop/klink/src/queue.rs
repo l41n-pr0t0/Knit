@@ -2,16 +2,19 @@
 //! that is away wait in `queue.json` in the config folder and go out, in order, when it
 //! connects. Files are kept by path, not copied.
 
-use std::collections::HashSet;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::share::Entry;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum What {
     File(PathBuf),
+    /// A file and the folder it goes into, from a shared folder that did not get through whole.
+    Inside(PathBuf, String),
     Text(String),
     Url(String),
 }
@@ -19,14 +22,14 @@ pub enum What {
 impl What {
     pub fn kind(&self) -> &'static str {
         match self {
-            What::File(_) => "file",
+            What::File(_) | What::Inside(..) => "file",
             What::Text(_) => "text",
             What::Url(_) => "url",
         }
     }
     pub fn value(&self) -> String {
         match self {
-            What::File(p) => p.to_string_lossy().into_owned(),
+            What::File(p) | What::Inside(p, _) => p.to_string_lossy().into_owned(),
             What::Text(s) | What::Url(s) => s.clone(),
         }
     }
@@ -42,8 +45,6 @@ pub struct Item {
 pub struct Queue {
     path: PathBuf,
     items: Vec<Item>,
-    /// Devices whose queue is being delivered right now.
-    pub busy: HashSet<String>,
 }
 
 impl Queue {
@@ -51,7 +52,7 @@ impl Queue {
         let path = dir.join("queue.json");
         let items =
             std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        Queue { path, items, busy: HashSet::new() }
+        Queue { path, items }
     }
 
     fn save(&self) -> io::Result<()> {
@@ -71,9 +72,28 @@ impl Queue {
         Ok(id)
     }
 
-    pub fn remove(&mut self, id: u64) {
-        self.items.retain(|i| i.id != id);
+    pub fn remove(&mut self, id: u64) -> Option<Item> {
+        let at = self.items.iter().position(|i| i.id == id)?;
+        let item = self.items.remove(at);
         let _ = self.save();
+        Some(item)
+    }
+
+    /// What a lost connection left over goes before everything that waits already.
+    pub fn put_back(&mut self, device: &str, left: Vec<Entry>) -> io::Result<()> {
+        self.items.retain(|i| !left.iter().any(|e| e.id == Some(i.id)));
+        let next = self.items.iter().map(|i| i.id).max().unwrap_or(0) + 1;
+        let left = left.into_iter().zip(next..).map(|(e, id)| Item { id, device: device.into(), what: e.what });
+        self.items.splice(0..0, left);
+        self.save()
+    }
+
+    /// Drops the files that wait for [device]; returns how many.
+    pub fn clear_files(&mut self, device: &str) -> usize {
+        let before = self.items.len();
+        self.items.retain(|i| i.device != device || i.what.kind() != "file");
+        let _ = self.save();
+        before - self.items.len()
     }
 
     /// Empties [device]'s queue, or every queue; returns how many items went.
@@ -118,6 +138,12 @@ mod tests {
         q.remove(a1);
         let mut q = Queue::load(&dir);
         assert_eq!(q.for_device("a")[0].id, a2);
+        // A file that got stuck goes first, under an id of its own.
+        let stuck = What::Inside("/tmp/x".into(), "Trip".into());
+        q.put_back("a", vec![Entry { id: Some(a2), what: stuck.clone() }]).unwrap();
+        let mut q = Queue::load(&dir);
+        let a: Vec<What> = q.for_device("a").into_iter().map(|i| i.what).collect();
+        assert_eq!(a, [stuck, What::Text("three".into())]);
         // Ids stay unique after removals.
         assert!(q.push("a", What::Text("four".into())).unwrap() > a2);
         assert_eq!(q.clear(Some("a")), 3);

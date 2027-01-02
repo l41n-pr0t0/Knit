@@ -21,6 +21,8 @@ pub mod downloads;
 pub mod gamepad;
 pub mod input;
 pub mod insert;
+#[cfg(target_os = "linux")]
+mod jobs;
 #[cfg(unix)]
 pub mod klinkphone;
 pub mod lan;
@@ -48,6 +50,7 @@ pub mod share;
 pub mod sound;
 pub mod sync;
 pub mod tls;
+pub mod transfer;
 pub mod unlock;
 pub mod videourls;
 #[cfg(all(feature = "bluetooth", windows))]

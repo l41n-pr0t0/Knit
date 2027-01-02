@@ -22,6 +22,9 @@ sealed interface Event {
     data class Clipboard(val id: String, val text: String, val html: String? = null) : Event
     data class ClipImage(val id: String, val path: String) : Event
     data class ClipPrefsEvent(val id: String, val mode: String, val direction: String) : Event
+    data class Moving(val transfer: Transfer) : Event
+    /** [how]: done, canceled, failed or waiting; [last] is the last file's path. */
+    data class TransferEnd(val id: String, val out: Boolean, val how: String, val files: Int, val last: String, val device: String) : Event
     data class FileReceived(val id: String, val path: String) : Event
     data class SharedText(val id: String, val text: String) : Event
     data class SharedUrl(val id: String, val url: String) : Event
@@ -77,6 +80,11 @@ fun parseEvent(line: String): Event {
             MODE.find(line)?.groupValues?.get(1) ?: "auto",
             DIR.find(line)?.groupValues?.get(1) ?: "both",
         )
+        "transfer" -> {
+            val n = (3..8).map { w.getOrNull(it)?.toLongOrNull() ?: return Event.Other(line) }
+            Event.Moving(Transfer(id, w[2] == "out", n[0].toInt(), n[1].toInt(), n[2].toInt(), n[5], q(0), q(1)))
+        }
+        "transfer-end" -> Event.TransferEnd(id, w.getOrNull(2) == "out", w.getOrElse(3) { "" }, w.getOrNull(4)?.toIntOrNull() ?: 0, q(0), q(1))
         "file-received" -> Event.FileReceived(id, q(0))
         "share-text" -> Event.SharedText(id, q(0))
         "share-url" -> Event.SharedUrl(id, q(0))

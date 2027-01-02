@@ -17,6 +17,7 @@ use crate::more::{self, Clip, Out, Target};
 use crate::pairing::{PairState, PairingHandler, PairingHost};
 use crate::plugins::{self, BatteryInfo, Clipboard, PluginEvent};
 use crate::queue::{Queue, What};
+use crate::transfer;
 use crate::relay::{RelayClient, Relays};
 use crate::sftp::{self as sftpd, SftpServer, Storage};
 use crate::share::{self, Received};
@@ -53,6 +54,10 @@ pub enum Command {
     Clip(String, Option<String>),
     /// A file to a device (`share <device> <path>`).
     ShareFile(String, PathBuf),
+    /// So many files for the device follow with `share`.
+    ShareMore(String, i32),
+    /// Stops what goes `out` to the device (or waits for it), or comes `in`.
+    ShareCancel(String, bool),
     ShareText(String, String),
     ShareUrl(String, String),
     /// This device's battery, sent to every paired device.
@@ -106,6 +111,14 @@ impl Command {
             "clip" => {
                 let (text, html) = crate::clips::parse_clip_arg(&need("<text>")?);
                 Command::Clip(text, html)
+            }
+            "share-more" | "share-cancel" => {
+                let rest = need("<device> <files>|in|out")?;
+                match (word, rest.split_once(' ').unwrap_or_default()) {
+                    ("share-cancel", (dev, way @ ("in" | "out"))) => Command::ShareCancel(dev.into(), way == "out"),
+                    ("share-more", (dev, n)) if n.parse::<i32>().is_ok() => Command::ShareMore(dev.into(), n.parse().unwrap_or(0)),
+                    _ => return Err("usage: share-more <device> <files>, share-cancel <device> in|out".into()),
+                }
             }
             "share" | "share-text" | "share-url" => {
                 let rest = need("<device> <path|text|url>")?;
@@ -227,6 +240,15 @@ struct Device {
     timer_generation: u64,
 }
 
+/// What tasks ask of the core.
+enum Later {
+    /// The device's upload job ended: send what came into the queue meanwhile.
+    Ended(String),
+    /// Cancel, on the desktop's progress.
+    #[cfg(target_os = "linux")]
+    Cancel(String, bool),
+}
+
 pub struct Core {
     downloads: crate::downloads::Downloads,
     /// The folders the SFTP server shares, if any.
@@ -236,7 +258,10 @@ pub struct Core {
     /// The plugins added after wave 3.
     more: Vec<Box<dyn more::Plugin>>,
     /// The running upload job of each device, fed new files through its channel.
-    uploads: std::collections::HashMap<String, mpsc::UnboundedSender<Vec<PathBuf>>>,
+    uploads: std::collections::HashMap<String, mpsc::UnboundedSender<share::Msg>>,
+    job_tx: mpsc::UnboundedSender<Later>,
+    job_rx: mpsc::UnboundedReceiver<Later>,
+    inbox: Arc<crate::transfer::Inbox>,
     /// Shares waiting for their device to come back.
     queue: Arc<std::sync::Mutex<Queue>>,
     config: Arc<Config>,
@@ -359,7 +384,11 @@ impl Core {
     ) -> Self {
         let (timer_tx, timer_rx) = mpsc::unbounded_channel();
         let (local_tx, local_rx) = mpsc::unbounded_channel();
+        let (job_tx, job_rx) = mpsc::unbounded_channel();
         let mut core = Core {
+            job_tx,
+            job_rx,
+            inbox: Default::default(),
             downloads: crate::downloads::Downloads::new(downloads, config.dir()),
             sftp_storage,
             sftp_servers: Default::default(),
@@ -451,6 +480,16 @@ impl Core {
         mut commands: mpsc::UnboundedReceiver<Command>,
     ) {
         self.more_devices();
+        #[cfg(target_os = "linux")]
+        {
+            let tx = self.job_tx.clone();
+            tokio::spawn(async move {
+                let cancel = move |id, out| drop(tx.send(Later::Cancel(id, out)));
+                if let Err(e) = crate::jobs::run(cancel).await {
+                    eprintln!("transfers are not shown on the desktop: {e}");
+                }
+            });
+        }
         for (index, plugin) in self.more.iter_mut().enumerate() {
             plugin.start(more::Local { index, tx: self.local_tx.clone() });
         }
@@ -464,6 +503,15 @@ impl Core {
                     }
                 }
                 Some(event) = links.recv() => self.link_event(event),
+                Some(later) = self.job_rx.recv() => match later {
+                    Later::Ended(id) => {
+                        if let Some(link) = self.devices.get(&id).and_then(|d| d.link.clone()).filter(Link::is_open) {
+                            self.deliver_queue(&id, link);
+                        }
+                    }
+                    #[cfg(target_os = "linux")]
+                    Later::Cancel(id, out) => self.share_cancel(&id, out),
+                },
                 Some((id, generation)) = self.timer_rx.recv() => self.timer_fired(&id, generation),
                 command = commands.recv() => match command {
                     Some(Command::Quit) | None => break,
@@ -713,6 +761,10 @@ impl Core {
             self.sftp_request(id, &np);
             return;
         }
+        if matches!(np.r#type.as_str(), transfer::PACKET_TYPE_RESUME | transfer::PACKET_TYPE_OFFSET | transfer::PACKET_TYPE_CANCEL) {
+            self.transfer_packet(id, np);
+            return;
+        }
         if np.r#type.starts_with("kdeconnect.share.request") {
             self.share_received(id, np, payload);
             return;
@@ -829,6 +881,7 @@ impl Core {
             }
             Received::Update { number_of_files, total_payload_size } => {
                 emit(format!("share-update {id} files={number_of_files} bytes={total_payload_size}"));
+                self.inbox.update(id, &np);
             }
             Received::File => {
                 let id = id.to_string();
@@ -838,15 +891,12 @@ impl Core {
                     let text = format!("{} cannot be opened. Received files are in {}.", chosen.display(), dir.display());
                     crate::deskphone::notify("Folder not available", &text, "folder");
                 }
-                let name = np.get_string("filename", "");
-                tokio::spawn(async move {
-                    match share::receive_file(np, payload, &dir).await {
-                        Ok((path, n)) => {
-                            emit(format!("file-received {id} {n} {}", json(&path.to_string_lossy())))
-                        }
-                        Err(e) => emit(e.file_event("file-failed", &id, &name)),
-                    }
-                });
+                let resumes = self.resumes(&id);
+                if let Some((link, name)) =
+                    self.devices.get(&id).and_then(|d| Some((d.link.clone()?, d.identity.name.clone())))
+                {
+                    tokio::spawn(self.inbox.clone().receive(link, name, resumes, np, payload, dir));
+                }
             }
             Received::Nothing => {}
         }
@@ -940,57 +990,110 @@ impl Core {
         None
     }
 
+    /// Whether the device continues files and can be told to stop (Knit 0.6 and later).
+    fn resumes(&self, id: &str) -> bool {
+        let caps = self.devices.get(id).and_then(|d| d.identity.incoming_capabilities.as_ref());
+        caps.is_some_and(|c| c.iter().any(|t| t == transfer::PACKET_TYPE_RESUME))
+    }
+
+    fn transfer_packet(&mut self, id: &str, np: NetworkPacket) {
+        match np.r#type.as_str() {
+            transfer::PACKET_TYPE_RESUME => {
+                let Some(link) = self.devices.get(id).and_then(|d| d.link.clone()) else { return };
+                let dir = self.downloads.folder().0;
+                let id = id.to_string();
+                tokio::spawn(async move { link.send(&transfer::offset_packet(&id, &np, &dir).await) });
+            }
+            transfer::PACKET_TYPE_OFFSET => {
+                if let Some(job) = self.uploads.get(id) {
+                    let _ = job.send(share::Msg::Offset {
+                        ask: np.get_long("ask", -1),
+                        offset: u64::try_from(np.get_long("offset", 0)).unwrap_or(0),
+                        tail: np.get_string("tail", ""),
+                    });
+                }
+            }
+            // The sender stopped: here it comes in.
+            _ if np.get_boolean("sending", false) => {
+                if !self.inbox.stop(id, transfer::code_of(&np), true) {
+                    emit(transfer::Progress::new(id, &self.name_of(id), "in").end("canceled", 0, ""));
+                }
+            }
+            _ => {
+                if let Some(job) = self.uploads.get(id) {
+                    let _ = job.send(share::Msg::Stop { code: transfer::code_of(&np), by_peer: true });
+                }
+            }
+        }
+    }
+
+    /// Stops what goes `out` to a device, or waits for it, or what comes in from it.
+    fn share_cancel(&mut self, id: &str, out: bool) {
+        let stopped = match self.uploads.get(id) {
+            _ if !out => self.inbox.stop(id, "canceled", false),
+            Some(job) => job.send(share::Msg::Stop { code: "canceled", by_peer: false }).is_ok(),
+            None => false,
+        };
+        if !stopped {
+            if out {
+                lock(&self.queue).clear_files(id);
+            }
+            let way = if out { "out" } else { "in" };
+            emit(transfer::Progress::new(id, &self.name_of(id), way).end("canceled", 0, ""));
+        }
+    }
+
+    fn name_of(&self, id: &str) -> String {
+        self.devices.get(id).map(|d| d.identity.name.clone()).unwrap_or_default()
+    }
+
+    /// Hands [msg] to the device's running upload job, or starts one.
+    fn upload(&mut self, id: &str, link: Link, msg: share::Msg) {
+        let msg = match self.uploads.get(id) {
+            Some(tx) => match tx.send(msg) {
+                Ok(()) => return,
+                Err(mpsc::error::SendError(msg)) => msg,
+            },
+            None => msg,
+        };
+        let (tx, rx) = mpsc::unbounded_channel();
+        self.uploads.insert(id.to_string(), tx);
+        let (queue, id, ended) = (self.queue.clone(), id.to_string(), self.job_tx.clone());
+        let finished = {
+            let (queue, id) = (queue.clone(), id.clone());
+            move |item: u64, sent: bool| {
+                if let Some(item) = lock(&queue).remove(item).filter(|_| sent) {
+                    let (kind, value) = (item.what.kind(), json(&item.what.value()));
+                    emit(format!("queue-delivered {id} {} {kind} {value}", item.id));
+                }
+            }
+        };
+        let job = share::UploadJob::new(link, &self.name_of(&id), self.resumes(&id), rx, finished);
+        // shortcut: files shared directly are in the queue only once the connection is lost, so Knit ending
+        // in the middle loses them; queue them from the start if that is ever reported.
+        tokio::spawn(async move {
+            let left = job.run(vec![msg]).await;
+            if !left.is_empty()
+                && let Err(e) = lock(&queue).put_back(&id, left)
+            {
+                emit(format!("error cannot queue: {e}"));
+            }
+            let _ = ended.send(Later::Ended(id));
+        });
+    }
+
     /// Sends [id]'s queued shares one after the other; what is left when the link drops waits
     /// for the next connection.
     fn deliver_queue(&mut self, id: &str, link: Link) {
-        let items = {
-            let mut q = lock(&self.queue);
-            let items = q.for_device(id);
-            if items.is_empty() || !q.busy.insert(id.to_string()) {
-                return;
-            }
-            items
-        };
-        let (queue, id) = (self.queue.clone(), id.to_string());
-        tokio::spawn(async move {
-            for item in items {
-                let sent = match &item.what {
-                    What::Text(text) => link.send(&share::text_packet(text)),
-                    What::Url(url) => link.send(&share::url_packet(url)),
-                    What::File(path) => {
-                        if let Err(e) = std::fs::File::open(path) {
-                            lock(&queue).remove(item.id);
-                            let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
-                            emit(Failure::new("unreadable", e).file_event("send-failed", &id, &name));
-                            continue;
-                        }
-                        let ok = std::sync::atomic::AtomicBool::new(false);
-                        let (_, rx) = mpsc::unbounded_channel();
-                        share::UploadJob::new()
-                            .run(link.clone(), vec![path.clone()], rx, |r| match r {
-                                Ok(name) => {
-                                    ok.store(true, std::sync::atomic::Ordering::Relaxed);
-                                    emit(format!("sent file {id} {}", json(&name)));
-                                }
-                                Err((name, e)) => emit(e.file_event("send-failed", &id, &name)),
-                            })
-                            .await;
-                        ok.load(std::sync::atomic::Ordering::Relaxed)
-                    }
-                };
-                if !sent {
-                    break;
-                }
-                lock(&queue).remove(item.id);
-                emit(format!(
-                    "queue-delivered {id} {} {} {}",
-                    item.id,
-                    item.what.kind(),
-                    json(&item.what.value())
-                ));
-            }
-            lock(&queue).busy.remove(&id);
-        });
+        // A job that still runs asks again when it ends.
+        if self.uploads.get(id).is_some_and(|tx| !tx.is_closed()) {
+            return;
+        }
+        let items = lock(&self.queue).for_device(id);
+        if !items.is_empty() {
+            let entries = items.into_iter().map(|i| share::Entry { id: Some(i.id), what: i.what }).collect();
+            self.upload(id, link, share::Msg::Add(entries));
+        }
     }
 
     fn more_unloaded(&mut self, id: &str) {
@@ -1395,21 +1498,24 @@ impl Core {
                 }
             }
             Command::ShareFile(q, path) => {
-                if let Some((id, link)) = self.link_or_queue(&q, &What::File(path.clone())) {
-                    // `sendFiles`: join the running job, or start one.
-                    let paths = match self.uploads.get(&id) {
-                        Some(tx) => match tx.send(vec![path]) {
-                            Ok(()) => return,
-                            Err(mpsc::error::SendError(paths)) => paths,
-                        },
-                        None => vec![path],
-                    };
-                    let (tx, rx) = mpsc::unbounded_channel();
-                    self.uploads.insert(id.clone(), tx);
-                    tokio::spawn(share::UploadJob::new().run(link, paths, rx, move |r| match r {
-                        Ok(name) => emit(format!("sent file {id} {}", json(&name))),
-                        Err((name, e)) => emit(e.file_event("send-failed", &id, &name)),
-                    }));
+                let what = What::File(path);
+                if let Some((id, link)) = self.link_or_queue(&q, &what) {
+                    self.upload(&id, link, share::Msg::Add(vec![share::Entry { id: None, what }]));
+                }
+            }
+            Command::ShareMore(q, n) => {
+                // While it is away they are queued, each as it comes.
+                if let Some(id) = self.resolve(&q)
+                    && let Some(d) = self.devices.get(&id).filter(|d| d.pairing.state == PairState::Paired)
+                    && let Some(link) = d.link.clone()
+                    && (n > 0 || self.uploads.contains_key(&id))
+                {
+                    self.upload(&id, link, share::Msg::Expect(n));
+                }
+            }
+            Command::ShareCancel(q, out) => {
+                if let Some(id) = self.resolve(&q) {
+                    self.share_cancel(&id, out);
                 }
             }
             Command::Battery(info) => {
@@ -1439,7 +1545,7 @@ impl Core {
             }
             Command::More(word, rest) => self.more_command(&word, &rest),
             Command::Help => {
-                emit("commands: devices, refresh, rename <name>, connect <host[:port]>, pair|accept|reject|unpair <device>, features <device>, feature <device> <feature> on|off, ping <device> [message], clip <text>, battery <charge> <0|1>, share|share-text|share-url <device> <what> (queued while a paired device is away), queue, queue-clear [device], downloads, downloads-set <folder>|default (where received files go), quit".into());
+                emit("commands: devices, refresh, rename <name>, connect <host[:port]>, pair|accept|reject|unpair <device>, features <device>, feature <device> <feature> on|off, ping <device> [message], clip <text>, battery <charge> <0|1>, share|share-text|share-url <device> <what> (queued while a paired device is away), share-more <device> <files> (so many follow), share-cancel <device> in|out, queue, queue-clear [device], downloads, downloads-set <folder>|default (where received files go), quit".into());
                 for plugin in &self.more {
                     for usage in plugin.usage() {
                         emit(format!("commands: {usage}"));

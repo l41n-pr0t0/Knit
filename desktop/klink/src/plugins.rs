@@ -19,6 +19,8 @@ pub fn incoming_capabilities() -> Vec<String> {
     let more = [
         share::PACKET_TYPE_SHARE_REQUEST,
         share::PACKET_TYPE_SHARE_REQUEST_UPDATE,
+        crate::transfer::PACKET_TYPE_RESUME,
+        crate::transfer::PACKET_TYPE_CANCEL,
         sftp::PACKET_TYPE_SFTP_REQUEST,
     ];
     let extra = crate::more::all();

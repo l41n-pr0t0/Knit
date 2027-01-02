@@ -246,6 +246,7 @@ private fun HomeScreen(devices: List<Device>, open: String?, onGroup: (String?) 
             // Until a device is in a group, and in every empty one.
             val hint = if (group == null) paired.isNotEmpty() && Groups.list.isNotEmpty() && Groups.list.all { g -> paired.none { it.id in g.devices } } else shown.isEmpty()
             if (hint) Text(stringResource(R.string.group_hint, stringResource(R.string.all)), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            TransferCards(modifier = Modifier.padding(bottom = 10.dp))
             LazyColumn(Modifier.weight(1f)) {
                 items(shown, key = { it.id }) { DeviceCard(it, drag, drop, onOpen) }
                 if (group != null) return@LazyColumn

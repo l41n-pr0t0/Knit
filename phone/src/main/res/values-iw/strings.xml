@@ -197,6 +197,11 @@
     <string name="channel_received_quiet">התקבל בשקט</string>
     <string name="text_copied">הטקסט הועתק</string>
     <string name="link_received">התקבל קישור</string>
+    <string name="channel_transfers">העברות קבצים</string>
+    <string name="receiving_from">מתקבל מ-%1$s</string>
+    <string name="file_sent">%1$s נשלח</string>
+    <string name="waiting_for">ממתין ל-%1$s</string>
+    <string name="open">פתיחה</string>
     <string name="file_received">התקבל: %1$s</string>
     <string name="phone_sound_playing">צליל הטלפון במחשב</string>
     <string name="your_computer">המחשב שלך</string>

@@ -164,6 +164,7 @@ fun DevicePage(d: Device, onBack: () -> Unit, onSend: () -> Unit, onClips: () ->
         if (has("share")) {
             Primary(stringResource(R.string.send_files), Modifier.fillMaxWidth(), icon = Icons.UP_ARROW, height = 72.dp, onClick = onSend)
             Spacer(Modifier.height(10.dp))
+            TransferCards(d.id, Modifier.padding(bottom = 10.dp))
         }
         BoxWithConstraints {
             val wide = maxWidth >= 600.dp
@@ -322,22 +323,6 @@ fun SendScreen(devices: List<Device>, from: Device, onSync: () -> Unit, onBack: 
     val context = LocalContext.current
     var picked by remember { mutableStateOf<Picked?>(null) }
     var clips by remember { mutableStateOf(false) }
-    // Files sent of the batch, per computer: the core says "sent file" for each.
-    var progress by remember { mutableStateOf<Map<String, Pair<Int, Int>>>(emptyMap()) }
-    /** [n] of the files for [id] will not go: the bar counts the others. */
-    fun fewer(id: String, n: Int) {
-        val (done, all) = progress[id] ?: return
-        progress = if (all > n) progress + (id to (done to all - n)) else progress - id
-    }
-    LaunchedEffect(Unit) {
-        Link.events.collect { line ->
-            (parseEvent(line) as? Event.FileFailed)?.let { if (it.sending) fewer(it.id, 1) }
-            val w = line.split(' ')
-            if (w.size >= 3 && w[0] == "sent" && w[1] == "file") {
-                progress[w[2]]?.let { (done, all) -> progress = progress + (w[2] to ((done + 1).coerceAtMost(all) to all)) }
-            }
-        }
-    }
     fun count(plural: Int, n: Int) = context.resources.getQuantityString(plural, n, n)
     val files = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         if (uris.isNotEmpty()) picked = Picked.Files(uris, count(R.plurals.file_count, uris.size))
@@ -352,11 +337,7 @@ fun SendScreen(devices: List<Device>, from: Device, onSync: () -> Unit, onBack: 
     fun send(d: Device) {
         when (val p = picked ?: return) {
             is Picked.Files -> {
-                progress = progress + (d.id to (0 to p.uris.size))
-                Thread {
-                    val unread = Send.files(context, d.id, p.uris)
-                    (context as android.app.Activity).runOnUiThread { fewer(d.id, unread) }
-                }.start()
+                Thread { Send.files(context, d.id, p.uris) }.start()
             }
             is Picked.Folder -> Thread { Send.folder(context, d.id, p.tree) }.start()
             is Picked.Clip -> {
@@ -419,6 +400,7 @@ fun SendScreen(devices: List<Device>, from: Device, onSync: () -> Unit, onBack: 
                 IconButton(Icons.CLOSE, stringResource(R.string.clear_selection), { picked = null })
             }
         }
+        TransferCards(modifier = Modifier.padding(top = 14.dp))
         Row(Modifier.padding(top = 24.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.nearby), color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             IconButton(Icons.REFRESH, stringResource(R.string.look_again), { Link.send("refresh") }, Muted)
@@ -437,13 +419,6 @@ fun SendScreen(devices: List<Device>, from: Device, onSync: () -> Unit, onBack: 
                         }
                         Spacer(Modifier.size(12.dp))
                         Text(d.name, color = if (ready) Fg else Muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    progress[d.id]?.let { (done, all) ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Bar(done.toFloat() / all, Modifier.weight(1f))
-                            Spacer(Modifier.size(10.dp))
-                            Text("$done/$all", color = Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-                        }
                     }
                 }
             }

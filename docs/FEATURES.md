@@ -48,6 +48,8 @@ Send files, whole folders, photos and videos, or the clipboard, either way.
 2. Pick **File**, **Folder**, **Media** or **Clipboard**. You can pick several things before you send.
 3. Tap the computer under **Nearby**.
 
+While files are on their way, both sides show how far they are, the speed and **Cancel**: in the notifications and in Knit itself. What arrived is then one notification with **Open** and **Share** (on the computer **Show in folder**). If the connection drops, a file goes on where it stopped as soon as the two are connected again. **(later)**
+
 You can also share from any app: tap Share and choose **Knit**, or the computer by its name.
 
 **Links:** a page you share from the phone's browser opens in the computer's default browser. If the computer is off, it opens when the two are connected again. A link sent to the phone comes as a notification; tap it to open the page.
