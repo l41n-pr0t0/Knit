@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">Tilt the phone to aim</string>
     <string name="full_screen_on_computer">Full screen on the computer</string>
     <string name="end_slideshow">End the slideshow</string>
+    <string name="laser">Laser</string>
+    <string name="spotlight">Spotlight</string>
+    <string name="magnifier">Magnifier</string>
+    <string name="go_to_slide">Go to slide</string>
+    <string name="slide_keys">Next and Previous press</string>
+    <string name="page_keys">Page keys</string>
+    <string name="arrow_keys">Arrow keys</string>
     <string name="up">Up</string>
     <string name="down">Down</string>
     <string name="left">Left</string>

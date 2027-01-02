@@ -12,7 +12,10 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use tiny_skia::{FillRule, Paint, PathBuilder, Pixmap, PixmapPaint, Stroke, StrokeDash, Transform};
+use tiny_skia::{
+    FillRule, FilterQuality, Paint, PathBuilder, Pattern, Pixmap, PixmapPaint, SpreadMode, Stroke, StrokeDash,
+    Transform,
+};
 
 use crate::board::{self, Brush, Drawing, Info, Item, Page, Picture, Pt, Rect, Shape, Shift};
 pub use crate::board::{Background, Paper};
@@ -44,12 +47,24 @@ pub enum Select {
     Top,
 }
 
+/// How the pointer shows where it is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Mark {
+    /// The laser dot.
+    Dot,
+    /// Everything around it goes dark.
+    Spot,
+    /// What is under it, so many times larger.
+    Lens(f32),
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Msg {
-    /// The laser pointer at a fraction of the screen (0..1 each way).
+    /// The presenter's pointer at a fraction of the screen (0..1 each way).
     Pointer {
         x: f32,
         y: f32,
+        mark: Mark,
     },
     PointerHide,
     /// A drawing session on a pad of `width` x `height` units.
@@ -246,7 +261,9 @@ struct Scene {
     stale: (bool, bool),
     /// The frame sent to the window: background, ink, then pointer and hover marks.
     frame: Pixmap,
-    pointer: Option<Pt>,
+    pointer: Option<(Pt, Mark)>,
+    /// The screen as it was when the magnifier came up.
+    lens: Option<Pixmap>,
     hover: Option<(f32, f32, Tool)>,
     /// Pad units to screen pixels, and the pad's size.
     map: Option<(Shift, f32, f32)>,
@@ -274,6 +291,10 @@ struct Scene {
 }
 
 const POINTER_RADIUS: f32 = 0.012;
+const SPOT_RADIUS: f32 = 0.18;
+const LENS_RADIUS: f32 = 0.26;
+/// How dark it is outside the spotlight, of 255.
+const DIM: f32 = 190.0;
 const PICKED: [u8; 3] = [10, 132, 255];
 
 impl Scene {
@@ -287,6 +308,7 @@ impl Scene {
             stale: (false, false),
             frame: p(),
             pointer: None,
+            lens: None,
             hover: None,
             map: None,
             ink_shown: false,
@@ -312,6 +334,62 @@ impl Scene {
 
     fn pointer_radius(&self) -> f32 {
         (self.w.min(self.h) as f32 * POINTER_RADIUS).max(6.0)
+    }
+
+    /// Around the pointer, everything its mark draws (but for the dark around a spotlight).
+    fn mark_radius(&self, mark: Mark) -> f32 {
+        let side = self.w.min(self.h) as f32;
+        match mark {
+            Mark::Dot => self.pointer_radius() * 2.2,
+            Mark::Spot => side * SPOT_RADIUS + 2.0,
+            Mark::Lens(_) => side * LENS_RADIUS + 4.0,
+        }
+    }
+
+    fn spot(&self) -> bool {
+        matches!(self.pointer, Some((_, Mark::Spot)))
+    }
+
+    /// The dark around the spotlight, inside [r] only: a move draws two circles, not the screen.
+    fn dim(&mut self, r: Rect, at: Pt) {
+        let radius = self.w.min(self.h) as f32 * SPOT_RADIUS;
+        let stride = self.w as usize;
+        let frame = self.frame.data_mut();
+        for y in r.y0..r.y1 {
+            let dy = y as f32 + 0.5 - at.1;
+            for x in r.x0..r.x1 {
+                let far = (x as f32 + 0.5 - at.0).hypot(dy);
+                let dark = (DIM * ((far - radius) / 2.0 + 0.5).clamp(0.0, 1.0)) as u16;
+                if dark == 0 {
+                    continue;
+                }
+                let i = (y as usize * stride + x as usize) * 4;
+                for (c, px) in frame[i..i + 4].iter_mut().enumerate() {
+                    let add = if c == 3 { dark } else { 0 };
+                    *px = (u16::from(*px) * (255 - dark) / 255 + add).min(255) as u8;
+                }
+            }
+        }
+    }
+
+    fn magnify(&mut self, at: Pt, zoom: f32) {
+        let (radius, w) = (self.w.min(self.h) as f32 * LENS_RADIUS, self.w as f32);
+        let (Some(shot), Some(circle)) = (&self.lens, PathBuilder::from_circle(at.0, at.1, radius)) else {
+            return;
+        };
+        // The screenshot can have more pixels than the overlay, on a scaled screen.
+        let s = zoom * w / shot.width() as f32;
+        let place = Transform::from_row(s, 0.0, 0.0, s, at.0 * (1.0 - zoom), at.1 * (1.0 - zoom));
+        let shader = Pattern::new(shot.as_ref(), SpreadMode::Pad, FilterQuality::Bicubic, 1.0, place);
+        let glass = Paint { shader, anti_alias: true, ..Paint::default() };
+        self.frame.fill_path(&circle, &glass, FillRule::Winding, Transform::identity(), None);
+        let mut rim = Paint { anti_alias: true, ..Paint::default() };
+        // Dark around white, to show on any slide.
+        for (shade, width) in [(40, 7.0), (255, 3.0)] {
+            rim.set_color_rgba8(shade, shade, shade, 255);
+            let line = Stroke { width, ..Stroke::default() };
+            self.frame.stroke_path(&circle, &rim, &line, Transform::identity(), None);
+        }
     }
 
     fn camera(&self) -> Shift {
@@ -350,8 +428,7 @@ impl Scene {
     }
 
     fn mark_rect(&self) -> Option<Rect> {
-        let r = self.pointer_radius() * 2.2;
-        let a = self.pointer.map(|(x, y)| Rect::around(x, y, r));
+        let a = self.pointer.map(|((x, y), mark)| Rect::around(x, y, self.mark_radius(mark)));
         let b = self.hover.map(|(x, y, _)| Rect::around(x, y, self.rubber().max(24.0) + 4.0));
         let c = self.preview().and_then(Item::bounds).map(|r| self.area(r));
         let d = self.picked_box().map(|r| self.area(r).grown(self.grip_size() as i32));
@@ -607,13 +684,16 @@ impl Scene {
             _ => self.finish(),
         };
         let dirty = match msg {
-            Msg::Pointer { x, y } => {
-                self.pointer = Some((x.clamp(0.0, 1.0) * self.w as f32, y.clamp(0.0, 1.0) * self.h as f32));
-                None
+            Msg::Pointer { x, y, mark } => {
+                let was = self.spot();
+                let at = (x.clamp(0.0, 1.0) * self.w as f32, y.clamp(0.0, 1.0) * self.h as f32);
+                self.pointer = Some((at, mark));
+                (was != self.spot()).then(|| self.all())
             }
             Msg::PointerHide => {
-                self.pointer = None;
-                None
+                let was = self.spot();
+                (self.pointer, self.lens) = (None, None);
+                was.then(|| self.all())
             }
             Msg::InkBegin { width, height } => {
                 let (w, h) = (width.max(1.0), height.max(1.0));
@@ -1010,7 +1090,12 @@ impl Scene {
                 self.frame.stroke_path(&circle, &paint, &ring, Transform::identity(), None);
             }
         }
-        if let Some((x, y)) = self.pointer {
+        match self.pointer {
+            Some((at, Mark::Spot)) => self.dim(r, at),
+            Some((at, Mark::Lens(zoom))) => self.magnify(at, zoom),
+            _ => {}
+        }
+        if let Some(((x, y), Mark::Dot)) = self.pointer {
             let rad = self.pointer_radius();
             let mut paint = Paint { anti_alias: true, ..Paint::default() };
             for (k, alpha) in [(2.0, 40u8), (1.5, 70), (1.0, 255)] {
@@ -1113,7 +1198,21 @@ fn run(mut screen: native::Screen, rx: Receiver<Msg>) {
         msgs.extend(rx.try_iter());
         for m in msgs {
             match &m {
-                Msg::Pointer { .. } => last_pointer = Instant::now(),
+                Msg::Pointer { mark, .. } => {
+                    // shortcut: the slide as it was when the magnifier came up; take it again on
+                    // the way if people change slides or play a video under it.
+                    if matches!(mark, Mark::Lens(_)) && scene.lens.is_none() {
+                        let path = temp("knit-lens.png");
+                        match screenshot(&path)
+                            .and_then(|()| Pixmap::load_png(&path).map_err(|e| e.to_string()))
+                        {
+                            Ok(shot) => scene.lens = Some(shot),
+                            Err(e) => eprintln!("overlay: {e}"),
+                        }
+                        let _ = std::fs::remove_file(&path);
+                    }
+                    last_pointer = Instant::now();
+                }
                 Msg::Background(Background::Screen, _) => {
                     // The screen without the overlay on it.
                     if shown {
@@ -1567,9 +1666,37 @@ mod tests {
     }
 
     #[test]
+    fn spotlight_and_magnifier() {
+        let mut s = Scene::new(400, 200);
+        let at = |x: f32, mark| Msg::Pointer { x, y: 0.5, mark };
+        let r = s.apply(at(0.25, Mark::Spot)).unwrap().clamp(400, 200).unwrap();
+        assert_eq!((r.x0, r.y0, r.x1, r.y1), (0, 0, 400, 200), "the whole screen goes dark");
+        s.compose(r);
+        assert_eq!((px(&s.frame, 100, 100)[3], px(&s.frame, 300, 100)[3]), (0, 190));
+        // A small move draws the circles only, and leaves no trace.
+        let r = s.apply(at(0.3, Mark::Spot)).unwrap().clamp(400, 200).unwrap();
+        assert!(r.x1 < 200, "{r:?}");
+        s.compose(r);
+        assert_eq!((px(&s.frame, 120, 100)[3], px(&s.frame, 70, 100)[3]), (0, 190));
+        let r = s.apply(Msg::PointerHide).unwrap().clamp(400, 200).unwrap();
+        s.compose(r);
+        assert_eq!(px(&s.frame, 300, 100)[3], 0);
+        // Twice as large: what was 10 to the right of the middle is 20 to the right.
+        let mut shot = Pixmap::new(800, 400).unwrap(); // a screen at 200%
+        let mut red = Paint::default();
+        red.set_color_rgba8(255, 0, 0, 255);
+        let spot = tiny_skia::Rect::from_xywh(412.0, 192.0, 16.0, 16.0).unwrap();
+        shot.fill_rect(spot, &red, Transform::identity(), None);
+        s.lens = Some(shot);
+        let r = s.apply(at(0.5, Mark::Lens(2.0))).unwrap().clamp(400, 200).unwrap();
+        s.compose(r);
+        assert_eq!((px(&s.frame, 220, 100)[0], px(&s.frame, 205, 100)[0]), (255, 0));
+    }
+
+    #[test]
     fn pointer_and_ink_land_where_expected() {
         let mut s = Scene::new(400, 200);
-        let r = s.apply(Msg::Pointer { x: 0.25, y: 0.5 }).unwrap();
+        let r = s.apply(Msg::Pointer { x: 0.25, y: 0.5, mark: Mark::Dot }).unwrap();
         s.compose(r.clamp(400, 200).unwrap());
         assert_eq!(px(&s.frame, 100, 100)[0], 255);
         assert_eq!(px(&s.frame, 300, 100)[3], 0);

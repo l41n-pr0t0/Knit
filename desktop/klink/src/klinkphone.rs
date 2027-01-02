@@ -11,6 +11,7 @@ use crate::mirror::{USB_REQUEST, USB_STATE};
 use crate::monitor::{MONITOR, MONITOR_REQUEST};
 use crate::more::{Out, Plugin, Target, json, word};
 use crate::present::PACKET_TYPE_DIGITIZER_BOARD_STATE as BOARD;
+use crate::slides::{REQUEST as SLIDES_REQUEST, SLIDES};
 use crate::sound::{SOUND, SOUND_REQUEST};
 
 pub fn plugins() -> Vec<Box<dyn Plugin>> {
@@ -47,10 +48,10 @@ fn error_part(np: &NetworkPacket) -> String {
 
 impl Plugin for PhoneSide {
     fn incoming(&self) -> &'static [&'static str] {
-        &[USB_STATE, SOUND, BOARD, MONITOR]
+        &[USB_STATE, SOUND, BOARD, MONITOR, SLIDES]
     }
     fn outgoing(&self) -> &'static [&'static str] {
-        &[USB_REQUEST, SOUND_REQUEST, MONITOR_REQUEST]
+        &[USB_REQUEST, SOUND_REQUEST, MONITOR_REQUEST, SLIDES_REQUEST]
     }
     fn loaded(&mut self, _device: &str) -> Vec<NetworkPacket> {
         // No action: each asks for the current state.
@@ -58,6 +59,16 @@ impl Plugin for PhoneSide {
     }
     fn packet(&mut self, device: &str, np: &NetworkPacket) -> Out {
         let b = |k: &str| np.get_boolean(k, false);
+        if np.r#type == SLIDES {
+            // A picture is announced once saved (payload_to).
+            if np.has("picture") {
+                return Out::default();
+            }
+            let n = ["slide", "count", "next"].map(|k| np.get_int(k, 0));
+            let (title, notes) = (json(&np.get_string("title", "")), json(&np.get_string("notes", "")));
+            let kind = if b("pages") { "pages" } else { "show" };
+            return Out::event(format!("slides {device} {} {} {} {kind} [{title},{notes}]", n[0], n[1], n[2]));
+        }
         if np.r#type == BOARD {
             // The drawing board's answers; a screenshot is announced once saved (payload_to).
             return match np.get_string("action", "").as_str() {
@@ -129,6 +140,12 @@ impl Plugin for PhoneSide {
                 .flatten()
                 .map(|p| (p, format!("monitor-ended {device}")));
         }
+        if np.r#type == SLIDES {
+            self.views = (self.views + 1) % 8;
+            let path = self.pipe.as_ref()?.with_file_name(format!("slide-{}.png", self.views));
+            let at = json(&path.display().to_string());
+            return Some((path, format!("slide-picture {device} {} {at}", np.get_int("picture", 0))));
+        }
         if np.r#type == BOARD {
             // Next to the sound pipe, in the app's cache.
             if np.get_string("action", "") == "view" {
@@ -162,6 +179,21 @@ impl Plugin for PhoneSide {
             Ok((Target::Device(device.into()), Out::send(request(kind, action))))
         };
         match w {
+            "slides" => {
+                let (action, slide) = word(action);
+                let slide = slide.trim().parse::<i32>();
+                if device.is_empty()
+                    || !(matches!(action, "watch" | "unwatch")
+                        || matches!(action, "go" | "picture") && slide.is_ok())
+                {
+                    return Some(Err("usage: slides <device> watch|unwatch|go <n>|picture <n>".into()));
+                }
+                let mut np = request(SLIDES_REQUEST, action);
+                if let Ok(n) = slide {
+                    np.set_int("slide", n);
+                }
+                Some(Ok((Target::Device(device.into()), Out::send(np))))
+            }
             "usb-action" => Some(send(
                 USB_REQUEST,
                 &["mirror", "camera", "audio", "wifi", "stop", "state"],
@@ -238,6 +270,7 @@ impl Plugin for PhoneSide {
             "sound-send <device> <named pipe> [rate] [channels]   (this phone's sound on the computer)",
             "monitor <device> start <named pipe>|stop   (this phone as an extra screen of the computer)",
             "monitor-touch <device> down|move|up|scroll <x> <y>",
+            "slides <device> watch|unwatch|go <n>|picture <n>   (the slide show on the computer)",
             "sound-pipe <named pipe>   (where that sound is written)",
         ]
     }

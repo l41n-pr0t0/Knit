@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">Telefon zum Zielen neigen</string>
     <string name="full_screen_on_computer">Vollbild am Computer</string>
     <string name="end_slideshow">Präsentation beenden</string>
+    <string name="laser">Laser</string>
+    <string name="spotlight">Scheinwerfer</string>
+    <string name="magnifier">Lupe</string>
+    <string name="go_to_slide">Zu Folie gehen</string>
+    <string name="slide_keys">Weiter und Zurück drücken</string>
+    <string name="page_keys">Bildtasten</string>
+    <string name="arrow_keys">Pfeiltasten</string>
     <string name="up">Hoch</string>
     <string name="down">Runter</string>
     <string name="left">Links</string>

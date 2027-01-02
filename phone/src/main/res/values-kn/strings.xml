@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">ಗುರಿಯಿಡಲು ಫೋನ್ ಓರೆಯಾಗಿಸಿ</string>
     <string name="full_screen_on_computer">ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಪೂರ್ಣ ಪರದೆ</string>
     <string name="end_slideshow">ಸ್ಲೈಡ್ ಶೋ ಮುಗಿಸಿ</string>
+    <string name="laser">ಲೇಸರ್</string>
+    <string name="spotlight">ಸ್ಪಾಟ್‌ಲೈಟ್</string>
+    <string name="magnifier">ಭೂತಗನ್ನಡಿ</string>
+    <string name="go_to_slide">ಸ್ಲೈಡ್‌ಗೆ ಹೋಗಿ</string>
+    <string name="slide_keys">ಮುಂದೆ ಮತ್ತು ಹಿಂದೆ ಒತ್ತುವುದು</string>
+    <string name="page_keys">ಪುಟ ಕೀಗಳು</string>
+    <string name="arrow_keys">ಬಾಣದ ಕೀಗಳು</string>
     <string name="up">ಮೇಲೆ</string>
     <string name="down">ಕೆಳಗೆ</string>
     <string name="left">ಎಡ</string>

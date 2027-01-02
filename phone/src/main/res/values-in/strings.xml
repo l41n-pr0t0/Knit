@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">Miringkan ponsel untuk membidik</string>
     <string name="full_screen_on_computer">Layar penuh di komputer</string>
     <string name="end_slideshow">Akhiri presentasi</string>
+    <string name="laser">Laser</string>
+    <string name="spotlight">Lampu sorot</string>
+    <string name="magnifier">Kaca pembesar</string>
+    <string name="go_to_slide">Buka slide</string>
+    <string name="slide_keys">Berikutnya dan Sebelumnya menekan</string>
+    <string name="page_keys">Tombol halaman</string>
+    <string name="arrow_keys">Tombol panah</string>
     <string name="up">Atas</string>
     <string name="down">Bawah</string>
     <string name="left">Kiri</string>

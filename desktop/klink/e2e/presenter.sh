@@ -80,6 +80,19 @@ run_round() { # run_round LABEL
   import -window root "$WORK/p3.png"
   ! red_at "$WORK/p3.png" 646 360 || fail "($1): pointer-stop hides it"; echo "ok ($1): pointer-stop hides it"
 
+  # The spotlight leaves the middle as it is and the corner dark. The magnifier needs a screenshot tool.
+  if [ "$1" = compositor ]; then
+    import -window root "$WORK/s0.png"
+    local lit dark; lit=$(pixel "$WORK/s0.png" 700 360); dark=$(pixel "$WORK/s0.png" 1200 650 | awk '{print int($1/2)}')
+    for i in 1 2 3 4; do echo "pointer $DESK 0 0 spot" > "$WORK/phone/in"; sleep 0.1; done
+    import -window root "$WORK/s.png"
+    [ "$(pixel "$WORK/s.png" 700 360)" = "$lit" ] || fail "($1): the spotlight is clear: $(pixel "$WORK/s.png" 700 360)"
+    [ "$(pixel "$WORK/s.png" 1200 650 | cut -d" " -f1)" -lt "$dark" ] || fail "($1): and the rest is dark: $(pixel "$WORK/s.png" 1200 650)"
+    p pointer-stop "$DESK"; import -window root "$WORK/s2.png"
+    [ "$(pixel "$WORK/s2.png" 1200 650)" = "$(pixel "$WORK/s0.png" 1200 650)" ] || fail "($1): the dark goes with it"
+    echo "ok ($1): spotlight"
+  fi
+
   # Drawing: a 1000x600 pad maps to the screen at 1.2x, centred (offset 40, 0).
   p draw-start "$DESK" 1000 600
   for x in $(seq 100 20 600); do echo "draw-pen $DESK $x 250 0.8" > "$WORK/phone/in"; sleep 0.01; done

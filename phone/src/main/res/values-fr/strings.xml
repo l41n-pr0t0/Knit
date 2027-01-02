@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">Inclinez le téléphone pour viser</string>
     <string name="full_screen_on_computer">Plein écran sur l\'ordinateur</string>
     <string name="end_slideshow">Terminer le diaporama</string>
+    <string name="laser">Laser</string>
+    <string name="spotlight">Projecteur</string>
+    <string name="magnifier">Loupe</string>
+    <string name="go_to_slide">Aller à la diapositive</string>
+    <string name="slide_keys">Suivant et Précédent appuient sur</string>
+    <string name="page_keys">Touches de page</string>
+    <string name="arrow_keys">Touches fléchées</string>
     <string name="up">Haut</string>
     <string name="down">Bas</string>
     <string name="left">Gauche</string>

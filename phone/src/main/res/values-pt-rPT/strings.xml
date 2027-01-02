@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">Incline o telemóvel para apontar</string>
     <string name="full_screen_on_computer">Ecrã inteiro no computador</string>
     <string name="end_slideshow">Terminar a apresentação</string>
+    <string name="laser">Laser</string>
+    <string name="spotlight">Foco</string>
+    <string name="magnifier">Lupa</string>
+    <string name="go_to_slide">Ir para o diapositivo</string>
+    <string name="slide_keys">Seguinte e Anterior premem</string>
+    <string name="page_keys">Teclas de página</string>
+    <string name="arrow_keys">Teclas de seta</string>
     <string name="up">Para cima</string>
     <string name="down">Para baixo</string>
     <string name="left">Esquerda</string>

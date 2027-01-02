@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">أمِل الهاتف للتوجيه</string>
     <string name="full_screen_on_computer">ملء الشاشة على الكمبيوتر</string>
     <string name="end_slideshow">إنهاء عرض الشرائح</string>
+    <string name="laser">ليزر</string>
+    <string name="spotlight">بقعة ضوء</string>
+    <string name="magnifier">مكبّر</string>
+    <string name="go_to_slide">الانتقال إلى شريحة</string>
+    <string name="slide_keys">التالي والسابق يضغطان</string>
+    <string name="page_keys">مفتاحي الصفحة</string>
+    <string name="arrow_keys">مفتاحي الأسهم</string>
     <string name="up">أعلى</string>
     <string name="down">أسفل</string>
     <string name="left">يسار</string>

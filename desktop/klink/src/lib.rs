@@ -48,6 +48,7 @@ pub mod serve;
 pub mod session;
 pub mod sftp;
 pub mod share;
+pub mod slides;
 pub mod sound;
 pub mod sync;
 pub mod tls;

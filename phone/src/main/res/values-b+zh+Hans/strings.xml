@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">倾斜手机来瞄准</string>
     <string name="full_screen_on_computer">在电脑上全屏</string>
     <string name="end_slideshow">结束放映</string>
+    <string name="laser">激光</string>
+    <string name="spotlight">聚光灯</string>
+    <string name="magnifier">放大镜</string>
+    <string name="go_to_slide">转到幻灯片</string>
+    <string name="slide_keys">“下一张”和“上一张”按下</string>
+    <string name="page_keys">翻页键</string>
+    <string name="arrow_keys">方向键</string>
     <string name="up">上</string>
     <string name="down">下</string>
     <string name="left">左</string>

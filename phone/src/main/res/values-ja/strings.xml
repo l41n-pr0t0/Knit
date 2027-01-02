@@ -127,6 +127,13 @@
     <string name="tilt_to_aim">スマートフォンを傾けて位置を合わせます</string>
     <string name="full_screen_on_computer">パソコンで全画面表示</string>
     <string name="end_slideshow">スライドショーを終了</string>
+    <string name="laser">レーザー</string>
+    <string name="spotlight">スポットライト</string>
+    <string name="magnifier">拡大鏡</string>
+    <string name="go_to_slide">スライドへ移動</string>
+    <string name="slide_keys">「次へ」「前へ」で押すキー</string>
+    <string name="page_keys">ページキー</string>
+    <string name="arrow_keys">矢印キー</string>
     <string name="up">上</string>
     <string name="down">下</string>
     <string name="left">左</string>
