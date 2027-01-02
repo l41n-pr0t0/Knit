@@ -7,7 +7,7 @@ For the Knit phone app and the Knit program for the computer. Last updated: 26 D
 - Knit has no account, no ads, no analytics and no tracking.
 - We run no server for Knit, and nothing you do in it is sent to us.
 - Your data goes between your own paired devices.
-- Knit uses the internet for three things only: song lyrics, updates, and a relay if you set one up.
+- Knit uses the internet for four things only: song lyrics, updates, a map if you open one, and a relay if you set one up.
 
 "We" is Harshul Kala, who maintains Knit. "Knit" is the app and program from [this repository](https://github.com/l41n-pr0t0/Knit); a copy changed by someone else may behave differently.
 
@@ -32,6 +32,7 @@ Only what a feature needs, only to devices you have paired, and only while its p
 | Remote input, game controller, presentation | Your touches, keys and movements |
 | Run command | The names of the commands, and which one you tap |
 | Unlock Windows | Your Windows password, sent to that computer each time you unlock it |
+| Find my phone | The phone's location, only if you turn on **Share location** for that computer, and only each time someone there looks it up. The phone shows a notification each time |
 | Phone status | Battery, charging, mobile network type and signal strength |
 
 A paired device can use everything you leave on for it, so pair only devices you trust.
@@ -52,6 +53,7 @@ As with any connection, each of these sees your IP address.
 | [LRCLIB](https://lrclib.net) | You open the **Lyrics** or **Sing along** view while something plays | The title and artist |
 | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) | You press **Check for updates**, or install or update Knit | A request for the newest version or its files. Nothing about you or your devices |
 | A relay | Only if you set one up | See below |
+| [OpenStreetMap](https://osmfoundation.org/wiki/Privacy_Policy) | You press **Open map** after looking up your phone | The phone's location, in the address of the page your browser opens |
 
 **Relay.** For devices on different networks. You run it yourself, or use one from someone you trust; we offer none. It passes on encrypted data it cannot read. It does see your devices' IP addresses, IDs and names, and when and how much they send.
 
@@ -64,7 +66,7 @@ As with any connection, each of these sees your IP address.
 - **Your Windows password** is kept only if you choose *Fingerprint or face*. It is encrypted with a key held by Android's keystore that needs your fingerprint or face each time, and is left out of backups.
 - **Android's backup.** Knit has no backup of its own. If you use Android's, it includes only Knit's settings, such as the theme, each computer's options and saved addresses. It goes to your own Google account, not to us. Version 0.2.0 and earlier did not limit it, so there it can also include the other private data listed above, except the Windows password.
 
-**On the computer**, in `~/.config/klink` (Linux) or `%APPDATA%\klink` (Windows): settings, commands, paired devices and their addresses, this computer's encryption key, the clipboard history, contacts from the phone, and the wallpaper. Small copies of photos are deleted after a day. Cover art is kept in the cache folder. If you pair a phone running an app that shares text messages, such as KDE Connect, those messages are kept there too. The Windows password is never stored.
+**On the computer**, in `~/.config/klink` (Linux) or `%APPDATA%\klink` (Windows): settings, commands, paired devices and their addresses, this computer's encryption key, the clipboard history, contacts from the phone, and the wallpaper. Small copies of photos are deleted after a day. Cover art is kept in the cache folder. The last place a phone was found is kept, for when it cannot be reached; it is readable by your user account only. If you pair a phone running an app that shares text messages, such as KDE Connect, those messages are kept there too. The Windows password is never stored.
 
 - **The Linux system log.** On Linux, the Knit service writes technical messages about connections to the system log (`journalctl --user -u klink`). In version 0.2.0 and earlier it also wrote what passed through it: text you copied, links you shared, names and numbers of contacts and calls, and what was playing. Update with the installer to stop that; what is already there stays until the system clears it.
 
@@ -84,10 +86,11 @@ Android asks before the ones that matter, and Knit works without them, minus the
 | Nearby devices, local network, Wi-Fi | Finding and reaching your devices |
 | Notifications | Pairing requests, received files, and showing that Knit is running |
 | Fingerprint or face | Lock, Unlock and kept passwords. Android does the check; Knit never sees your fingerprint or face |
+| Location, all the time | Only if you turn on **Share location**. All the time, as a phone you are looking for is not open on Knit |
 | Install apps | In versions that install their own updates: only when you tap the update, and Android asks you first |
 | Camera | Optional, requested only when you tap **Scan QR code**. Camera frames are decoded locally on the phone and never saved or uploaded |
 
-Knit does not use your location, and has no access to your text messages or other apps' notifications.
+Knit has no access to your text messages or other apps' notifications.
 
 ## Reports you send
 

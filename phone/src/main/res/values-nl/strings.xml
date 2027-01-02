@@ -309,6 +309,9 @@
     <string name="default_ringtone">Standaard</string>
     <string name="ringtone">Beltoon</string>
     <string name="flash_flashlight">Zaklamp laten knipperen</string>
+    <string name="share_location">Locatie delen</string>
+    <string name="share_location_detail">Deze computer kan zien waar de telefoon is, en je krijgt elke keer een melding.</string>
+    <string name="located_by">%1$s heeft opgezocht waar deze telefoon is</string>
 
     <!-- Settings -->
     <string name="appearance_heading">UITERLIJK</string>

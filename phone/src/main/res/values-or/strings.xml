@@ -309,6 +309,9 @@
     <string name="default_ringtone">ଡିଫଲ୍ଟ</string>
     <string name="ringtone">ରିଂଟୋନ୍</string>
     <string name="flash_flashlight">ଫ୍ଲାସଲାଇଟ୍ ଝଲକାନ୍ତୁ</string>
+    <string name="share_location">ଅବସ୍ଥାନ ସେୟାର୍ କରନ୍ତୁ</string>
+    <string name="share_location_detail">ଫୋନ୍ କେଉଁଠି ଅଛି ଏହି କମ୍ପ୍ୟୁଟର ଦେଖିପାରିବ, ଏବଂ ପ୍ରତ୍ୟେକ ଥର ଆପଣ ବିଜ୍ଞପ୍ତି ପାଇବେ।</string>
+    <string name="located_by">ଏହି ଫୋନ୍ କେଉଁଠି ଅଛି %1$s ଦେଖିଲା</string>
 
     <!-- Settings -->
     <string name="appearance_heading">ରୂପ</string>

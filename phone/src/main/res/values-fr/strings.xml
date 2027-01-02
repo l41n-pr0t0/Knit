@@ -310,6 +310,9 @@
     <string name="default_ringtone">Par défaut</string>
     <string name="ringtone">Sonnerie</string>
     <string name="flash_flashlight">Faire clignoter la lampe</string>
+    <string name="share_location">Partager la position</string>
+    <string name="share_location_detail">Cet ordinateur peut voir où est le téléphone, et vous recevez une notification à chaque fois.</string>
+    <string name="located_by">%1$s a cherché où est ce téléphone</string>
 
     <!-- Settings -->
     <string name="appearance_heading">APPARENCE</string>

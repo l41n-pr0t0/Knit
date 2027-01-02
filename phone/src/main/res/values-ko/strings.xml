@@ -308,6 +308,9 @@
     <string name="default_ringtone">기본값</string>
     <string name="ringtone">벨소리</string>
     <string name="flash_flashlight">손전등 깜박이기</string>
+    <string name="share_location">위치 공유</string>
+    <string name="share_location_detail">이 컴퓨터에서 휴대전화의 위치를 볼 수 있으며, 볼 때마다 알림이 표시됩니다.</string>
+    <string name="located_by">%1$s에서 이 휴대전화의 위치를 확인했습니다</string>
 
     <!-- Settings -->
     <string name="appearance_heading">모양</string>

@@ -313,6 +313,9 @@
     <string name="default_ringtone">الافتراضية</string>
     <string name="ringtone">نغمة الرنين</string>
     <string name="flash_flashlight">وميض المصباح</string>
+    <string name="share_location">مشاركة الموقع</string>
+    <string name="share_location_detail">يمكن لهذا الكمبيوتر رؤية مكان الهاتف، ويصلك إشعار في كل مرة.</string>
+    <string name="located_by">بحث %1$s عن مكان هذا الهاتف</string>
 
     <!-- Settings -->
     <string name="appearance_heading">المظهر</string>

@@ -309,6 +309,9 @@
     <string name="default_ringtone">ਪੂਰਵ-ਨਿਰਧਾਰਿਤ</string>
     <string name="ringtone">ਰਿੰਗਟੋਨ</string>
     <string name="flash_flashlight">ਫਲੈਸ਼ਲਾਈਟ ਟਿਮਟਿਮਾਓ</string>
+    <string name="share_location">ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰੋ</string>
+    <string name="share_location_detail">ਇਹ ਕੰਪਿਊਟਰ ਦੇਖ ਸਕਦਾ ਹੈ ਕਿ ਫ਼ੋਨ ਕਿੱਥੇ ਹੈ, ਅਤੇ ਹਰ ਵਾਰ ਤੁਹਾਨੂੰ ਸੂਚਨਾ ਮਿਲਦੀ ਹੈ।</string>
+    <string name="located_by">%1$s ਨੇ ਦੇਖਿਆ ਕਿ ਇਹ ਫ਼ੋਨ ਕਿੱਥੇ ਹੈ</string>
 
     <!-- Settings -->
     <string name="appearance_heading">ਦਿੱਖ</string>

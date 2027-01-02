@@ -310,6 +310,9 @@
     <string name="default_ringtone">ברירת מחדל</string>
     <string name="ringtone">רינגטון</string>
     <string name="flash_flashlight">הבהוב הפנס</string>
+    <string name="share_location">שיתוף מיקום</string>
+    <string name="share_location_detail">המחשב הזה יכול לראות איפה הטלפון, ובכל פעם תתקבל התראה.</string>
+    <string name="located_by">%1$s בדק איפה הטלפון הזה</string>
 
     <!-- Settings -->
     <string name="appearance_heading">מראה</string>

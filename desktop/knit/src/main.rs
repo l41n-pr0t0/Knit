@@ -228,6 +228,7 @@ enum Picked {
 enum Use {
     Run(Feature),
     Find,
+    Locate,
     Browse,
     Insert,
 }
@@ -244,6 +245,8 @@ enum Ask {
     Text(String),
     /// A new command: its name and its line.
     Command(String, String),
+    /// Where the phone is.
+    Place,
 }
 
 /// For a tray: the ringing screen in a window of its own, unless the open window shows it.
@@ -1407,6 +1410,29 @@ impl App {
                             });
                         }
                     }
+                    Ask::Place => {
+                        let place = self.state.place.clone().unwrap_or_default();
+                        title(ui, self.state.device(&place.device).map_or("The phone", |d| &d.name));
+                        let small = |ui: &mut Ui, t: String| ui.label(egui::RichText::new(t).font(regular(13.0)).color(pal().muted));
+                        if let Some((lat, lon, accuracy, at)) = place.at {
+                            ui.label(egui::RichText::new(format!("{lat:.5}, {lon:.5}")).font(semibold(22.0)));
+                            small(ui, format!("Within {accuracy:.0} m, {}", state::ago(at / 1000, state::now())));
+                            ui.horizontal(|ui| {
+                                // OpenStreetMap sees the place only once this is pressed.
+                                if ui.add(button("Open map", true)).clicked() {
+                                    ui.ctx().open_url(egui::OpenUrl::new_tab(state::map_url(lat, lon)));
+                                }
+                                if ui.add(button("Copy", false)).clicked() {
+                                    ui.ctx().copy_text(format!("{lat:.6}, {lon:.6}"));
+                                }
+                            });
+                        }
+                        match &place.error {
+                            Some(e) => small(ui, e.clone()),
+                            None if !place.done => small(ui, if place.at.is_some() { "Looking for where it is now…" } else { "Looking…" }.into()),
+                            None => small(ui, "The phone shows a notification that you looked.".into()),
+                        };
+                    }
                     Ask::Command(name, command) => {
                         title(ui, "Add a command");
                         ui.label(egui::RichText::new("It shows as a button on your paired phones and runs on this computer.").font(regular(13.0)).color(pal().muted));
@@ -1458,6 +1484,10 @@ impl App {
                 (Use::Run(Feature::Presentation), "Slides", "Present from the phone", "Start", reachable),
             ]
         };
+        if cfg!(target_os = "linux") && !computer {
+            let at = all.iter().position(|u| matches!(u.0, Use::Find)).map_or(0, |i| i + 1);
+            all.insert(at, (Use::Locate, "Where is it", "Asks for your password or fingerprint", "Show", true));
+        }
         // These start on the phone; here they can only be stopped.
         for f in Feature::here() {
             if matches!(f, Feature::Drawing | Feature::Monitor) && live(f) {
@@ -1472,6 +1502,7 @@ impl App {
                     let (icon, on) = match what {
                         Use::Run(f) => (feature_icon(f), live(f)),
                         Use::Find => (Icon::Bell, false),
+                        Use::Locate => (Icon::Phone, false),
                         Use::Browse => (Icon::Folder, false),
                         Use::Insert => (Icon::Media, false),
                     };
@@ -1499,6 +1530,11 @@ impl App {
             Some(Use::Find) => {
                 self.send(&format!("find {id}"));
                 self.state.say("Ringing. Tap Found it on the phone to stop.");
+            }
+            Some(Use::Locate) => {
+                self.state.place = Some(state::Place { device: id.clone(), ..Default::default() });
+                self.ask = Some(Ask::Place);
+                self.send(&format!("locate {id}"));
             }
             Some(Use::Insert) => {
                 self.send(&format!("insert {id}"));

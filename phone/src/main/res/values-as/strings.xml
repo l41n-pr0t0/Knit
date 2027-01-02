@@ -309,6 +309,9 @@
     <string name="default_ringtone">ডিফ\'ল্ট</string>
     <string name="ringtone">ৰিংট\'ন</string>
     <string name="flash_flashlight">ফ্লেশ্বলাইট জিলিকাওক</string>
+    <string name="share_location">অৱস্থান শ্বেয়াৰ কৰক</string>
+    <string name="share_location_detail">এই কম্পিউটাৰে ফোনটো ক’ত আছে চাব পাৰে, আৰু প্ৰতিবাৰে আপুনি জাননী পাব।</string>
+    <string name="located_by">%1$s-এ এই ফোনটো ক’ত আছে চালে</string>
 
     <!-- Settings -->
     <string name="appearance_heading">ৰূপ</string>

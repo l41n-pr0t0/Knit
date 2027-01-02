@@ -92,7 +92,7 @@ fn request(body: Value) -> NetworkPacket {
     packet_of(PACKET_TYPE_PHOTOS_REQUEST, &body)
 }
 
-fn packet_of(r#type: &str, body: &Value) -> NetworkPacket {
+pub(crate) fn packet_of(r#type: &str, body: &Value) -> NetworkPacket {
     let mut np = NetworkPacket::new(r#type);
     for (k, v) in body.as_object().into_iter().flatten() {
         np.set_json(k, Some(v.clone()));

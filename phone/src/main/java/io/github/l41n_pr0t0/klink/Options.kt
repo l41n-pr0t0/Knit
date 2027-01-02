@@ -205,6 +205,7 @@ fun FeatureSettingsPage(device: String, key: String, onBack: () -> Unit) {
                         .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, tone?.let(Uri::parse)))
                 }
                 Switch(device, stringResource(R.string.flash_flashlight), "find_flash", false)
+                ShareLocation(device)
             }
         }
         HorizontalDivider(color = Line, thickness = 1.dp)
@@ -222,19 +223,37 @@ private fun Item(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.Center) { content() }
 }
 
+/** On only with Android's "Allow all the time": a phone being looked for is not being used. */
 @Composable
-private fun Switch(device: String, name: String, key: String, default: Boolean, detail: String? = null) {
+private fun ShareLocation(device: String) {
+    val context = LocalContext.current
+    var again by remember { mutableIntStateOf(0) }
+    fun settle() { if (!Locate.allowed(context)) { Opt.put(device, Locate.KEY, false); again++ } }
+    val always = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { settle() }
+    // Android wants the two asked one after the other.
+    val first = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r[Locate.permissions[0]] == true && Locate.permissions.size > 1) always.launch(Locate.permissions[1]) else settle()
+    }
+    key(again) {
+        Switch(device, stringResource(R.string.share_location), Locate.KEY, false, stringResource(R.string.share_location_detail)) { on ->
+            if (on && !Locate.allowed(context)) first.launch(arrayOf(Locate.permissions[0], android.Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
+    }
+}
+
+@Composable
+private fun Switch(device: String, name: String, key: String, default: Boolean, detail: String? = null, onSet: (Boolean) -> Unit = {}) {
     var on by remember { mutableStateOf(Opt.bool(device, key, default)) }
     HorizontalDivider(color = Line, thickness = 1.dp)
     androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { on = !on; Opt.put(device, key, on) }.padding(horizontal = 20.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { on = !on; Opt.put(device, key, on); onSet(on) }.padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(name, color = Fg, fontSize = 16.sp, fontWeight = FontWeight.Medium)
             if (detail != null) Text(detail, color = Muted, fontSize = 13.sp)
         }
-        Toggle(on) { on = it; Opt.put(device, key, it) }
+        Toggle(on) { on = it; Opt.put(device, key, it); onSet(it) }
     }
 }
 

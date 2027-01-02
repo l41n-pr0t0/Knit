@@ -309,6 +309,9 @@
     <string name="default_ringtone">ডিফল্ট</string>
     <string name="ringtone">রিংটোন</string>
     <string name="flash_flashlight">ফ্ল্যাশলাইট ঝলকান</string>
+    <string name="share_location">অবস্থান শেয়ার করুন</string>
+    <string name="share_location_detail">এই কম্পিউটার ফোনটি কোথায় আছে দেখতে পারে, আর প্রতিবার আপনি একটি বিজ্ঞপ্তি পাবেন।</string>
+    <string name="located_by">%1$s দেখেছে এই ফোনটি কোথায় আছে</string>
 
     <!-- Settings -->
     <string name="appearance_heading">চেহারা</string>

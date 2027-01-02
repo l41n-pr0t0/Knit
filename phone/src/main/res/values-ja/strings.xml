@@ -308,6 +308,9 @@
     <string name="default_ringtone">デフォルト</string>
     <string name="ringtone">着信音</string>
     <string name="flash_flashlight">ライトを点滅</string>
+    <string name="share_location">位置情報を共有</string>
+    <string name="share_location_detail">このパソコンからスマートフォンの場所を確認できます。確認のたびに通知が届きます。</string>
+    <string name="located_by">%1$s がこのスマートフォンの場所を確認しました</string>
 
     <!-- Settings -->
     <string name="appearance_heading">外観</string>

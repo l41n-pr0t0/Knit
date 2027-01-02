@@ -361,11 +361,15 @@ Open the computer's lock screen from the phone. It is off until you turn it on.
 ## Find my phone and Ring computer
 
 - **Find my phone:** click **Find my phone** in the Knit window. The phone rings even on silent; tap **Found it** to stop.
+- **Where is it (later, Linux):** click **Show** in the Knit window and confirm with your password or fingerprint. You see the phone's position, how exact it is and how old, with **Open map**. If the phone cannot be reached, you see where it was found last. Turn on **Share location** on the phone first, and allow it *all the time*. The phone shows a notification each time.
 - **Ring computer:** the tile on the phone's device page rings the computer, for 30 seconds or until **Found it** on the computer. The same screen as on the phone comes up there by itself, also when only the tray runs; the tray menu has **Stop ringing** too.
 
 **Settings**
 - *Ringtone*: any ringtone or alarm on the phone.
 - *Flash the flashlight* while ringing.
+- *Share location* **(later)**, off by default, for each computer.
+
+**Needs, for the location:** the phone must be on, with its location turned on, and reachable: on the same network, or through a VPN or your relay.
 
 ## Calls and contacts
 

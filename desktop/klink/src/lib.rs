@@ -27,6 +27,8 @@ mod jobs;
 #[cfg(unix)]
 pub mod klinkphone;
 pub mod lan;
+#[cfg(not(target_os = "android"))]
+pub mod locate;
 pub mod media;
 pub mod messages;
 #[cfg(target_os = "linux")]

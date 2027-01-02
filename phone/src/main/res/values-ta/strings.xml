@@ -309,6 +309,9 @@
     <string name="default_ringtone">இயல்புநிலை</string>
     <string name="ringtone">ரிங்டோன்</string>
     <string name="flash_flashlight">டார்ச் லைட்டை மின்னச் செய்</string>
+    <string name="share_location">இருப்பிடத்தைப் பகிர்</string>
+    <string name="share_location_detail">ஃபோன் எங்கே உள்ளது என்பதை இந்தக் கணினி பார்க்கலாம், ஒவ்வொரு முறையும் உங்களுக்கு அறிவிப்பு வரும்.</string>
+    <string name="located_by">இந்த ஃபோன் எங்கே உள்ளது என்பதை %1$s பார்த்தது</string>
 
     <!-- Settings -->
     <string name="appearance_heading">தோற்றம்</string>

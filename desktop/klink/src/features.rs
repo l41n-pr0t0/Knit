@@ -35,7 +35,7 @@ pub const FEATURES: &[(&str, &[&str])] = &[
     ("sms", &["kdeconnect.sms"]),
     ("calls", &["kdeconnect.telephony"]),
     ("contacts", &["kdeconnect.contacts"]),
-    ("find", &["kdeconnect.findmyphone"]),
+    ("find", &["kdeconnect.findmyphone", "kdeconnect.klink.location"]),
     // The phone's battery and signal, as the device card shows them. Ping is not here: it is a
     // Run command button.
     ("battery", &["kdeconnect.battery", "kdeconnect.connectivity_report"]),

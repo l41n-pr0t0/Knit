@@ -309,6 +309,9 @@
     <string name="default_ringtone">డిఫాల్ట్</string>
     <string name="ringtone">రింగ్‌టోన్</string>
     <string name="flash_flashlight">ఫ్లాష్‌లైట్‌ను మెరిపించండి</string>
+    <string name="share_location">లొకేషన్ షేర్ చేయండి</string>
+    <string name="share_location_detail">ఫోన్ ఎక్కడ ఉందో ఈ కంప్యూటర్ చూడగలదు, ప్రతిసారీ మీకు నోటిఫికేషన్ వస్తుంది.</string>
+    <string name="located_by">ఈ ఫోన్ ఎక్కడ ఉందో %1$s చూసింది</string>
 
     <!-- Settings -->
     <string name="appearance_heading">రూపం</string>

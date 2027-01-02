@@ -311,6 +311,9 @@
     <string name="default_ringtone">По умолчанию</string>
     <string name="ringtone">Мелодия звонка</string>
     <string name="flash_flashlight">Мигать фонариком</string>
+    <string name="share_location">Делиться местоположением</string>
+    <string name="share_location_detail">Этот компьютер может видеть, где телефон, и каждый раз вы получаете уведомление.</string>
+    <string name="located_by">%1$s: запрошено местоположение этого телефона</string>
 
     <!-- Settings -->
     <string name="appearance_heading">ОФОРМЛЕНИЕ</string>

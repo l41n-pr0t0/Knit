@@ -291,6 +291,34 @@ pub struct State {
     pub ringing: bool,
     /// The device that made it ring.
     pub ringing_for: Option<String>,
+    /// The phone looked for last, and where it is.
+    pub place: Option<Place>,
+}
+
+#[derive(Default, Clone, Debug, PartialEq)]
+pub struct Place {
+    pub device: String,
+    /// Latitude, longitude, how many metres it may be off, and when, in ms.
+    pub at: Option<(f64, f64, f64, u64)>,
+    /// The phone has answered.
+    pub done: bool,
+    pub error: Option<String>,
+}
+
+/// How long before `now` something was, both in seconds.
+pub fn ago(then: u64, now: u64) -> String {
+    let s = now.saturating_sub(then);
+    let (n, what) = match s {
+        0..60 => return "just now".into(),
+        60..3600 => (s / 60, "minute"),
+        3600..86400 => (s / 3600, "hour"),
+        _ => (s / 86400, "day"),
+    };
+    format!("{n} {what}{} ago", if n == 1 { "" } else { "s" })
+}
+
+pub fn map_url(lat: f64, lon: f64) -> String {
+    format!("https://www.openstreetmap.org/?mlat={lat:.6}&mlon={lon:.6}#map=17/{lat:.6}/{lon:.6}")
 }
 
 pub fn now() -> u64 {
@@ -777,6 +805,19 @@ impl State {
             }
             "find-my-phone" | "ringing-for" => self.ringing_for = Some(arg),
             "ringing" => self.ringing = arg == "yes",
+            "location" if ws.len() >= 4 => {
+                let v: serde_json::Value = line.splitn(4, ' ').nth(3).and_then(|j| serde_json::from_str(j).ok()).unwrap_or_default();
+                let f = |k: &str| v[k].as_f64();
+                if let (Some(p), Some(lat), Some(lon)) = (self.place.as_mut().filter(|p| p.device == arg), f("lat"), f("lon")) {
+                    p.at = Some((lat, lon, f("accuracy").unwrap_or(0.0), v["at"].as_u64().unwrap_or(0)));
+                    p.done = ws[2] == "now";
+                }
+            }
+            "location-failed" => {
+                if let Some(p) = self.place.as_mut().filter(|p| p.device == arg) {
+                    p.error = Some(unquote(ws.get(2).map_or("", |m| m)));
+                }
+            }
             "clips-changed" => return vec!["clips".into()],
             "monitor-started" => self.start(&arg, Feature::Monitor),
             "monitor-ended" => self.stop(&arg, Feature::Monitor),
@@ -977,5 +1018,18 @@ mod tests {
 
         let text = s.recent_to_text();
         assert_eq!(State::recent_from_text(&text), s.recent);
+    }
+
+    #[test]
+    fn a_phone_is_found() {
+        let mut s = State { place: Some(Place { device: "a".into(), ..Place::default() }), ..State::default() };
+        s.apply(r#"location b now {"lat":9.0,"lon":9.0}"#);
+        assert_eq!(s.place.as_ref().unwrap().at, None, "another phone's");
+        s.apply(r#"location a last {"accuracy":20.0,"at":5,"lat":1.5,"lon":-2.0}"#);
+        assert!(!s.place.as_ref().unwrap().done);
+        s.apply(r#"location-failed a "The phone did not answer""#);
+        let p = s.place.clone().unwrap();
+        assert_eq!((p.at, p.error.as_deref()), (Some((1.5, -2.0, 20.0, 5)), Some("The phone did not answer")));
+        assert_eq!((ago(10, 15), ago(0, 7300), ago(0, 86400)), ("just now".into(), "2 hours ago".into(), "1 day ago".into()));
     }
 }

@@ -308,6 +308,9 @@
     <string name="default_ringtone">默认</string>
     <string name="ringtone">铃声</string>
     <string name="flash_flashlight">闪烁手电筒</string>
+    <string name="share_location">共享位置</string>
+    <string name="share_location_detail">这台电脑可以查看手机的位置，每次查看你都会收到通知。</string>
+    <string name="located_by">%1$s 查看了这部手机的位置</string>
 
     <!-- Settings -->
     <string name="appearance_heading">外观</string>

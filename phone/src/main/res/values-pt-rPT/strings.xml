@@ -310,6 +310,9 @@
     <string name="default_ringtone">Predefinido</string>
     <string name="ringtone">Toque</string>
     <string name="flash_flashlight">Piscar a lanterna</string>
+    <string name="share_location">Partilhar localização</string>
+    <string name="share_location_detail">Este computador pode ver onde está o telemóvel, e recebe uma notificação de cada vez.</string>
+    <string name="located_by">%1$s consultou onde está este telemóvel</string>
 
     <!-- Settings -->
     <string name="appearance_heading">APARÊNCIA</string>

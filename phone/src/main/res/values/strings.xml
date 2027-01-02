@@ -309,6 +309,9 @@
     <string name="default_ringtone">Default</string>
     <string name="ringtone">Ringtone</string>
     <string name="flash_flashlight">Flash the flashlight</string>
+    <string name="share_location">Share location</string>
+    <string name="share_location_detail">This computer can see where the phone is, and you get a notification each time.</string>
+    <string name="located_by">%1$s looked up where this phone is</string>
 
     <!-- Settings -->
     <string name="appearance_heading">APPEARANCE</string>

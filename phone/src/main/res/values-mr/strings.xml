@@ -309,6 +309,9 @@
     <string name="default_ringtone">डीफॉल्ट</string>
     <string name="ringtone">रिंगटोन</string>
     <string name="flash_flashlight">फ्लॅशलाइट चमकवा</string>
+    <string name="share_location">स्थान शेअर करा</string>
+    <string name="share_location_detail">हा संगणक फोन कुठे आहे ते पाहू शकतो, आणि प्रत्येक वेळी तुम्हाला सूचना मिळते.</string>
+    <string name="located_by">हा फोन कुठे आहे ते %1$s ने पाहिले</string>
 
     <!-- Settings -->
     <string name="appearance_heading">स्वरूप</string>

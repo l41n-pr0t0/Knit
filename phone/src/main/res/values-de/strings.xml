@@ -309,6 +309,9 @@
     <string name="default_ringtone">Standard</string>
     <string name="ringtone">Klingelton</string>
     <string name="flash_flashlight">Taschenlampe blinken lassen</string>
+    <string name="share_location">Standort teilen</string>
+    <string name="share_location_detail">Dieser Computer kann sehen, wo das Telefon ist. Du bekommst jedes Mal eine Benachrichtigung.</string>
+    <string name="located_by">%1$s hat nachgesehen, wo dieses Telefon ist</string>
 
     <!-- Settings -->
     <string name="appearance_heading">DARSTELLUNG</string>

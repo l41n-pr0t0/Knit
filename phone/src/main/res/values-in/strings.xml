@@ -308,6 +308,9 @@
     <string name="default_ringtone">Default</string>
     <string name="ringtone">Nada dering</string>
     <string name="flash_flashlight">Kedipkan senter</string>
+    <string name="share_location">Bagikan lokasi</string>
+    <string name="share_location_detail">Komputer ini dapat melihat lokasi ponsel, dan Anda mendapat notifikasi setiap kali.</string>
+    <string name="located_by">%1$s melihat lokasi ponsel ini</string>
 
     <!-- Settings -->
     <string name="appearance_heading">TAMPILAN</string>

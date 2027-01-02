@@ -16,6 +16,9 @@ use crate::sound::{SOUND, SOUND_REQUEST};
 
 /// mic.rs, which only Linux has.
 const MIC: &str = "kdeconnect.klink.mic";
+/// locate.rs, the computer's side.
+const LOCATION_REQUEST: &str = "kdeconnect.klink.location.request";
+const LOCATION: &str = "kdeconnect.klink.location";
 
 pub fn plugins() -> Vec<Box<dyn Plugin>> {
     vec![Box::new(PhoneSide::default())]
@@ -51,10 +54,10 @@ fn error_part(np: &NetworkPacket) -> String {
 
 impl Plugin for PhoneSide {
     fn incoming(&self) -> &'static [&'static str] {
-        &[USB_STATE, SOUND, BOARD, MONITOR, SLIDES]
+        &[USB_STATE, SOUND, BOARD, MONITOR, SLIDES, LOCATION_REQUEST]
     }
     fn outgoing(&self) -> &'static [&'static str] {
-        &[USB_REQUEST, SOUND_REQUEST, MONITOR_REQUEST, SLIDES_REQUEST, MIC]
+        &[USB_REQUEST, SOUND_REQUEST, MONITOR_REQUEST, SLIDES_REQUEST, MIC, LOCATION]
     }
     fn loaded(&mut self, _device: &str) -> Vec<NetworkPacket> {
         // No action: each asks for the current state.
@@ -62,6 +65,9 @@ impl Plugin for PhoneSide {
     }
     fn packet(&mut self, device: &str, np: &NetworkPacket) -> Out {
         let b = |k: &str| np.get_boolean(k, false);
+        if np.r#type == LOCATION_REQUEST {
+            return Out::event(format!("locate {device}"));
+        }
         if np.r#type == SLIDES {
             // A picture is announced once saved (payload_to).
             if np.has("picture") {
@@ -231,6 +237,14 @@ impl Plugin for PhoneSide {
                     Out { files: vec![(np, PathBuf::from(pipe))], ..Out::default() },
                 )))
             }
+            // The answer to `locate`: {"lat":…,"lon":…,"accuracy":…,"at":…} or {"error":"off"}.
+            "location" => {
+                let Ok(body) = serde_json::from_str(action) else {
+                    return Some(Err("usage: location <device> <json>".into()));
+                };
+                let np = crate::photos::packet_of(LOCATION, &body);
+                Some(Ok((Target::Device(device.into()), Out::send(np))))
+            }
             // This phone's microphone, an input device there: 48 kHz, mono.
             "mic-send" => {
                 if device.is_empty() || action.is_empty() {
@@ -279,6 +293,7 @@ impl Plugin for PhoneSide {
             "usb-action <device> mirror|camera|audio|wifi|stop|state   (asks the computer)",
             "sound-here <device> phone|both [ms]|stop|state   (the computer's sound on this phone; both: there too)",
             "sound-send <device> <named pipe> [rate] [channels]   (this phone's sound on the computer)",
+            "location <device> <json>   (the answer to where this phone is)",
             "mic-send <device> <named pipe>   (this phone's microphone as an input there)",
             "monitor <device> start <named pipe>|stop   (this phone as an extra screen of the computer)",
             "monitor-touch <device> down|move|up|scroll <x> <y>",

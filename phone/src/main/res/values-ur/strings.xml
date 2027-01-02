@@ -309,6 +309,9 @@
     <string name="default_ringtone">ڈیفالٹ</string>
     <string name="ringtone">رنگ ٹون</string>
     <string name="flash_flashlight">ٹارچ جلائیں بجھائیں</string>
+    <string name="share_location">مقام شیئر کریں</string>
+    <string name="share_location_detail">یہ کمپیوٹر دیکھ سکتا ہے کہ فون کہاں ہے، اور ہر بار آپ کو اطلاع ملتی ہے۔</string>
+    <string name="located_by">%1$s نے دیکھا کہ یہ فون کہاں ہے</string>
 
     <!-- Settings -->
     <string name="appearance_heading">ظاہری شکل</string>

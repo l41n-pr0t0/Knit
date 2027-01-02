@@ -1276,3 +1276,14 @@ The board forgot everything when it closed, and the phone showed only the last s
 - **It ends with the connection** and does not come back by itself: a microphone must not turn on unasked.
 - **A Knit that is stopped while the phone sends** leaves a silent input behind; the next start removes it.
 - Tests: `mic.rs`, and on the emulator with this computer's PipeWire: on, off, locked, a killed Knit (2027-01-02). Not covered: a real voice, a real phone over Wi-Fi, Discord, OBS and Zoom themselves.
+
+## ADR-083: Find my phone with its location
+
+- **The computer asks for the password or fingerprint,** not the phone: a lost phone is in nobody's hand. It is the desktop's own question, polkit through `pkexec /usr/bin/true`. It guards against someone at an unlocked computer, not against programs of the same user.
+- **Off until turned on, for each computer,** as a paired computer may be someone else's. The phone decides, and says so in a notification each time: a location must not be read in secret.
+- **Only an asked phone is believed,** and only for one answer.
+- **Android's own providers, all of them,** and not Google's service, which phones without it lack. It stops at 30 m or after 25 s, and then takes the best, or the last place Android knows, with its time.
+- **Answers only, no trail.** The computer keeps the last one it got, for a phone that is off. The phone does not report by itself, so that place can be old; its age is shown.
+- **No map inside Knit:** it would tell a map server each time. **Open map** opens OpenStreetMap.
+- **Windows** has no way to confirm yet, so the row is left out there.
+- Tests: `locate.rs`, `state.rs`, and on the emulator with a made-up place: refused while off, turned on through Android's screens, found while locked, its notification, a phone that is gone; the window on a virtual display (2027-01-02). Not covered: the real polkit question (a stand-in was used), a real phone indoors and on mobile data, a relay.
