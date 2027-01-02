@@ -26,6 +26,7 @@ Only what a feature needs, only to devices you have paired, and only while its p
 | Calls | That a call comes in, is taken or ends, with the number and name |
 | Contacts | Your contacts, copied to the computer so it can show names |
 | Media and sound | What plays, its cover art, and the sound itself |
+| Microphone | What the phone's microphone hears, from when you tap Microphone until you stop it or the computer disconnects. Any program on the computer can record it, as with any microphone. Knit does not keep it |
 | Mirroring, camera, second monitor, drawing | The picture of the screen or camera, the sound, and what you tap, draw or type |
 | Drawings | What you draw and the pictures and PDFs you add, kept on the computer until you delete them |
 | Remote input, game controller, presentation | Your touches, keys and movements |
@@ -78,7 +79,7 @@ Android asks before the ones that matter, and Knit works without them, minus the
 | All files access, photos and videos | Browsing files, folder sync, photos, wallpaper |
 | Contacts | Names for calls, and contacts on the computer |
 | Phone, call log | Showing calls, and the caller's number; signal strength. Knit does not read your list of past calls |
-| Microphone | Android requires it for playing the phone's own sound on the computer. Knit does not record the microphone |
+| Microphone | Using the phone as a microphone, only while you have that on. Android also requires it for playing the phone's own sound on the computer, which does not record the microphone |
 | Screen capture | The same; Android asks each time |
 | Nearby devices, local network, Wi-Fi | Finding and reaching your devices |
 | Notifications | Pairing requests, received files, and showing that Knit is running |
