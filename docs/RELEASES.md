@@ -6,13 +6,14 @@ Decided 2027-01-02: about one release every two weeks, each with one main thing.
 |---|---|---|---|---|---|
 | **0.4.0** | 2027-01-02 | Links open on the computer, and the new clipboard | Dark by default, pairing requests in the window and the tray, steadier sound with Both, a muted computer rings (Linux), Arabic review | Links, clipboard both ways (also with a 0.3.0), updating from 0.3.0 inside the app | **Released.** Links tried on a phone; the clipboard not yet |
 | **0.5.0** | 2027-01-02 | Pairing with a QR code | The relay in the code | Same Wi-Fi, a VPN, a relay, an expired code | **Released.** Paired on a phone over Wi-Fi; a VPN and a relay not tried on one |
-| **0.6.0** | 2027-01-30 | Sending: one notification per transfer with progress and Cancel, and interrupted files continue | | Both ways, many files, a large file with the Wi-Fi turned off halfway, also with a 0.5.0 | Being built |
-| **0.7.0** | 2027-02-13 | More drawing tools, and Take a photo | | Every tool over the screen and on a board; the photo locked and unlocked, first time, cancelling, pasting | Drawing not built; the photo built, tried on the emulator |
+| **0.6.0** | 2027-01-02 | Sending: one notification per transfer with progress and Cancel, and interrupted files continue | | Both ways, many files, a large file with the Wi-Fi turned off halfway, also with a 0.5.0 | Built; tried on a phone over Wi-Fi, waiting for the maintainer |
+| **0.7.0** | 2027-02-13 | The drawing board: kept drawings, highlighter, picking and moving, PDFs, a board without edges. And Take a photo | | Every tool over the screen and on a board, with a real pen; the photo locked and unlocked, first time, cancelling, pasting | Drawing built, on the branch `drawing`; the photo built, tried on the emulator |
 | **0.8.0** | no date | Windows only: everything above, the second monitor, ringing when muted | | All of it, on a real Windows PC. Published by hand when the maintainer says so | Built, not tried; ringing when muted not built |
 | **0.9.0** | after 0.8.0 | Find with location, and a fingerprint or PIN before it | | On the phone, Linux and Windows | Planned |
 | **1.0.0** | after 0.9.0 | No new features | Fixes | Everything under "To try on real hardware" in [NEXT.md](NEXT.md) | |
 
-- **Without a date:** the browser button, which is built but needs the browser stores to install easily, and the rest of Knit Canvas (drawings that can be opened again, notebooks, an infinite canvas, PDFs).
+- **Without a date:** the browser button, which is built but needs the browser stores to install easily, and the rest of Knit Canvas (notebooks and folders, drawing on the computer, layers, handwriting to text).
+- **After 1.0.0:** Knit goes on [AlternativeTo](https://alternativeto.net).
 - **A date is the earliest day.** What is not tested by then waits, and the later ones move.
 - **Fixes do not wait:** they go out as 0.4.1 and so on.
 - **The open issues stay open** for contributors and are in no release here. One that someone finishes goes into the next.
