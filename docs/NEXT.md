@@ -83,6 +83,9 @@ The plan: paid features on Play, everything free on GitHub and F-Droid. Checked 
 - **Sharing the slides** (the maintainer is thinking about it, 2027-01-02): a QR code at the end of a talk, for people without Knit. They scan it with the phone's camera and download the PDF in the browser.
   - *A link of your own* (Google Drive, GitHub) shown as the code: works on any network, and is the smaller part. First.
   - *Straight from the computer*, without internet: only where devices can reach each other, which college and company Wi-Fi often block. Off until Share is tapped, stops with the presentation, gives out that one PDF without the notes, and has a random code in its address. Some browsers will warn that it is not secure.
+- **Presentation, after 1.0.0** (the maintainer likes both, 2027-01-02):
+  - *Open and present from the phone:* pick a presentation on the phone; it goes to the computer, opens and starts full screen.
+  - *Curtain:* covers the slide, and a finger on the phone uncovers it line by line.
 - **More for Presentation** (kept for the future, if Knit does well; decided 2027-01-02). Most useful first:
   - *No interruptions:* while presenting, the computer shows no notifications and does not go to sleep, and the phone is silent.
   - *A time limit:* the timer counts down and the phone vibrates at 5 minutes, 1 minute and the end.
