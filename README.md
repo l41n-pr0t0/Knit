@@ -1,26 +1,27 @@
 <p align="center">
-  <img src="desktop/klink.svg" width="96" alt="Knit logo">
+  <img src="docs/cover.png" width="860" alt="Knit: your phone and computer, as one. Three screens of the phone app: the drawing board, a connected computer, and the presentation remote">
 </p>
 
 <h1 align="center">Knit</h1>
 
+<p align="center"><b>Files, clipboard, sound, slides and control, between your phone and your computer.</b></p>
+
 <p align="center">
-  <b>Your phone and your computer, as one.</b><br>
-  An open-source KDE Connect alternative.<br>
-  Files, clipboard, calls, media, remote control, screen mirroring and a gamepad,
-  over Wi-Fi, USB or Bluetooth. Desktop app written in Rust, for Linux and Windows.
+  <a href="https://github.com/l41n-pr0t0/Knit/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/l41n-pr0t0/Knit?label=release&color=E0218A"></a>
+  <img alt="Android" src="https://img.shields.io/badge/phone-Android-333">
+  <img alt="Linux and Windows" src="https://img.shields.io/badge/computer-Linux%20%7C%20Windows-333">
+  <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-333">
+  <img alt="Licence: GPL" src="https://img.shields.io/badge/licence-GPL-333">
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.5.0-E0218A">
-  <img alt="desktop" src="https://img.shields.io/badge/desktop-Linux-333">
-  <img alt="windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4">
-  <img alt="phone" src="https://img.shields.io/badge/phone-Android-333">
-  <img alt="license" src="https://img.shields.io/badge/license-GPL-333">
-  <a href="https://l41n-pr0t0.github.io/Knit/"><img alt="website" src="https://img.shields.io/badge/website-l41n--pr0t0.github.io%2FKnit-C43278"></a>
+  <a href="https://github.com/l41n-pr0t0/Knit/releases/latest"><b>Download</b></a> •
+  <a href="https://l41n-pr0t0.github.io/Knit/"><b>Website</b></a> •
+  <a href="docs/FEATURES.md"><b>Every feature</b></a> •
+  <a href="#knit-and-kde-connect"><b>Compared with KDE Connect</b></a>
 </p>
 
-Knit is an open-source alternative to [KDE Connect](https://kdeconnect.kde.org/), heavily inspired by it, and speaks its protocol. It is a separate app, and adds a game controller, a drawing board, sound either way, screen mirroring and more. **[Official website](https://l41n-pr0t0.github.io/Knit/)** · [How the two compare](#knit-and-kde-connect).
+Open-source, over Wi-Fi, Bluetooth, a cable or a relay. No account, no cloud. Knit speaks [KDE Connect](https://kdeconnect.kde.org/)'s protocol and is heavily inspired by it, but is a separate app that adds a game controller, a drawing board, sound either way, screen mirroring and more.
 
 ---
 
@@ -30,15 +31,9 @@ Knit is an open-source alternative to [KDE Connect](https://kdeconnect.kde.org/)
 </p>
 
 <p align="center">
-<img src="docs/screenshots/device.jpg" width="160" alt="Device page: Send files, Remote input, Drawing tablet, Presentation, Run command, Clipboard, Mirror, Camera">
 <img src="docs/screenshots/send.jpg" width="160" alt="Send: File, Folder, Media, Clipboard and the computer to send to">
 <img src="docs/screenshots/remote-input.jpg" width="160" alt="Remote input: touchpad, mouse buttons, Keyboard and Type and send">
-<img src="docs/screenshots/drawing.jpg" width="160" alt="Drawing board: a portrait drawn in white and green, with the toolbar below">
-</p>
-<p align="center">
-<img src="docs/screenshots/presentation.jpg" width="160" alt="Presentation remote: timer, big Next, Previous and the tilt-to-aim pointer">
 <img src="docs/screenshots/run-command.jpg" width="160" alt="Run command: Lock, Unlock and Ping, with Add, More and drag handles">
-<img src="docs/screenshots/type-and-send.jpg" width="160" alt="Type and send: text, Press Enter after sending, Send to computer">
 <img src="docs/screenshots/settings.jpg" width="160" alt="Settings: theme, app icon, accent colour, name">
 </p>
 
