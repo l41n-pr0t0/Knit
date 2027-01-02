@@ -83,7 +83,25 @@ The plan: paid features on Play, everything free on GitHub and F-Droid. Checked 
 - **Sharing the slides** (the maintainer is thinking about it, 2027-01-02): a QR code at the end of a talk, for people without Knit. They scan it with the phone's camera and download the PDF in the browser.
   - *A link of your own* (Google Drive, GitHub) shown as the code: works on any network, and is the smaller part. First.
   - *Straight from the computer*, without internet: only where devices can reach each other, which college and company Wi-Fi often block. Off until Share is tapped, stops with the presentation, gives out that one PDF without the notes, and has a random code in its address. Some browsers will warn that it is not secure.
-- **More for Presentation** (proposed 2027-01-02, not decided): a time limit with vibrations, a black screen, an overview of all slides, larger notes, drawing on the slide, and a practice run with the time per slide.
+- **More for Presentation** (kept for the future, if Knit does well; decided 2027-01-02). Most useful first:
+  - *No interruptions:* while presenting, the computer shows no notifications and does not go to sleep, and the phone is silent.
+  - *A time limit:* the timer counts down and the phone vibrates at 5 minutes, 1 minute and the end.
+  - *A black screen* with one tap, and back.
+  - *All slides at a glance:* small pictures, tap one to go there.
+  - *Larger notes,* also full screen.
+  - *Videos in slides:* play, pause and volume from the phone.
+  - *Drawing on the slide* with a finger, using the drawing board's pen.
+  - *Two presenters:* two phones, and passing the control from one to the other.
+  - *The pointer's look:* colour and size of the laser, size of the spotlight.
+  - *A practice run* with the time spent on each slide.
+  - *Questions from the audience:* they scan a code and type one, the presenter reads it on the phone. Has the same network limits as sharing the slides.
+  - *Live captions* on the computer's screen from the phone's microphone, recognised on the device. Large, and errors show in front of everyone.
+- **For every day** (kept for the future, if Knit does well; decided 2027-01-02). Most useful first:
+  - *Scan to the computer:* a document photographed with the phone arrives straightened, as a PDF; or its text, ready to paste. Recognised on the phone with open-source software, so that nothing is uploaded and F-Droid stays possible. Builds on Take a photo.
+  - *Battery alerts:* the phone low or full, told on the computer, and the other way round.
+  - *Lock the computer when walking away:* by Bluetooth, as Wi-Fi reaches too far, with a countdown to cancel.
+  - *Actions on connecting:* run a command when a phone connects or leaves.
+  - *Turn on the computer from the phone* (Wake-on-LAN): best with a network cable; many laptops cannot over Wi-Fi.
 - **Ideas from Phone Link** (the user's, not now): making and taking calls on the computer (the sound would have to go over Bluetooth hands-free, as Android gives apps no call sound); messages, which wait for Play Protect.
 - macOS (free to build on GitHub's macOS runners) and Flathub.
 - Open issues, such as **#15** received files on Android 8 and 9, and **#17** volume shows on the phone at once.
